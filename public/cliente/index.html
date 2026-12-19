@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f0806">
+    <meta name="description" content="Cardápio do Pastel do Pimenta: muito recheio, muito sabor. Mais de 50 sabores.">
+    <title>Cardápio — Pastel do Pimenta</title>
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/assets/favicon-180.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <script src="/js/tema.js"></script>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/cliente/cliente.css">
+    <script type="module" src="/cliente/cliente.js"></script>
+  </head>
+
+  <body>
+    <header class="topo">
+      <button class="botao-tema topo-tema" type="button" data-alternar-tema>Modo claro</button>
+      <h1 class="sr-only">Cardápio do Pastel do Pimenta</h1>
+      <img class="topo-logo" src="/assets/logo-256.webp" alt="Pastel do Pimenta" width="112" height="112">
+
+      <div id="selo-mesa" class="selo-mesa oculto" aria-live="polite">
+        Mesa <strong id="numero-mesa"></strong>
+      </div>
+    </header>
+
+    <div id="aviso-sem-mesa" class="aviso aviso-sem-mesa oculto">
+      Você está vendo o cardápio. Para fazer o pedido, escaneie o <strong>QR Code da sua mesa</strong>.
+    </div>
+
+    <p id="erro-mesa" class="aviso aviso-erro oculto" role="alert"></p>
+
+    <section id="meus-pedidos" class="meus-pedidos oculto" aria-labelledby="titulo-meus-pedidos">
+      <h2 id="titulo-meus-pedidos">Seus pedidos</h2>
+      <div id="lista-meus-pedidos" class="lista-meus-pedidos" aria-live="polite"></div>
+    </section>
+
+    <nav class="categorias" aria-label="Categorias do cardápio">
+      <button id="categoria-anterior" class="seta-categoria" type="button" aria-label="Categoria anterior">‹</button>
+      <div id="lista-categorias" class="categorias-lista"></div>
+      <button id="categoria-proxima" class="seta-categoria" type="button" aria-label="Próxima categoria">›</button>
+    </nav>
+
+    <main id="cardapio" class="cardapio" aria-busy="true">
+      <p class="carregando">Carregando o cardápio…</p>
+    </main>
+
+    <footer class="rodape">
+      <img src="/assets/logo-256.webp" alt="" width="64" height="64" loading="lazy">
+      <ul class="rodape-contatos">
+        <li>Rua 23 de Novembro, anexo ao estádio — Cametá, Pará</li>
+        <li>Telefone: <a href="tel:+5591981874332">(91) 98187-4332</a> · Temos delivery</li>
+        <li>Instagram: <a href="https://www.instagram.com/pasteldopimenta/" target="_blank" rel="noopener">@PasteldoPimenta</a></li>
+      </ul>
+      <p class="rodape-credito">Desenvolvido por Joel M. Miranda</p>
+    </footer>
+
+    <div id="barra-acoes" class="barra-acoes oculto">
+      <button id="botao-garcom" class="botao botao-contorno botao-garcom" type="button" aria-label="Chamar garçom">
+        <span id="texto-garcom">Chamar garçom</span>
+      </button>
+
+      <button id="botao-carrinho" class="botao botao-primario botao-carrinho" type="button" aria-label="Ver pedido" disabled>
+        <span class="carrinho-contador" id="contador-carrinho">0</span>
+        <span class="rotulo-carrinho">Ver pedido</span>
+        <strong id="total-carrinho">R$ 0,00</strong>
+      </button>
+    </div>
+
+    <!-- Escolha do item: quantidade, adicionais e observação -->
+    <dialog id="dialogo-item" aria-labelledby="item-nome">
+      <form id="form-item" method="dialog">
+        <img id="item-imagem" class="item-imagem-grande oculto" alt="">
+        <div class="dialogo-cabecalho">
+          <div>
+            <p class="item-codigo" id="item-codigo"></p>
+            <h2 id="item-nome"></h2>
+            <p class="item-descricao" id="item-descricao"></p>
+          </div>
+          <button class="botao botao-contorno botao-icone" value="cancelar" aria-label="Fechar">×</button>
+        </div>
+
+        <div class="dialogo-corpo">
+          <div class="linha-quantidade">
+            <span class="rotulo">Quantidade</span>
+            <div class="seletor-quantidade">
+              <button class="botao botao-icone" type="button" data-quantidade="-1" aria-label="Diminuir">−</button>
+              <output id="item-quantidade" aria-live="polite">1</output>
+              <button class="botao botao-icone" type="button" data-quantidade="1" aria-label="Aumentar">+</button>
+            </div>
+          </div>
+
+          <fieldset id="item-adicionais" class="adicionais">
+            <legend class="rotulo">Adicionais (opcional)</legend>
+            <div id="lista-adicionais" class="lista-adicionais"></div>
+          </fieldset>
+
+          <div class="campo">
+            <label for="item-observacao">Observação (opcional)</label>
+            <textarea id="item-observacao" class="entrada" maxlength="140"></textarea>
+          </div>
+        </div>
+
+        <div class="dialogo-rodape">
+          <button id="botao-adicionar" class="botao botao-primario botao-bloco" value="adicionar">
+            Adicionar · <span id="item-total"></span>
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Carrinho e finalização -->
+    <dialog id="dialogo-carrinho" aria-labelledby="titulo-carrinho">
+      <form id="form-carrinho" method="dialog">
+        <div class="dialogo-cabecalho">
+          <h2 id="titulo-carrinho">Seu pedido</h2>
+          <button class="botao botao-contorno botao-icone" value="cancelar" aria-label="Fechar">×</button>
+        </div>
+
+        <div class="dialogo-corpo">
+          <ul id="itens-carrinho" class="itens-carrinho"></ul>
+
+          <p id="aviso-pedido-grande" class="aviso oculto">
+            Seu pedido é grande! Ele pode levar um pouco mais de tempo para ficar pronto.
+          </p>
+
+          <div class="campo">
+            <label for="nome-cliente">Seu nome (aparece no painel quando ficar pronto)</label>
+            <input id="nome-cliente" class="entrada" maxlength="40" autocomplete="given-name" placeholder="Opcional">
+          </div>
+
+          <fieldset class="pagamentos">
+            <legend class="rotulo">Forma de pagamento</legend>
+            <label class="opcao-pagamento">
+              <input type="radio" name="pagamento" value="especie">
+              <span>Espécie</span>
+            </label>
+            <label class="opcao-pagamento">
+              <input type="radio" name="pagamento" value="pix">
+              <span>Pix</span>
+            </label>
+            <label class="opcao-pagamento">
+              <input type="radio" name="pagamento" value="cartao">
+              <span>Cartão</span>
+            </label>
+          </fieldset>
+
+          <p id="erro-carrinho" class="mensagem-erro" role="alert"></p>
+        </div>
+
+        <div class="dialogo-rodape">
+          <div class="linha-total">
+            <span>Total</span>
+            <strong id="total-final">R$ 0,00</strong>
+          </div>
+          <button id="botao-enviar" class="botao botao-primario botao-bloco" value="enviar">
+            Enviar para a cozinha
+          </button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

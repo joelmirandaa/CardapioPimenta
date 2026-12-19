@@ -1,0 +1,52 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto são registradas aqui.
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e versionamento [SemVer](https://semver.org/lang/pt-BR/).
+
+## [Não lançado]
+
+### Adicionado
+- Aba "Editar cardápio" na cozinha: criar pratos novos e editar nome, preço, ingredientes, descrição e foto (RF-018).
+  O cardápio do cliente se atualiza sozinho.
+- Tempo manual na cozinha: digitar os minutos ("Definir") e somar tempo ao prazo (+5′, +10′, +15′ ou "Somar").
+- Painel: pedido novo aparece na hora em Avisos ("Mesa N fez um pedido"), piscando; ao iniciar o tempo desce como
+  "Iniciado" e sai quando fica pronto.
+- Modo claro e escuro com botão no cardápio, na cozinha e no painel.
+- Fotos dos itens do cardápio, enviadas pela cozinha (RF-022).
+- Placa do QR Code com campos de nome e senha do Wi-Fi (ou linhas em branco para preencher à mão).
+
+### Alterado
+- Fonte Saira Semi Condensed embutida e todo o texto em caixa alta.
+- Cardápio: topo só com logo e número da mesa; uma categoria por vez, trocando pelos filtros, pelas setas ou arrastando
+  para o lado; rodapé com contatos na mesma fonte e cor e crédito "Desenvolvido por Joel M. Miranda"; seção de
+  adicionais removida da lista (continuam no pedido do pastel); bebidas sem texto de exemplo na observação.
+- Cozinha: chamados de garçom saíram da cozinha; QR Code das mesas sem o link escrito.
+- Painel: coluna "Em preparo" virou "Avisos" (chamados de garçom); prontos em ordem de chegada, o mais recente no
+  centro piscando (vários ao mesmo tempo aparecem juntos) e até 3 anteriores menores embaixo.
+
+### Removido
+- Todos os emojis da interface.
+
+## [1.0.0] - 2026-12-18
+
+### Adicionado
+- Tela 1 (cliente): cardápio completo com 89 itens, pedido com quantidade, adicionais e observação, bebidas e combos,
+  forma de pagamento (Espécie, Pix, Cartão), acompanhamento com tempo de espera em cores e botão "Chamar garçom".
+- Tela 2 (cozinha/admin): comandas em tempo real, tempo estimado, status, mensagem ao cliente, impressão de comanda,
+  mesas com QR Code (13 iniciais), placas para impressão, configurações e troca de senhas.
+- Tela 3 (painel): pedidos em preparo e prontos, chamados de garçom, som e tela cheia.
+- Login com senhas da cozinha e do painel, restrição opcional por IP (`ADMIN_IPS`) e limite de tentativas.
+- Executáveis para Windows e Linux com atalhos de inicialização.
+- Documentação: requisitos, regras de negócio, design system, ADRs, arquitetura, modelo de dados, API e plano.
+
+<!--
+Categorias: Adicionado | Alterado | Descontinuado | Removido | Corrigido | Segurança
+
+## [1.0.0] - AAAA-MM-DD
+### Adicionado
+- ...
+-->
+
+[Não lançado]: https://github.com/joelmirandaa/CardapioPimenta/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/joelmirandaa/CardapioPimenta/releases/tag/v1.0.0

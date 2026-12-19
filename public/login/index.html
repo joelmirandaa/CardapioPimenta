@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Acesso restrito — Pastel do Pimenta</title>
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+    <script src="/js/tema.js"></script>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/login/login.css">
+    <script type="module" src="/login/login.js"></script>
+  </head>
+
+  <body>
+    <main class="login">
+      <img src="/assets/logo-256.webp" alt="Logo do Pastel do Pimenta" width="140" height="140">
+      <h1>Acesso restrito</h1>
+      <p>Área da cozinha e do painel de pedidos.</p>
+
+      <form id="form-login" class="login-form">
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" class="entrada" type="password" autocomplete="current-password" required autofocus>
+        </div>
+        <p id="erro-login" class="mensagem-erro" role="alert"></p>
+        <button class="botao botao-primario botao-bloco" type="submit">Entrar</button>
+      </form>
+
+      <a class="login-voltar" href="/">Voltar ao cardápio</a>
+    </main>
+  </body>
+</html>

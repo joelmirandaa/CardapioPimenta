@@ -1,0 +1,437 @@
+/*
+ * Design system do Pastel do Pimenta (docs/design/guia-de-design.md).
+ * Cores tiradas da logo (vermelho da pimenta, dourado do letreiro) e do cardápio físico (fundo preto e vinho).
+ * Fonte Saira Semi Condensed (OFL), embutida para funcionar sem internet. Todo texto em caixa alta.
+ */
+
+@font-face {
+  font-family: "Saira Semi Condensed";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/saira-semi-condensed-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Saira Semi Condensed";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fontes/saira-semi-condensed-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Saira Semi Condensed";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fontes/saira-semi-condensed-800.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --cor-fundo: #0f0806;
+  --cor-superficie: #1b0c09;
+  --cor-cartao: #29120e;
+  --cor-cartao-destaque: #3a1912;
+  --cor-borda: #4d2a1f;
+  --cor-primaria: #e0140a;
+  --cor-primaria-hover: #ff2f1f;
+  --cor-primaria-escura: #9e0d06;
+  --cor-dourado: #f0b43c;
+  --cor-dourado-claro: #ffd98a;
+  --cor-creme: #f7ecd9;
+  --cor-texto: #f7ecd9;
+  --cor-texto-secundario: #c8ae94;
+  --cor-sucesso: #2fbf71;
+  --cor-alerta: #f5c518;
+  --cor-erro: #ff4b3a;
+  --cor-info: #5aa9ff;
+
+  --fonte-titulo: "Saira Semi Condensed", "Arial Narrow", sans-serif;
+  --fonte-texto: "Saira Semi Condensed", "Arial Narrow", sans-serif;
+  --fundo-topo: rgb(15 8 6 / 92%);
+  --brilho-topo: rgb(224 20 10 / 18%);
+  --texto-sobre-cor: #160805;
+  /* Dourado do letreiro, igual nos dois temas, sempre com texto escuro por cima. */
+  --cor-dourado-vivo: #f0b43c;
+
+  --raio-p: 8px;
+  --raio-m: 14px;
+  --raio-g: 22px;
+  --sombra: 0 10px 30px rgb(0 0 0 / 45%);
+  --espaco: 16px;
+  --altura-toque: 48px;
+  --duracao: 160ms;
+}
+
+/* Modo claro: mesma identidade (vermelho e dourado), fundo creme. Ativado por public/js/tema.js. */
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --cor-fundo: #f8f1e7;
+  --cor-superficie: #fffaf3;
+  --cor-cartao: #ffffff;
+  --cor-cartao-destaque: #f6e4cf;
+  --cor-borda: #e2c9ad;
+  --cor-primaria: #d0120a;
+  --cor-primaria-hover: #e8281b;
+  --cor-primaria-escura: #9e0d06;
+  --cor-dourado: #a8650a;
+  --cor-dourado-claro: #8a4f00;
+  --cor-creme: #2a1208;
+  --cor-texto: #2a1208;
+  --cor-texto-secundario: #6d5040;
+  --sombra: 0 8px 24px rgb(80 40 10 / 18%);
+  --fundo-topo: rgb(248 241 231 / 94%);
+  --brilho-topo: rgb(224 20 10 / 10%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 50% -200px, var(--brilho-topo), transparent 70%),
+    var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-texto);
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+a {
+  color: var(--cor-dourado);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--cor-texto-secundario);
+  opacity: 0.8;
+}
+
+/* Botão de alternar entre modo escuro e claro, presente em todas as telas. */
+.botao-tema {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao-tema:hover {
+  border-color: var(--cor-dourado);
+}
+
+:focus-visible {
+  outline: 3px solid var(--cor-dourado);
+  outline-offset: 2px;
+}
+
+.oculto {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Botões ---------- */
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--altura-toque);
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--cor-cartao-destaque);
+  color: var(--cor-texto);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--duracao),
+    transform var(--duracao),
+    border-color var(--duracao);
+}
+
+.botao:hover {
+  border-color: var(--cor-dourado);
+}
+
+.botao:active {
+  transform: scale(0.97);
+}
+
+.botao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.botao-primario {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+.botao-primario:hover {
+  background: var(--cor-primaria-hover);
+  border-color: transparent;
+}
+
+.botao-dourado {
+  background: var(--cor-dourado-vivo);
+  color: var(--texto-sobre-cor);
+}
+
+.botao-dourado:hover {
+  background: #ffd98a;
+  border-color: transparent;
+}
+
+.botao-contorno {
+  background: transparent;
+  border-color: var(--cor-borda);
+}
+
+.botao-pequeno {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.botao-bloco {
+  width: 100%;
+}
+
+.botao-icone {
+  width: var(--altura-toque);
+  padding: 0;
+}
+
+/* ---------- Formulários ---------- */
+
+.campo {
+  display: grid;
+  gap: 6px;
+}
+
+.campo label,
+.rotulo {
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.entrada {
+  width: 100%;
+  min-height: var(--altura-toque);
+  padding: 10px 14px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-p);
+  background: var(--cor-superficie);
+}
+
+.entrada:focus {
+  border-color: var(--cor-dourado);
+  outline: none;
+}
+
+textarea.entrada {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.mensagem-erro {
+  margin: 0;
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+/* ---------- Diálogos ---------- */
+
+dialog {
+  width: min(560px, 100%);
+  max-height: min(92vh, 900px);
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-g) var(--raio-g) 0 0;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+@media (min-width: 700px) {
+  dialog {
+    margin: auto;
+    border-radius: var(--raio-g);
+  }
+}
+
+.dialogo-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 8px;
+}
+
+.dialogo-corpo {
+  display: grid;
+  gap: 18px;
+  padding: 8px 20px 20px;
+}
+
+.dialogo-rodape {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+}
+
+/* ---------- Etiquetas e avisos ---------- */
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--cor-cartao-destaque);
+  color: var(--cor-dourado-claro);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.aviso {
+  padding: 12px 14px;
+  border-left: 4px solid var(--cor-dourado);
+  border-radius: var(--raio-p);
+  background: var(--cor-cartao);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 50;
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--cor-texto);
+  color: var(--cor-fundo);
+  font-weight: 700;
+  box-shadow: var(--sombra);
+  transform: translateX(-50%);
+  animation: surgir 200ms ease-out;
+}
+
+/* Tempo de espera: verde no prazo, amarelo com pouco atraso, vermelho com muito atraso (RN-007). */
+.tempo-verde {
+  --cor-tempo: var(--cor-sucesso);
+}
+
+.tempo-amarelo {
+  --cor-tempo: var(--cor-alerta);
+}
+
+.tempo-vermelho {
+  --cor-tempo: var(--cor-erro);
+}
+
+.tempo-neutro {
+  --cor-tempo: var(--cor-texto-secundario);
+}
+
+.tempo-pronto {
+  --cor-tempo: var(--cor-dourado-vivo);
+}
+
+.indicador-conexao {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor-erro);
+}
+
+.indicador-conexao.conectado {
+  background: var(--cor-sucesso);
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+@keyframes pulsar {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

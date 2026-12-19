@@ -1,0 +1,36 @@
+.login {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 48px var(--espaco);
+  text-align: center;
+}
+
+.login img {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--cor-dourado), var(--sombra);
+}
+
+.login h1 {
+  margin-top: 12px;
+  color: var(--cor-dourado);
+}
+
+.login p {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.login-form {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  margin-top: 16px;
+  text-align: left;
+}
+
+.login-voltar {
+  margin-top: 16px;
+}

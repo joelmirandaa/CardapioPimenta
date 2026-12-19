@@ -1,0 +1,349 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { after, before, describe, it } = require('node:test');
+
+const { criarApp } = require('../../src/app');
+
+const SENHA_COZINHA = 'cozinha-teste';
+const SENHA_PAINEL = 'painel-teste';
+
+function configTeste(extra = {}) {
+  return {
+    porta: 0,
+    host: '127.0.0.1',
+    urlPublica: '',
+    pastaDados: fs.mkdtempSync(path.join(os.tmpdir(), 'pimenta-api-')),
+    pastaPublica: path.resolve(__dirname, '..', '..', 'public'),
+    senhaCozinha: SENHA_COZINHA,
+    senhaPainel: SENHA_PAINEL,
+    ipsAdmin: [],
+    sessaoHoras: 1,
+    mesasIniciais: 13,
+    ...extra,
+  };
+}
+
+async function subir(config) {
+  const app = criarApp(config);
+
+  await new Promise((resolve) => app.servidor.listen(0, '127.0.0.1', resolve));
+
+  const base = `http://127.0.0.1:${app.servidor.address().port}`;
+
+  return { app, base };
+}
+
+async function requisitar(base, caminho, { method = 'GET', corpo, cookie } = {}) {
+  const resposta = await fetch(`${base}${caminho}`, {
+    method,
+    redirect: 'manual',
+    headers: {
+      ...(corpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(cookie ? { Cookie: cookie } : {}),
+    },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+  const texto = await resposta.text();
+  let dados = null;
+
+  try {
+    dados = JSON.parse(texto);
+  } catch {
+    dados = texto;
+  }
+
+  return { status: resposta.status, dados, cabecalhos: resposta.headers };
+}
+
+let tokenDaMesa;
+
+async function entrar(base, senha) {
+  const resposta = await requisitar(base, '/api/sessao', { method: 'POST', corpo: { senha } });
+
+  return resposta.cabecalhos.get('set-cookie')?.split(';')[0];
+}
+
+describe('API', () => {
+  let app;
+  let base;
+  let cookieCozinha;
+  let cookiePainel;
+  let mesa1;
+
+  before(async () => {
+    ({ app, base } = await subir(configTeste()));
+    cookieCozinha = await entrar(base, SENHA_COZINHA);
+    cookiePainel = await entrar(base, SENHA_PAINEL);
+
+    const mesas = await requisitar(base, '/api/cozinha/mesas', { cookie: cookieCozinha });
+
+    mesa1 = new URL(mesas.dados[0].url);
+    tokenDaMesa = async (numero) =>
+      new URL(mesas.dados.find((mesa) => mesa.numero === numero).url).searchParams.get('t');
+  });
+
+  after(() => {
+    app.encerrar();
+    app.servidor.close();
+  });
+
+  it('cria as 13 mesas iniciais com QR Code', async () => {
+    const mesas = await requisitar(base, '/api/cozinha/mesas', { cookie: cookieCozinha });
+    const qr = await requisitar(base, '/api/cozinha/mesas/13/qrcode.svg', { cookie: cookieCozinha });
+
+    assert.equal(mesas.dados.length, 13);
+    assert.match(mesas.dados[12].url, /\/mesa\/13\?t=/);
+    assert.equal(qr.status, 200);
+    assert.match(qr.dados, /<svg/);
+  });
+
+  it('RNF-004: bloqueia telas e API administrativas sem login', async () => {
+    assert.equal((await requisitar(base, '/api/cozinha/pedidos')).status, 401);
+    assert.equal((await requisitar(base, '/api/painel')).status, 401);
+    assert.equal((await requisitar(base, '/api/eventos/cozinha')).status, 401);
+
+    const pagina = await requisitar(base, '/cozinha');
+
+    assert.equal(pagina.status, 302);
+    assert.equal(pagina.cabecalhos.get('location'), '/login?destino=%2Fcozinha');
+  });
+
+  it('RNF-004: o papel painel não acessa a cozinha', async () => {
+    assert.equal((await requisitar(base, '/api/painel', { cookie: cookiePainel })).status, 200);
+    assert.equal((await requisitar(base, '/api/cozinha/pedidos', { cookie: cookiePainel })).status, 403);
+    assert.equal((await requisitar(base, '/cozinha', { cookie: cookiePainel })).status, 302);
+    assert.equal((await requisitar(base, '/painel', { cookie: cookiePainel })).status, 200);
+  });
+
+  it('recusa senha errada e envia cookie HttpOnly no login certo', async () => {
+    const errada = await requisitar(base, '/api/sessao', { method: 'POST', corpo: { senha: 'xxx' } });
+    const certa = await requisitar(base, '/api/sessao', { method: 'POST', corpo: { senha: SENHA_COZINHA } });
+
+    assert.equal(errada.status, 400);
+    assert.match(certa.cabecalhos.get('set-cookie'), /HttpOnly; SameSite=Strict/);
+  });
+
+  it('RN-001: recusa pedido com token de mesa inválido', async () => {
+    const resposta = await requisitar(base, '/api/mesas/1/pedidos?t=token-falso', {
+      method: 'POST',
+      corpo: { pagamento: 'pix', itens: [{ codigo: 1, quantidade: 1 }] },
+    });
+
+    assert.equal(resposta.status, 404);
+  });
+
+  it('fluxo completo: pedido → cozinha define tempo → pronto → painel → entregue', async () => {
+    const caminhoMesa = `/api/mesas/1/pedidos?t=${mesa1.searchParams.get('t')}`;
+    const criado = await requisitar(base, caminhoMesa, {
+      method: 'POST',
+      corpo: { cliente: 'Ana', pagamento: 'cartao', itens: [{ codigo: 81, quantidade: 1, adicionais: [68] }] },
+    });
+
+    assert.equal(criado.status, 201);
+    assert.equal(criado.dados.mesa, 1);
+    assert.equal(criado.dados.total, 3500);
+    assert.equal(criado.dados.status, 'recebido');
+
+    const id = criado.dados.id;
+    const cozinha = await requisitar(base, '/api/cozinha/pedidos', { cookie: cookieCozinha });
+
+    assert.ok(cozinha.dados.pedidos.some((pedido) => pedido.id === id));
+
+    const estimado = await requisitar(base, `/api/cozinha/pedidos/${id}/estimativa`, {
+      method: 'PATCH',
+      cookie: cookieCozinha,
+      corpo: { minutos: 20 },
+    });
+
+    assert.equal(estimado.dados.status, 'em_espera');
+
+    await requisitar(base, `/api/cozinha/pedidos/${id}/status`, {
+      method: 'PATCH',
+      cookie: cookieCozinha,
+      corpo: { status: 'pronto' },
+    });
+
+    const painel = await requisitar(base, '/api/painel', { cookie: cookiePainel });
+    const noPainel = painel.dados.pedidos.find((pedido) => pedido.id === id);
+
+    assert.deepEqual(
+      { numero: noPainel.numero, mesa: noPainel.mesa, cliente: noPainel.cliente, status: noPainel.status },
+      { numero: criado.dados.numero, mesa: 1, cliente: 'Ana', status: 'pronto' },
+    );
+    assert.equal(noPainel.itens, undefined, 'o painel não expõe itens nem valores');
+
+    const daMesa = await requisitar(base, caminhoMesa);
+
+    assert.equal(daMesa.dados[0].status, 'pronto');
+  });
+
+  it('RF-010 / RF-006: painel mostra o pedido novo assim que chega, e a cozinha pode somar tempo', async () => {
+    const caminhoMesa = `/api/mesas/1/pedidos?t=${mesa1.searchParams.get('t')}`;
+    const criado = await requisitar(base, caminhoMesa, {
+      method: 'POST',
+      corpo: { pagamento: 'pix', itens: [{ codigo: 3, quantidade: 1 }] },
+    });
+    const id = criado.dados.id;
+    const noPainel = async () =>
+      (await requisitar(base, '/api/painel', { cookie: cookiePainel })).dados.pedidos.find((pedido) => pedido.id === id);
+
+    assert.equal((await noPainel()).status, 'recebido');
+
+    const estimado = await requisitar(base, `/api/cozinha/pedidos/${id}/estimativa`, {
+      method: 'PATCH',
+      cookie: cookieCozinha,
+      corpo: { minutos: 10 },
+    });
+    const somado = await requisitar(base, `/api/cozinha/pedidos/${id}/tempo-extra`, {
+      method: 'PATCH',
+      cookie: cookieCozinha,
+      corpo: { minutos: 5 },
+    });
+    const diferencaMin = (Date.parse(somado.dados.prazoEm) - Date.parse(estimado.dados.prazoEm)) / 60000;
+
+    assert.equal((await noPainel()).status, 'em_espera');
+    assert.ok(Math.abs(diferencaMin - 5) < 0.1, `prazo deveria andar 5 min, andou ${diferencaMin}`);
+
+    const invalido = await requisitar(base, `/api/cozinha/pedidos/${id}/tempo-extra`, {
+      method: 'PATCH',
+      cookie: cookieCozinha,
+      corpo: { minutos: 0 },
+    });
+
+    assert.equal(invalido.status, 400);
+  });
+
+  it('RF-018: cozinha cria e edita pratos, e o pedido usa o preço novo', async () => {
+    const criar = (cookie, corpo) => requisitar(base, '/api/cozinha/cardapio', { method: 'POST', cookie, corpo });
+
+    assert.equal((await criar(cookiePainel, { grupo: 'frango', nome: 'Teste', preco: 1000 })).status, 403);
+    assert.equal((await criar(cookieCozinha, { grupo: 'nao-existe', nome: 'Teste', preco: 1000 })).status, 400);
+    assert.equal((await criar(cookieCozinha, { grupo: 'frango', nome: 'Teste', preco: -5 })).status, 400);
+
+    const novo = await criar(cookieCozinha, {
+      grupo: 'frango',
+      nome: 'Frango com bacon',
+      preco: 2100,
+      ingredientes: 'frango, bacon',
+    });
+
+    assert.equal(novo.status, 201);
+    assert.equal(novo.dados.tipo, 'pastel');
+    assert.deepEqual(novo.dados.ingredientes, ['frango', 'bacon']);
+    assert.ok(novo.dados.codigo > 89);
+
+    await requisitar(base, '/api/cozinha/cardapio/1', { method: 'PATCH', cookie: cookieCozinha, corpo: { preco: 1700 } });
+
+    const cardapio = await requisitar(base, '/api/cardapio');
+    const itens = cardapio.dados.grupos.flatMap((grupo) => grupo.itens);
+
+    assert.equal(itens.find((item) => item.codigo === 1).preco, 1700);
+    assert.equal(itens.find((item) => item.codigo === novo.dados.codigo).grupo, 'frango');
+
+    const pedido = await requisitar(base, `/api/mesas/2/pedidos?t=${await tokenDaMesa(2)}`, {
+      method: 'POST',
+      corpo: {
+        pagamento: 'pix',
+        itens: [
+          { codigo: 1, quantidade: 1 },
+          { codigo: novo.dados.codigo, quantidade: 1, adicionais: [68] },
+        ],
+      },
+    });
+
+    assert.equal(pedido.status, 201);
+    assert.equal(pedido.dados.total, 1700 + 2100 + 700);
+
+    const removerOriginal = await requisitar(base, '/api/cozinha/cardapio/1', { method: 'DELETE', cookie: cookieCozinha });
+    const removerNovo = await requisitar(base, `/api/cozinha/cardapio/${novo.dados.codigo}`, {
+      method: 'DELETE',
+      cookie: cookieCozinha,
+    });
+
+    assert.equal(removerOriginal.status, 409);
+    assert.equal(removerNovo.status, 200);
+  });
+
+  it('RF-007 / RN-008: chamado de garçom é único por mesa e pode ser atendido pelo painel', async () => {
+    const caminho = `/api/mesas/1/chamados?t=${mesa1.searchParams.get('t')}`;
+    const primeiro = await requisitar(base, caminho, { method: 'POST' });
+    const segundo = await requisitar(base, caminho, { method: 'POST' });
+
+    assert.equal(primeiro.status, 201);
+    assert.equal(segundo.status, 200);
+    assert.equal(segundo.dados.id, primeiro.dados.id);
+
+    const atendido = await requisitar(base, `/api/chamados/${primeiro.dados.id}/atender`, {
+      method: 'PATCH',
+      cookie: cookiePainel,
+    });
+
+    assert.equal(atendido.dados.status, 'atendido');
+  });
+
+  it('novo QR Code invalida o anterior', async () => {
+    const mesa = await requisitar(base, '/api/cozinha/mesas', { method: 'POST', cookie: cookieCozinha, corpo: {} });
+    const tokenAntigo = new URL(mesa.dados.url).searchParams.get('t');
+
+    assert.equal(mesa.dados.numero, 14);
+    await requisitar(base, '/api/cozinha/mesas/14/novo-qrcode', { method: 'POST', cookie: cookieCozinha });
+    assert.equal((await requisitar(base, `/api/mesas/14?t=${tokenAntigo}`)).status, 404);
+  });
+
+  it('RF-022: cozinha envia foto do item, cardápio mostra e painel não pode enviar', async () => {
+    // PNG mínimo válido (1x1).
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    const enviar = (cookie, corpo) =>
+      fetch(`${base}/api/cozinha/cardapio/1/imagem`, { method: 'PUT', headers: { Cookie: cookie }, body: corpo });
+
+    assert.equal((await enviar(cookiePainel, png)).status, 403);
+    assert.equal((await enviar(cookieCozinha, Buffer.from('não é imagem'))).status, 400);
+
+    const enviada = await enviar(cookieCozinha, png);
+    const { imagem } = await enviada.json();
+
+    assert.equal(enviada.status, 200);
+    assert.match(imagem, /^\/imagens\/1\?v=\d+$/);
+
+    const cardapio = await requisitar(base, '/api/cardapio');
+    const item = cardapio.dados.grupos.flatMap((grupo) => grupo.itens).find((outro) => outro.codigo === 1);
+    const arquivo = await fetch(`${base}${imagem}`);
+
+    assert.equal(item.imagem, imagem);
+    assert.equal(arquivo.headers.get('content-type'), 'image/png');
+
+    await requisitar(base, '/api/cozinha/cardapio/1/imagem', { method: 'DELETE', cookie: cookieCozinha });
+    assert.equal((await fetch(`${base}/imagens/1`)).status, 404);
+  });
+
+  it('serve as páginas públicas com cabeçalhos de segurança e impede sair da pasta pública', async () => {
+    const pagina = await requisitar(base, '/mesa/1');
+    const fuga = await requisitar(base, '/..%2f..%2fpackage.json');
+
+    assert.equal(pagina.status, 200);
+    assert.match(pagina.cabecalhos.get('content-security-policy'), /default-src 'self'/);
+    assert.equal(fuga.status, 404);
+  });
+});
+
+describe('API com ADMIN_IPS', () => {
+  it('RNF-005: recusa as áreas administrativas para IP fora da lista', async () => {
+    const { app, base } = await subir(configTeste({ ipsAdmin: ['10.0.0.99'] }));
+
+    // O teste conecta por 127.0.0.1, que é sempre permitido; simulamos um IP externo pela checagem direta.
+    assert.equal(app.auth.ipPermitido('192.168.0.50'), false);
+    assert.equal(app.auth.ipPermitido('10.0.0.99'), true);
+    assert.equal(app.auth.ipPermitido('127.0.0.1'), true);
+    assert.equal((await requisitar(base, '/api/cozinha/pedidos')).status, 401);
+
+    app.encerrar();
+    app.servidor.close();
+  });
+});

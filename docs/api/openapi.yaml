@@ -1,0 +1,406 @@
+openapi: 3.1.0
+info:
+  title: Cardápio Pimenta API
+  version: 1.0.0
+  description: >
+    API local do sistema de pedidos do Pastel do Pimenta. Rotas de mesa autenticam pelo token do QR Code
+    (query `t`). Rotas de cozinha e painel usam o cookie de sessão `pimenta_sessao` obtido em POST /sessao.
+    Eventos em tempo real por Server-Sent Events (eventos `pedido`, `chamado`, `configuracoes`).
+servers:
+  - url: http://localhost:3000/api
+    description: Local (troque localhost pelo IP da rede, ex. 192.168.0.10)
+tags:
+  - name: Público
+  - name: Mesa
+  - name: Sessão
+  - name: Painel
+  - name: Cozinha
+paths:
+  /saude:
+    get:
+      tags: [Público]
+      summary: Verifica se a API está no ar
+      responses:
+        '200':
+          description: OK
+  /cardapio:
+    get:
+      tags: [Público]
+      summary: Cardápio agrupado, dados da loja, formas de pagamento, status e configurações públicas
+      responses:
+        '200':
+          description: Cardápio
+  /mesas/{numero}:
+    get:
+      tags: [Mesa]
+      summary: Valida a mesa pelo token e informa se há chamado aberto
+      parameters: [{ $ref: '#/components/parameters/Numero' }, { $ref: '#/components/parameters/Token' }]
+      responses:
+        '200': { description: 'Mesa válida: { numero, chamadoAberto }' }
+        '404': { $ref: '#/components/responses/Erro' }
+  /mesas/{numero}/pedidos:
+    parameters: [{ $ref: '#/components/parameters/Numero' }, { $ref: '#/components/parameters/Token' }]
+    get:
+      tags: [Mesa]
+      summary: Pedidos da mesa em aberto ou finalizados nas últimas 2 horas
+      responses:
+        '200': { description: Lista de pedidos (visão da mesa) }
+    post:
+      tags: [Mesa]
+      summary: Cria um pedido (RF-004). O total é calculado no servidor.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NovoPedido' }
+      responses:
+        '201':
+          description: Pedido criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pedido' }
+        '400': { $ref: '#/components/responses/Erro' }
+        '404': { $ref: '#/components/responses/Erro' }
+        '429': { $ref: '#/components/responses/Erro' }
+  /mesas/{numero}/chamados:
+    post:
+      tags: [Mesa]
+      summary: Chama o garçom (201 novo, 200 se já havia chamado aberto)
+      parameters: [{ $ref: '#/components/parameters/Numero' }, { $ref: '#/components/parameters/Token' }]
+      responses:
+        '200': { description: Chamado existente }
+        '201': { description: Chamado criado }
+  /eventos/mesa/{numero}:
+    get:
+      tags: [Mesa]
+      summary: Stream SSE da mesa
+      parameters: [{ $ref: '#/components/parameters/Numero' }, { $ref: '#/components/parameters/Token' }]
+      responses:
+        '200': { description: text/event-stream }
+  /sessao:
+    get:
+      tags: [Sessão]
+      summary: Papel da sessão atual
+      responses:
+        '200': { description: '{ papel: cozinha | painel }' }
+        '401': { $ref: '#/components/responses/Erro' }
+    post:
+      tags: [Sessão]
+      summary: Login com senha (cozinha ou painel). Limite de 5 tentativas por IP a cada 5 minutos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [senha]
+              properties:
+                senha: { type: string }
+      responses:
+        '200': { description: 'Sessão criada (Set-Cookie HttpOnly)' }
+        '400': { $ref: '#/components/responses/Erro' }
+        '403': { $ref: '#/components/responses/Erro' }
+        '429': { $ref: '#/components/responses/Erro' }
+    delete:
+      tags: [Sessão]
+      summary: Logout
+      responses:
+        '200': { description: OK }
+  /painel:
+    get:
+      tags: [Painel]
+      security: [{ sessao: [] }]
+      summary: Pedidos em preparo/prontos/indo para a mesa e chamados abertos
+      responses:
+        '200': { description: '{ pedidos, chamados }' }
+        '401': { $ref: '#/components/responses/Erro' }
+  /eventos/painel:
+    get:
+      tags: [Painel]
+      security: [{ sessao: [] }]
+      summary: Stream SSE do painel
+      responses:
+        '200': { description: text/event-stream }
+  /chamados/{id}/atender:
+    patch:
+      tags: [Painel]
+      security: [{ sessao: [] }]
+      summary: Marca o chamado como atendido (painel ou cozinha)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Chamado atualizado }
+  /cozinha/pedidos:
+    get:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Pedidos do dia e chamados abertos
+      responses:
+        '200': { description: '{ pedidos, chamados }' }
+  /cozinha/pedidos/{id}/status:
+    patch:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdPedido' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { $ref: '#/components/schemas/Status' }
+      responses:
+        '200': { description: Pedido atualizado }
+        '409': { $ref: '#/components/responses/Erro' }
+  /cozinha/pedidos/{id}/estimativa:
+    patch:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdPedido' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                minutos: { type: integer, minimum: 1, maximum: 180 }
+      responses:
+        '200': { description: Pedido atualizado }
+  /cozinha/pedidos/{id}/tempo-extra:
+    patch:
+      tags: [Cozinha]
+      summary: Soma minutos ao prazo atual (ou a partir de agora, se já passou)
+      security: [{ sessao: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdPedido' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                minutos: { type: integer, minimum: 1, maximum: 180 }
+      responses:
+        '200': { description: Pedido atualizado }
+  /cozinha/cardapio:
+    post:
+      tags: [Cozinha]
+      summary: Adiciona um prato novo (RF-018)
+      security: [{ sessao: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [grupo, nome, preco]
+              properties:
+                grupo: { type: string, example: frango }
+                nome: { type: string, maxLength: 60 }
+                preco: { type: integer, description: Centavos }
+                ingredientes: { type: string, description: Separados por vírgula }
+                descricao: { type: string, maxLength: 120 }
+      responses:
+        '201': { description: Prato criado }
+  /cozinha/cardapio/{codigo}:
+    patch:
+      tags: [Cozinha]
+      summary: Edita nome, preço, ingredientes ou descrição de um prato
+      security: [{ sessao: [] }]
+      responses:
+        '200': { description: Prato atualizado }
+    delete:
+      tags: [Cozinha]
+      summary: Remove um prato novo (os do cardápio original não podem ser removidos)
+      security: [{ sessao: [] }]
+      responses:
+        '200': { description: Removido }
+        '409': { $ref: '#/components/responses/Erro' }
+  /cozinha/cardapio/{codigo}/imagem:
+    put:
+      tags: [Cozinha]
+      summary: Envia a foto do prato (JPG, PNG ou WEBP, até 3 MB; corpo é o arquivo)
+      security: [{ sessao: [] }]
+      responses:
+        '200': { description: URL da foto }
+    delete:
+      tags: [Cozinha]
+      summary: Tira a foto do prato
+      security: [{ sessao: [] }]
+      responses:
+        '200': { description: Removida }
+  /cozinha/pedidos/{id}/mensagem:
+    patch:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdPedido' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mensagem: { type: string, maxLength: 140 }
+      responses:
+        '200': { description: Pedido atualizado }
+  /eventos/cozinha:
+    get:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Stream SSE da cozinha
+      responses:
+        '200': { description: text/event-stream }
+  /cozinha/mesas:
+    get:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Mesas com a URL do QR Code
+      responses:
+        '200': { description: '[{ numero, url, criadaEm }]' }
+    post:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Cria mesa (número opcional; sem número usa o próximo)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                numero: { type: [integer, 'null'], minimum: 1, maximum: 999 }
+      responses:
+        '201': { description: Mesa criada }
+        '409': { $ref: '#/components/responses/Erro' }
+  /cozinha/mesas/{numero}:
+    delete:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      parameters: [{ $ref: '#/components/parameters/Numero' }]
+      responses:
+        '200': { description: Mesa removida }
+  /cozinha/mesas/{numero}/novo-qrcode:
+    post:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Gera novo token (o QR Code anterior deixa de funcionar)
+      parameters: [{ $ref: '#/components/parameters/Numero' }]
+      responses:
+        '200': { description: Nova URL }
+  /cozinha/mesas/{numero}/qrcode.svg:
+    get:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      parameters: [{ $ref: '#/components/parameters/Numero' }]
+      responses:
+        '200':
+          description: QR Code em SVG
+          content:
+            image/svg+xml: {}
+  /cozinha/configuracoes:
+    get:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Configurações, endereço em uso e IPs detectados
+      responses:
+        '200': { description: Configurações }
+    put:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tempoPadraoMin: { type: integer, minimum: 1, maximum: 180 }
+                toleranciaAtrasoMin: { type: integer, minimum: 1, maximum: 120 }
+                limitePedidoGrande: { type: integer, minimum: 2, maximum: 100 }
+                enderecoBase: { type: string, example: 'http://192.168.0.10:3000' }
+      responses:
+        '200': { description: Configurações salvas }
+  /cozinha/senhas:
+    put:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [papel, senha]
+              properties:
+                papel: { type: string, enum: [cozinha, painel] }
+                senha: { type: string, minLength: 6, maxLength: 64 }
+      responses:
+        '200': { description: Senha alterada (sessões do papel são encerradas) }
+components:
+  securitySchemes:
+    sessao:
+      type: apiKey
+      in: cookie
+      name: pimenta_sessao
+  parameters:
+    Numero:
+      name: numero
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Token:
+      name: t
+      in: query
+      required: true
+      description: Token da mesa presente no QR Code
+      schema: { type: string }
+    IdPedido:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Erro:
+      description: Erro com mensagem amigável
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+  schemas:
+    Status:
+      type: string
+      enum: [recebido, em_espera, em_preparo, pronto, indo_para_mesa, entregue, cancelado]
+    NovoPedido:
+      type: object
+      required: [pagamento, itens]
+      properties:
+        cliente: { type: string, maxLength: 40 }
+        pagamento: { type: string, enum: [especie, pix, cartao] }
+        itens:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            type: object
+            required: [codigo, quantidade]
+            properties:
+              codigo: { type: integer, example: 4 }
+              quantidade: { type: integer, minimum: 1, maximum: 20 }
+              adicionais: { type: array, maxItems: 6, items: { type: integer, minimum: 68, maximum: 78 } }
+              observacao: { type: string, maxLength: 140 }
+    Pedido:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        numero: { type: integer }
+        mesa: { type: integer }
+        cliente: { type: string }
+        pagamento: { type: string }
+        itens: { type: array, items: { type: object } }
+        total: { type: integer, description: centavos }
+        pedidoGrande: { type: boolean }
+        status: { $ref: '#/components/schemas/Status' }
+        estimativaMin: { type: [integer, 'null'] }
+        prazoEm: { type: [string, 'null'], format: date-time }
+        mensagem: { type: string }
+        criadoEm: { type: string, format: date-time }
+        atualizadoEm: { type: string, format: date-time }
+    Erro:
+      type: object
+      required: [codigo, mensagem]
+      properties:
+        codigo: { type: string, example: ENTRADA_INVALIDA }
+        mensagem: { type: string, example: Escolha a forma de pagamento. }

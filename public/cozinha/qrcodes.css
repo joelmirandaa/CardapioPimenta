@@ -1,0 +1,146 @@
+body {
+  margin: 0;
+  background: #eee;
+  color: #120807;
+}
+
+.instrucoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #120807;
+  color: #f7ecd9;
+}
+
+.instrucoes p {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.instrucoes label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.instrucoes input {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #6a4a3a;
+  border-radius: 8px;
+  background: #fff;
+  color: #120807;
+  text-transform: none;
+}
+
+.instrucoes button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #e0140a;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.folhas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 90mm);
+  gap: 6mm;
+  justify-content: center;
+  padding: 10mm;
+}
+
+.placa {
+  display: grid;
+  justify-items: center;
+  gap: 2mm;
+  width: 90mm;
+  padding: 6mm;
+  border: 1px dashed #999;
+  border-radius: 4mm;
+  background: #120807;
+  color: #f7ecd9;
+  text-align: center;
+  break-inside: avoid;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.placa-logo {
+  border-radius: 50%;
+}
+
+.placa-mesa {
+  margin: 0;
+  color: #f0b43c;
+  font-size: 22pt;
+  font-weight: 800;
+}
+
+.placa-mesa strong {
+  font-size: 30pt;
+}
+
+.placa-qr {
+  padding: 3mm;
+  border-radius: 3mm;
+  background: #fff;
+}
+
+.placa-texto {
+  margin: 0;
+  font-weight: 700;
+}
+
+.placa-subtexto {
+  margin: 0;
+  color: #f0b43c;
+  font-size: 13pt;
+  font-weight: 800;
+}
+
+.placa-wifi {
+  width: 100%;
+  margin-top: 2mm;
+  padding-top: 3mm;
+  border-top: 1px solid #5a3a2a;
+  font-size: 10pt;
+}
+
+.placa-wifi p {
+  display: flex;
+  gap: 2mm;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 1mm 0;
+}
+
+.placa-wifi strong {
+  text-transform: none;
+}
+
+.linha-em-branco {
+  display: inline-block;
+  width: 45mm;
+  border-bottom: 1px solid #c8ae94;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .instrucoes {
+    display: none;
+  }
+
+  .folhas {
+    padding: 0;
+  }
+}

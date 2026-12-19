@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Cozinha — Pastel do Pimenta</title>
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+    <script src="/js/tema.js"></script>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/cozinha/cozinha.css">
+    <script type="module" src="/cozinha/cozinha.js"></script>
+  </head>
+
+  <body>
+    <header class="barra-topo">
+      <div class="marca">
+        <img src="/assets/logo-256.webp" alt="" width="44" height="44">
+        <div>
+          <strong>Pastel do Pimenta</strong>
+          <span>Cozinha</span>
+        </div>
+      </div>
+
+      <nav class="abas" role="tablist" aria-label="Seções da cozinha">
+        <button class="aba" role="tab" type="button" data-aba="pedidos" aria-selected="true">
+          Pedidos <span id="contador-abertos" class="contador">0</span>
+        </button>
+        <button class="aba" role="tab" type="button" data-aba="mesas" aria-selected="false">Mesas e QR Codes</button>
+        <button class="aba" role="tab" type="button" data-aba="cardapio" aria-selected="false">Editar cardápio</button>
+        <button class="aba" role="tab" type="button" data-aba="configuracoes" aria-selected="false">Configurações</button>
+      </nav>
+
+      <div class="acoes-topo">
+        <span class="status-conexao" title="Conexão em tempo real">
+          <span id="indicador-conexao" class="indicador-conexao"></span>
+          <span id="texto-conexao">Conectando…</span>
+        </span>
+        <button class="botao-tema" type="button" data-alternar-tema>Modo claro</button>
+        <button id="botao-som" class="botao botao-contorno botao-pequeno" type="button">Ativar som</button>
+        <a class="botao botao-contorno botao-pequeno" href="/painel" target="_blank" rel="noopener">Abrir painel</a>
+        <button id="botao-sair" class="botao botao-contorno botao-pequeno" type="button">Sair</button>
+      </div>
+    </header>
+
+    <!-- Aba: Pedidos -->
+    <main id="aba-pedidos" class="painel-aba" role="tabpanel">
+      <div class="colunas">
+        <section class="coluna" aria-labelledby="titulo-novos">
+          <h2 id="titulo-novos">Novos <span id="qtd-novos" class="contador">0</span></h2>
+          <div id="coluna-novos" class="lista-pedidos"></div>
+        </section>
+
+        <section class="coluna" aria-labelledby="titulo-preparo">
+          <h2 id="titulo-preparo">Em espera / preparo <span id="qtd-preparo" class="contador">0</span></h2>
+          <div id="coluna-preparo" class="lista-pedidos"></div>
+        </section>
+
+        <section class="coluna" aria-labelledby="titulo-prontos">
+          <h2 id="titulo-prontos">Prontos / indo para a mesa <span id="qtd-prontos" class="contador">0</span></h2>
+          <div id="coluna-prontos" class="lista-pedidos"></div>
+        </section>
+      </div>
+
+      <details class="finalizados">
+        <summary>Finalizados hoje (<span id="qtd-finalizados">0</span>) · Total vendido: <strong id="total-dia">R$ 0,00</strong></summary>
+        <div id="lista-finalizados" class="lista-finalizados"></div>
+      </details>
+    </main>
+
+    <!-- Aba: Mesas -->
+    <main id="aba-mesas" class="painel-aba oculto" role="tabpanel">
+      <div class="cabecalho-secao">
+        <div>
+          <h2>Mesas e QR Codes</h2>
+          <p>Cada mesa tem um QR Code próprio. O cliente escaneia e já abre o cardápio daquela mesa.</p>
+        </div>
+        <div class="acoes-secao">
+          <form id="form-mesa" class="form-inline">
+            <label class="sr-only" for="numero-nova-mesa">Número da nova mesa</label>
+            <input id="numero-nova-mesa" class="entrada" type="number" min="1" max="999" placeholder="Nº (auto)">
+            <button class="botao botao-primario" type="submit">+ Adicionar mesa</button>
+          </form>
+          <a class="botao botao-dourado" href="/cozinha/qrcodes" target="_blank" rel="noopener">Imprimir QR Codes</a>
+        </div>
+      </div>
+      <p id="erro-mesas" class="mensagem-erro" role="alert"></p>
+      <div id="grade-mesas" class="grade-mesas"></div>
+    </main>
+
+    <!-- Aba: Editar cardápio -->
+    <main id="aba-cardapio" class="painel-aba oculto" role="tabpanel">
+      <div class="cabecalho-secao">
+        <div>
+          <h2>Editar cardápio</h2>
+          <p>Adicione pratos novos ou altere nome, preço, ingredientes e foto dos que já existem. Muda na hora no cardápio do cliente.</p>
+        </div>
+      </div>
+
+      <form id="form-novo-prato" class="cartao-config novo-prato">
+        <h3>Novo prato</h3>
+        <div class="campos-prato">
+          <div class="campo">
+            <label for="novo-grupo">Categoria</label>
+            <select id="novo-grupo" class="entrada" required></select>
+          </div>
+          <div class="campo">
+            <label for="novo-nome">Nome</label>
+            <input id="novo-nome" class="entrada" maxlength="60" required>
+          </div>
+          <div class="campo">
+            <label for="novo-preco">Preço (R$)</label>
+            <input id="novo-preco" class="entrada" inputmode="decimal" placeholder="0,00" required>
+          </div>
+          <div class="campo campo-largo">
+            <label for="novo-ingredientes">Ingredientes (separe por vírgula)</label>
+            <input id="novo-ingredientes" class="entrada" maxlength="400">
+          </div>
+          <div class="campo campo-largo">
+            <label for="novo-descricao">Descrição (opcional)</label>
+            <input id="novo-descricao" class="entrada" maxlength="120">
+          </div>
+        </div>
+        <p id="erro-novo-prato" class="mensagem-erro" role="alert"></p>
+        <button class="botao botao-primario" type="submit">Adicionar prato</button>
+      </form>
+
+      <p id="erro-cardapio" class="mensagem-erro" role="alert"></p>
+      <div id="lista-cardapio"></div>
+    </main>
+
+    <!-- Aba: Configurações -->
+    <main id="aba-configuracoes" class="painel-aba oculto" role="tabpanel">
+      <div class="grade-config">
+        <form id="form-config" class="cartao-config">
+          <h2>Tempo de espera</h2>
+          <div class="campo">
+            <label for="tempo-padrao">Tempo padrão sugerido (minutos)</label>
+            <input id="tempo-padrao" class="entrada" type="number" min="1" max="180" required>
+          </div>
+          <div class="campo">
+            <label for="tolerancia">Atraso tolerado antes de ficar vermelho (minutos)</label>
+            <input id="tolerancia" class="entrada" type="number" min="1" max="120" required>
+          </div>
+          <div class="campo">
+            <label for="limite-grande">Pastéis para considerar "pedido grande"</label>
+            <input id="limite-grande" class="entrada" type="number" min="2" max="100" required>
+          </div>
+
+          <h2>Endereço da rede</h2>
+          <div class="campo">
+            <label for="endereco-base">Endereço usado nos QR Codes</label>
+            <select id="endereco-base" class="entrada"></select>
+            <small id="endereco-em-uso" class="ajuda"></small>
+          </div>
+
+          <p id="msg-config" class="mensagem-erro" role="status"></p>
+          <button class="botao botao-primario" type="submit">Salvar configurações</button>
+        </form>
+
+        <form id="form-senha" class="cartao-config">
+          <h2>Senhas de acesso</h2>
+          <p class="ajuda">A senha da cozinha dá acesso a tudo. A do painel só abre a tela de pedidos prontos.</p>
+          <div class="campo">
+            <label for="papel-senha">Trocar a senha de</label>
+            <select id="papel-senha" class="entrada">
+              <option value="cozinha">Cozinha (administração)</option>
+              <option value="painel">Painel (tela 3)</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="nova-senha">Nova senha (mínimo 6 caracteres)</label>
+            <input id="nova-senha" class="entrada" type="password" minlength="6" maxlength="64" autocomplete="new-password" required>
+          </div>
+          <p id="msg-senha" class="mensagem-erro" role="status"></p>
+          <button class="botao botao-primario" type="submit">Trocar senha</button>
+        </form>
+      </div>
+    </main>
+
+    <!-- Mensagem para o cliente -->
+    <dialog id="dialogo-mensagem" aria-labelledby="titulo-mensagem">
+      <form id="form-mensagem" method="dialog">
+        <div class="dialogo-cabecalho">
+          <h2 id="titulo-mensagem">Mensagem para o cliente</h2>
+          <button class="botao botao-contorno botao-icone" value="cancelar" aria-label="Fechar">×</button>
+        </div>
+        <div class="dialogo-corpo">
+          <div class="sugestoes" id="sugestoes-mensagem">
+            <button class="botao botao-contorno botao-pequeno" type="button">Seu pedido é grande, vai demorar um pouco mais.</button>
+            <button class="botao botao-contorno botao-pequeno" type="button">Estamos com muitos pedidos, obrigado pela paciência!</button>
+            <button class="botao botao-contorno botao-pequeno" type="button">Um item acabou, o garçom vai até a sua mesa.</button>
+          </div>
+          <div class="campo">
+            <label for="texto-mensagem">Mensagem (aparece na tela do cliente)</label>
+            <textarea id="texto-mensagem" class="entrada" maxlength="140"></textarea>
+          </div>
+        </div>
+        <div class="dialogo-rodape">
+          <button class="botao botao-primario botao-bloco" value="enviar">Enviar mensagem</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Comanda para impressão -->
+    <div id="comanda-impressao" class="comanda-impressao" aria-hidden="true"></div>
+  </body>
+</html>

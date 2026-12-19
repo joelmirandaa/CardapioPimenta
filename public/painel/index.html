@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Painel de pedidos — Pastel do Pimenta</title>
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+    <script src="/js/tema.js"></script>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/painel/painel.css">
+    <script type="module" src="/painel/painel.js"></script>
+  </head>
+
+  <body>
+    <header class="painel-topo">
+      <img src="/assets/logo-256.webp" alt="Pastel do Pimenta" width="88" height="88">
+      <div class="painel-titulo">
+        <h1>Acompanhe seu pedido</h1>
+        <time id="relogio" class="relogio"></time>
+      </div>
+      <div class="painel-controles">
+        <span id="indicador-conexao" class="indicador-conexao" title="Conexão em tempo real"></span>
+        <button class="botao-tema" type="button" data-alternar-tema>Modo claro</button>
+        <button id="botao-som" class="botao botao-contorno botao-pequeno" type="button">Ativar som</button>
+        <button id="botao-tela-cheia" class="botao botao-contorno botao-pequeno" type="button">Tela cheia</button>
+      </div>
+    </header>
+
+    <main class="painel-colunas">
+      <section class="painel-coluna coluna-avisos" aria-labelledby="titulo-avisos">
+        <h2 id="titulo-avisos">Avisos</h2>
+        <div id="lista-avisos" class="lista-avisos" aria-live="assertive"></div>
+      </section>
+
+      <section class="painel-coluna coluna-prontos" aria-labelledby="titulo-prontos">
+        <h2 id="titulo-prontos">Prontos</h2>
+        <div id="prontos-agora" class="prontos-agora" aria-live="polite"></div>
+        <div id="prontos-anteriores" class="prontos-anteriores"></div>
+      </section>
+    </main>
+  </body>
+</html>

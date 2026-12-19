@@ -1,0 +1,616 @@
+/* Tela 2 — Cozinha e administração (tablet/desktop primeiro). */
+
+.barra-topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 10px var(--espaco);
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--fundo-topo);
+  backdrop-filter: blur(8px);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.marca img {
+  border-radius: 50%;
+}
+
+.marca div {
+  display: grid;
+  line-height: 1.2;
+}
+
+.marca strong {
+  color: var(--cor-dourado);
+  font-family: var(--fonte-titulo);
+}
+
+.marca span {
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+}
+
+.abas {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.aba {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.aba[aria-selected="true"] {
+  border-color: var(--cor-borda);
+  background: var(--cor-cartao-destaque);
+  color: var(--cor-creme);
+}
+
+.acoes-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.status-conexao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+}
+
+.contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: #fff;
+  font-family: var(--fonte-texto);
+  font-size: 13px;
+}
+
+.painel-aba {
+  padding: var(--espaco);
+}
+
+/* ---------- Colunas de pedidos ---------- */
+
+.colunas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .colunas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.coluna {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-g);
+  background: var(--cor-superficie);
+}
+
+.coluna h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cor-dourado);
+  font-size: 18px;
+}
+
+.lista-pedidos {
+  display: grid;
+  gap: 10px;
+}
+
+.vazio {
+  margin: 8px 0;
+  color: var(--cor-texto-secundario);
+  text-align: center;
+}
+
+.pedido {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--cor-borda);
+  border-left: 6px solid var(--cor-texto-secundario);
+  border-radius: var(--raio-m);
+  background: var(--cor-cartao);
+}
+
+.pedido.status-recebido {
+  border-left-color: var(--cor-primaria);
+  animation: destacar-novo 1.2s ease-out 2;
+}
+
+.pedido.status-em_espera,
+.pedido.status-em_preparo {
+  border-left-color: var(--cor-info);
+}
+
+.pedido.status-pronto,
+.pedido.status-indo_para_mesa {
+  border-left-color: var(--cor-dourado);
+}
+
+.pedido-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pedido h3 {
+  font-size: 24px;
+}
+
+.pedido-mesa {
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: #fff;
+  font-size: 16px;
+  vertical-align: middle;
+}
+
+.pedido-meta,
+.pedido-etiquetas,
+.pedido-total,
+.pedido-mensagem {
+  margin: 0;
+}
+
+.pedido-meta {
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+}
+
+.pedido-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.etiqueta-grande {
+  background: var(--cor-primaria-escura);
+  color: #fff;
+}
+
+.pilula-tempo {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--cor-tempo);
+  color: #160805;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pedido-itens {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px dashed var(--cor-borda);
+  border-bottom: 1px dashed var(--cor-borda);
+  list-style: none;
+}
+
+.pedido-itens li {
+  display: flex;
+  gap: 8px;
+}
+
+.pedido-itens .qtd {
+  min-width: 32px;
+  color: var(--cor-dourado);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.pedido-itens small {
+  color: var(--cor-texto-secundario);
+}
+
+.adicionais-item,
+.obs-item {
+  display: block;
+  font-size: 14px;
+}
+
+.adicionais-item {
+  color: var(--cor-dourado-claro);
+}
+
+.obs-item {
+  color: var(--cor-alerta);
+  font-weight: 700;
+}
+
+.pedido-mensagem {
+  color: var(--cor-dourado-claro);
+  font-size: 14px;
+}
+
+.pedido-total {
+  display: flex;
+  justify-content: space-between;
+  color: var(--cor-texto-secundario);
+}
+
+.pedido-total strong {
+  color: var(--cor-creme);
+  font-size: 18px;
+}
+
+.pedido-acoes {
+  display: grid;
+  gap: 8px;
+}
+
+.grupo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tempo-manual {
+  margin-top: 6px;
+}
+
+.entrada-minutos {
+  width: 72px;
+  min-height: 36px;
+  padding: 0 8px;
+}
+
+.rotulo-acoes {
+  width: 100%;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.grupo-secundario {
+  padding-top: 6px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.botao-perigo {
+  color: var(--cor-erro);
+}
+
+.botao-perigo:hover {
+  border-color: var(--cor-erro);
+}
+
+@keyframes destacar-novo {
+  50% {
+    box-shadow: 0 0 0 4px rgb(224 20 10 / 45%);
+  }
+}
+
+/* ---------- Finalizados ---------- */
+
+.finalizados {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+  background: var(--cor-superficie);
+}
+
+.finalizados summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.lista-finalizados {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.linha-finalizado {
+  display: grid;
+  grid-template-columns: 60px 80px 1fr 110px 100px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--cor-borda);
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .linha-finalizado {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- Mesas ---------- */
+
+.cabecalho-secao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.cabecalho-secao h2 {
+  color: var(--cor-dourado);
+}
+
+.cabecalho-secao p {
+  margin: 4px 0 0;
+  color: var(--cor-texto-secundario);
+}
+
+.acoes-secao,
+.form-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form-inline .entrada {
+  width: 130px;
+}
+
+.grade-mesas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.mesa {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-g);
+  background: var(--cor-cartao);
+  text-align: center;
+}
+
+.mesa h3 {
+  color: var(--cor-dourado);
+  font-size: 22px;
+}
+
+.mesa img {
+  padding: 8px;
+  border-radius: var(--raio-m);
+  background: #fff;
+}
+
+/* ---------- Configurações ---------- */
+
+.grade-config {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.cartao-config {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-g);
+  background: var(--cor-superficie);
+}
+
+.cartao-config h2 {
+  color: var(--cor-dourado);
+  font-size: 20px;
+}
+
+.ajuda {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+}
+
+.sugestoes {
+  display: grid;
+  gap: 6px;
+}
+
+.sugestoes .botao {
+  justify-content: flex-start;
+  border-radius: var(--raio-p);
+  text-align: left;
+}
+
+/* ---------- Impressão da comanda ---------- */
+
+.comanda-impressao {
+  display: none;
+}
+
+@media print {
+  body > *:not(.comanda-impressao) {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .comanda-impressao {
+    display: block;
+    width: 72mm;
+    font-family: monospace;
+    font-size: 12pt;
+  }
+
+  .comanda-impressao h1 {
+    font-size: 16pt;
+    text-align: center;
+  }
+
+  .comanda-impressao ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .comanda-impressao li {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .comanda-destaque {
+    font-size: 14pt;
+    font-weight: 700;
+  }
+}
+
+/* ---------- Editar cardápio ---------- */
+
+.novo-prato {
+  margin-bottom: 18px;
+}
+
+.novo-prato h3 {
+  margin: 0 0 10px;
+  color: var(--cor-dourado);
+}
+
+.campos-prato {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 8px 12px;
+}
+
+.novo-prato .campos-prato {
+  grid-template-columns: 1fr 2fr 1fr;
+}
+
+.campo-largo {
+  grid-column: 1 / -1;
+}
+
+.grupo-editor {
+  margin-bottom: 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+  background: var(--cor-superficie);
+}
+
+.grupo-editor summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  color: var(--cor-dourado);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lista-pratos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 12px;
+  padding: 0 12px 12px;
+}
+
+.prato {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+  background: var(--cor-cartao);
+}
+
+.prato-foto {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+}
+
+.prato-foto img,
+.sem-foto {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--raio-p);
+  object-fit: cover;
+}
+
+.sem-foto {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--cor-borda);
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+}
+
+.prato-foto label {
+  cursor: pointer;
+}
+
+.prato-campos {
+  display: grid;
+  gap: 8px;
+}
+
+.prato-codigo {
+  margin: 0;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.prato .entrada {
+  min-height: 38px;
+}
+
+@media (max-width: 640px) {
+  .prato,
+  .campos-prato,
+  .novo-prato .campos-prato {
+    grid-template-columns: 1fr;
+  }
+}

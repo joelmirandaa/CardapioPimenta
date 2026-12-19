@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>QR Codes das mesas — Pastel do Pimenta</title>
+    <link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/cozinha/qrcodes.css">
+    <script type="module" src="/cozinha/qrcodes.js"></script>
+  </head>
+
+  <body>
+    <form class="instrucoes" id="form-wifi">
+      <p>Imprima e cole cada QR Code na sua mesa (papel A4, recorte nas linhas pontilhadas).
+        Preencha o Wi-Fi ou deixe em branco para escrever à mão.</p>
+      <label>
+        Nome do Wi-Fi
+        <input id="wifi-nome" maxlength="40" autocomplete="off">
+      </label>
+      <label>
+        Senha do Wi-Fi
+        <input id="wifi-senha" maxlength="40" autocomplete="off">
+      </label>
+      <button id="botao-imprimir" type="button">Imprimir</button>
+    </form>
+
+    <main id="folhas" class="folhas"></main>
+  </body>
+</html>
