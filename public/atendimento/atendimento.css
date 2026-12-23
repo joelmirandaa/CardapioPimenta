@@ -34,10 +34,6 @@
   --cor-mesa: var(--cor-sucesso);
 }
 
-.nao-paga {
-  --cor-mesa: var(--cor-alerta);
-}
-
 .ocupada {
   --cor-mesa: var(--cor-erro);
 }

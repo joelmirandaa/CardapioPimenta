@@ -339,7 +339,7 @@ describe('API', () => {
     assert.equal((await fetch(`${base}/imagens/1`)).status, 404);
   });
 
-  it('RF-023: atendimento mostra as mesas, pedido ocupa a mesa e garçom marca pago e libera', async () => {
+  it('RF-023: atendimento mostra as mesas, pedido ocupa a mesa e garçom libera', async () => {
     const situacaoDa12 = async () =>
       (await requisitar(base, '/api/atendimento', { cookie: cookiePainel })).dados.mesas.find((m) => m.numero === 12);
     const alterar = (corpo, cookie = cookiePainel) =>
@@ -347,26 +347,22 @@ describe('API', () => {
 
     assert.equal((await requisitar(base, '/api/atendimento')).status, 401);
     assert.equal((await requisitar(base, '/atendimento')).status, 302);
-    assert.deepEqual(await situacaoDa12(), { numero: 12, situacao: 'livre', pago: false, desde: null });
-    assert.equal('token' in (await situacaoDa12()), false);
+    assert.deepEqual(await situacaoDa12(), { numero: 12, situacao: 'livre', desde: null });
 
-    // RN-013: pedido numa mesa livre deixa a mesa ocupada e não paga (amarela).
+    // RN-013: pedido numa mesa livre deixa a mesa ocupada (vermelha).
     await requisitar(base, `/api/mesas/12/pedidos?t=${await tokenDaMesa(12)}`, {
       method: 'POST',
       corpo: { pagamento: 'pix', itens: [{ codigo: 1, quantidade: 1 }] },
     });
     assert.equal((await situacaoDa12()).situacao, 'ocupada');
-    assert.equal((await situacaoDa12()).pago, false);
-
-    assert.equal((await alterar({ pago: true })).dados.pago, true);
     assert.equal((await alterar({ situacao: 'sumida' })).status, 400);
+    assert.equal((await alterar({})).status, 400);
 
-    // Liberar zera o pagamento; marcar mesa livre como paga é recusado.
     const liberada = await alterar({ situacao: 'livre' }, cookieCozinha);
 
     assert.equal(liberada.status, 200);
-    assert.equal(liberada.dados.pago, false);
-    assert.equal((await alterar({ pago: true })).status, 400);
+    assert.deepEqual(Object.keys(liberada.dados).sort(), ['desde', 'numero', 'situacao']);
+    assert.equal(liberada.dados.situacao, 'livre');
     assert.equal((await requisitar(base, '/api/atendimento/mesas/999', {
       method: 'PATCH', corpo: { situacao: 'ocupada' }, cookie: cookiePainel,
     })).status, 404);

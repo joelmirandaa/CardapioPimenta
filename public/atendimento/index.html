@@ -25,8 +25,7 @@
 
     <ul class="legenda" aria-label="Legenda das cores">
       <li><span class="legenda-cor livre"></span>Livre <strong id="qtd-livre">0</strong></li>
-      <li><span class="legenda-cor nao-paga"></span>Ocupada, não paga <strong id="qtd-nao-paga">0</strong></li>
-      <li><span class="legenda-cor ocupada"></span>Ocupada, paga <strong id="qtd-ocupada">0</strong></li>
+      <li><span class="legenda-cor ocupada"></span>Ocupada <strong id="qtd-ocupada">0</strong></li>
       <li><span class="legenda-cor chamando"></span>Piscando: chamou o garçom</li>
     </ul>
 
@@ -50,12 +49,6 @@
           <legend>Mesa</legend>
           <button class="botao botao-bloco opcao livre" type="button" data-acao="livre">Livre</button>
           <button class="botao botao-bloco opcao ocupada" type="button" data-acao="ocupada">Ocupada</button>
-        </fieldset>
-
-        <fieldset>
-          <legend>Pagamento</legend>
-          <button class="botao botao-bloco opcao ocupada" type="button" data-acao="pago">Pago</button>
-          <button class="botao botao-bloco opcao nao-paga" type="button" data-acao="nao-pago">Não pago</button>
         </fieldset>
 
         <p id="dialogo-erro" class="dialogo-erro" role="alert"></p>

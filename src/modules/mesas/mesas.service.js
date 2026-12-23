@@ -9,14 +9,14 @@ const SITUACOES = ['livre', 'ocupada'];
 
 /** Estado de atendimento da mesa. Mesas antigas, gravadas antes desta função, contam como livres. */
 function atendimentoDe(mesa) {
-  return mesa.atendimento ?? { situacao: 'livre', pago: false, desde: null };
+  return mesa.atendimento ?? { situacao: 'livre', desde: null };
 }
 
 /** Dados da mesa para a tela de atendimento, sem o token do QR Code. */
 function visaoAtendimento(mesa) {
-  const { situacao, pago, desde } = atendimentoDe(mesa);
+  const { situacao, desde } = atendimentoDe(mesa);
 
-  return { numero: mesa.numero, situacao, pago, desde };
+  return { numero: mesa.numero, situacao, desde };
 }
 
 function gerarTokenMesa() {
@@ -107,47 +107,30 @@ class MesasService {
     this.store.salvar();
   }
 
-  /**
-   * Muda a situação da mesa na tela de atendimento (RF-023). Liberar a mesa zera o pagamento,
-   * para o próximo cliente começar como "não pago".
-   */
-  atualizarAtendimento(numero, { situacao, pago } = {}) {
+  /** Muda a situação da mesa na tela de atendimento: livre ou ocupada (RF-023). */
+  atualizarAtendimento(numero, situacao) {
     const mesa = this.buscar(numero);
 
     if (!mesa) {
       throw erros.naoEncontrado('Mesa não encontrada.');
     }
 
-    if (situacao !== undefined && !SITUACOES.includes(situacao)) {
+    if (!SITUACOES.includes(situacao)) {
       throw erros.entradaInvalida('Situação da mesa inválida: use livre ou ocupada.');
     }
 
-    if (pago !== undefined && typeof pago !== 'boolean') {
-      throw erros.entradaInvalida('Informe se a mesa foi paga (sim ou não).');
-    }
-
-    if (situacao === undefined && pago === undefined) {
-      throw erros.entradaInvalida('Nada para alterar na mesa.');
-    }
-
     const atual = atendimentoDe(mesa);
-    const novaSituacao = situacao ?? atual.situacao;
-
-    if (novaSituacao === 'livre' && pago === true) {
-      throw erros.entradaInvalida('Ocupe a mesa antes de marcar como paga.');
-    }
 
     mesa.atendimento = {
-      situacao: novaSituacao,
-      pago: novaSituacao === 'livre' ? false : (pago ?? atual.pago),
-      desde: novaSituacao === atual.situacao ? atual.desde : new Date().toISOString(),
+      situacao,
+      desde: situacao === atual.situacao ? atual.desde : new Date().toISOString(),
     };
     this.store.salvar();
 
     return mesa;
   }
 
-  /** Pedido novo numa mesa livre: ela passa a ocupada e não paga (RN-013). Retorna true se mudou. */
+  /** Pedido novo numa mesa livre: ela passa a ocupada (RN-013). Retorna true se mudou. */
   ocuparSeLivre(numero) {
     const mesa = this.buscar(numero);
 
@@ -155,7 +138,7 @@ class MesasService {
       return false;
     }
 
-    this.atualizarAtendimento(numero, { situacao: 'ocupada', pago: false });
+    this.atualizarAtendimento(numero, 'ocupada');
 
     return true;
   }

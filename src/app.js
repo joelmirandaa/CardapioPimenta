@@ -251,8 +251,8 @@ function criarApp(config) {
   rotas.patch('/api/atendimento/mesas/:numero', async (ctx) => {
     auth.exigir(ctx.req, ctx.ip, ['painel']);
 
-    const { situacao, pago } = await lerJson(ctx.req);
-    const mesa = mesas.atualizarAtendimento(numeroMesa(ctx.params), { situacao, pago });
+    const { situacao } = await lerJson(ctx.req);
+    const mesa = mesas.atualizarAtendimento(numeroMesa(ctx.params), situacao);
 
     logger.info('mesa atualizada', { mesa: mesa.numero, ...mesa.atendimento });
     publicarMesa(mesa);

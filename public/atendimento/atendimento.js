@@ -1,11 +1,10 @@
 import { api, minutosDesde, ouvirEventos } from '/js/comum.js';
 import { ativarSom, somAtivo, tocar } from '/js/som.js';
 
-/** Cor da mesa: verde livre, amarela ocupada sem pagar, vermelha ocupada e paga (RF-023). */
+/** Cor da mesa: verde livre, vermelha ocupada (RF-023). */
 const CORES = {
   livre: { classe: 'livre', texto: 'Livre' },
-  naoPaga: { classe: 'nao-paga', texto: 'Não paga' },
-  ocupada: { classe: 'ocupada', texto: 'Paga' },
+  ocupada: { classe: 'ocupada', texto: 'Ocupada' },
 };
 
 const estado = {
@@ -18,11 +17,7 @@ const $ = (seletor) => document.querySelector(seletor);
 const dialogo = $('#dialogo-mesa');
 
 function corDa(mesa) {
-  if (mesa.situacao === 'livre') {
-    return CORES.livre;
-  }
-
-  return mesa.pago ? CORES.ocupada : CORES.naoPaga;
+  return mesa.situacao === 'livre' ? CORES.livre : CORES.ocupada;
 }
 
 function chamadoDaMesa(numero) {
@@ -31,7 +26,7 @@ function chamadoDaMesa(numero) {
 
 function renderizarMesas() {
   const mesas = [...estado.mesas.values()].sort((a, b) => a.numero - b.numero);
-  const contagem = { livre: 0, 'nao-paga': 0, ocupada: 0 };
+  const contagem = { livre: 0, ocupada: 0 };
 
   $('#mesas').innerHTML = mesas.length
     ? mesas
@@ -52,7 +47,6 @@ function renderizarMesas() {
     : '<p class="mesas-vazio">Nenhuma mesa cadastrada. Crie mesas na cozinha, em Mesas e QR Codes.</p>';
 
   $('#qtd-livre').textContent = contagem.livre;
-  $('#qtd-nao-paga').textContent = contagem['nao-paga'];
   $('#qtd-ocupada').textContent = contagem.ocupada;
 }
 
@@ -73,7 +67,7 @@ function renderizarDialogo() {
   $('#dialogo-situacao').className = `dialogo-situacao ${cor.classe}`;
   $('#dialogo-situacao').textContent = livre
     ? 'Livre'
-    : `Ocupada${mesa.desde ? ` há ${minutosDesde(mesa.desde)} min` : ''} · ${mesa.pago ? 'paga' : 'não paga'}`;
+    : `Ocupada${mesa.desde ? ` há ${minutosDesde(mesa.desde)} min` : ''}`;
 
   $('#dialogo-chamado').hidden = !chamado;
 
@@ -81,13 +75,9 @@ function renderizarDialogo() {
     $('#dialogo-chamado-texto').textContent = `Chamou o garçom há ${minutosDesde(chamado.criadoEm)} min`;
   }
 
-  // O botão da situação atual fica marcado; pagamento só faz sentido com a mesa ocupada.
+  // O botão da situação atual fica marcado.
   dialogo.querySelector('[data-acao="livre"]').setAttribute('aria-pressed', String(livre));
   dialogo.querySelector('[data-acao="ocupada"]').setAttribute('aria-pressed', String(!livre));
-  dialogo.querySelector('[data-acao="pago"]').setAttribute('aria-pressed', String(!livre && mesa.pago));
-  dialogo.querySelector('[data-acao="nao-pago"]').setAttribute('aria-pressed', String(!livre && !mesa.pago));
-  dialogo.querySelector('[data-acao="pago"]').disabled = livre;
-  dialogo.querySelector('[data-acao="nao-pago"]').disabled = livre;
 }
 
 function renderizar() {
@@ -138,13 +128,6 @@ function abrirMesa(numero) {
 
 async function executarAcao(acao) {
   const numero = estado.mesaAberta;
-  const alteracoes = {
-    livre: { situacao: 'livre' },
-    ocupada: { situacao: 'ocupada' },
-    pago: { pago: true },
-    'nao-pago': { pago: false },
-  };
-
   $('#dialogo-erro').textContent = '';
 
   try {
@@ -158,7 +141,7 @@ async function executarAcao(acao) {
       return;
     }
 
-    receberMesa(await api(`/api/atendimento/mesas/${numero}`, { method: 'PATCH', corpo: alteracoes[acao] }));
+    receberMesa(await api(`/api/atendimento/mesas/${numero}`, { method: 'PATCH', corpo: { situacao: acao } }));
   } catch (erro) {
     $('#dialogo-erro').textContent = erro.message;
   }

@@ -133,7 +133,7 @@ paths:
     get:
       tags: [Atendimento]
       security: [{ sessao: [] }]
-      summary: Mesas com situação e pagamento, e chamados abertos (painel ou cozinha)
+      summary: Mesas com a situação (livre ou ocupada) e chamados abertos (painel ou cozinha)
       responses:
         '200':
           description: Mesas e chamados
@@ -149,7 +149,6 @@ paths:
                       properties:
                         numero: { type: integer }
                         situacao: { type: string, enum: [livre, ocupada] }
-                        pago: { type: boolean }
                         desde: { type: string, format: date-time, nullable: true }
                   chamados: { type: array, items: { type: object } }
   /eventos/atendimento:
@@ -163,16 +162,16 @@ paths:
     patch:
       tags: [Atendimento]
       security: [{ sessao: [] }]
-      summary: Marca a mesa como livre/ocupada e paga/não paga (livre zera o pagamento)
+      summary: Marca a mesa como livre ou ocupada
       parameters: [{ $ref: '#/components/parameters/Numero' }]
       requestBody:
         content:
           application/json:
             schema:
               type: object
+              required: [situacao]
               properties:
                 situacao: { type: string, enum: [livre, ocupada] }
-                pago: { type: boolean }
       responses:
         '200': { description: Mesa atualizada }
         '400': { $ref: '#/components/responses/Erro' }
