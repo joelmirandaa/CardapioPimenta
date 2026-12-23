@@ -31,6 +31,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 | RF-020 | Pedido de delivery pelo sistema | Delivery | Won't | — |
 | RF-021 | Pagamento online (Pix/cartão integrados) | Pagamentos | Won't | — |
 | RF-022 | Foto de cada item do cardápio | Cardápio · Telas 1 e 2 | Should | Concluído |
+| RF-023 | Atendimento das mesas (livre, ocupada, paga, chamado) | Mesas · Tela 4 | Should | Concluído |
 
 ---
 
@@ -188,6 +189,21 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
   A foto aparece na lista do cardápio e no detalhe do item na tela do cliente.
 - **Critérios de aceite:** formato validado pelo conteúdo do arquivo no backend; só o papel cozinha envia; arquivos ficam em
   `dados/imagens/` e sobrevivem a reinícios.
+
+## RF-023 — Atendimento das mesas
+
+- **Descrição:** Tela `/atendimento` com todas as mesas cadastradas, numeradas em quadrados pequenos centralizados.
+  Cor da mesa: **verde** livre, **amarela** ocupada e ainda não paga, **vermelha** ocupada e paga. Ao tocar numa mesa,
+  o garçom marca a mesa como livre ou ocupada e o pagamento como pago ou não pago. Quando o cliente chama o garçom
+  (RF-007), a mesa pisca na cor em que está e a janela da mesa mostra o botão "Atendido", que encerra o chamado também
+  no painel. Atualiza em tempo real, com som opcional.
+- **Ator(es):** Garçons e cozinha (senha do painel ou da cozinha)
+- **Regras de negócio relacionadas:** RN-008, RN-013
+- **Critérios de aceite:**
+  - [x] A quantidade de mesas na tela é a das mesas cadastradas em Mesas e QR Codes.
+  - [x] Pedido feito numa mesa livre deixa a mesa amarela sozinho.
+  - [x] Liberar a mesa zera o pagamento; mesa livre não pode ser marcada como paga.
+  - [x] O token do QR Code da mesa não aparece na tela de atendimento.
 
 ## RF-020 e RF-021 — Fora do escopo
 

@@ -20,6 +20,7 @@ Políticas, restrições e cálculos que vêm **do negócio**, não da tecnologi
 | RN-010 | Limites de pedido | Pedidos | Técnica (antiabuso) | Ativa |
 | RN-011 | Tamanho padrão do pastel | Cardápio | Cardápio físico | Ativa |
 | RN-012 | Painel mostra o mínimo | Painel | Privacidade | Ativa |
+| RN-013 | Pedido ocupa a mesa livre | Mesas | Dono | Ativa |
 
 ---
 
@@ -81,3 +82,9 @@ Políticas, restrições e cálculos que vêm **do negócio**, não da tecnologi
 ## RN-012 — Painel mostra o mínimo
 
 - **Descrição:** O painel público exibe só número do pedido, mesa, primeiro nome (se informado) e status. Itens e valores nunca aparecem.
+
+## RN-013 — Pedido ocupa a mesa livre
+
+- **Descrição:** Quando chega um pedido de uma mesa livre, ela passa a ocupada e não paga (amarela) na tela de
+  atendimento. Mesa já ocupada não muda. Liberar a mesa volta o pagamento para "não pago"; mesa livre não pode ser
+  marcada como paga.

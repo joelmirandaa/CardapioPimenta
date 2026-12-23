@@ -7,6 +7,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Não lançado]
 
 ### Adicionado
+- Tela de atendimento das mesas (`/atendimento`, RF-023): mesas numeradas em verde (livre), amarelo (ocupada, não
+  paga) e vermelho (ocupada, paga), com botões de livre/ocupada e pago/não pago. Pedido novo deixa a mesa livre amarela
+  (RN-013); chamado de garçom faz a mesa piscar na cor dela, com botão "Atendido" sincronizado com o painel.
 - Aba "Editar cardápio" na cozinha: criar pratos novos e editar nome, preço, ingredientes, descrição e foto (RF-018).
   O cardápio do cliente se atualiza sozinho.
 - Tempo manual na cozinha: digitar os minutos ("Definir") e somar tempo ao prazo (+5′, +10′, +15′ ou "Somar").

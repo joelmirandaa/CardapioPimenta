@@ -15,6 +15,7 @@ Pastel do Pimenta · *Muito recheio, muito sabor* · Mais de 50 sabores · Rua 2
 | 1 — Cliente | `/mesa/<n>?t=<token>` (QR Code da mesa) | Cliente, no celular | Público, mas só pede quem tem o QR da mesa |
 | 2 — Cozinha / Admin | `/cozinha` | Cozinha e dono | Senha da cozinha (+ lista de IPs opcional) |
 | 3 — Painel | `/painel` | TV do salão, garçons | Senha do painel ou da cozinha |
+| 4 — Atendimento | `/atendimento` | Garçons, no tablet ou celular | Senha do painel ou da cozinha |
 
 **Principais funcionalidades**
 

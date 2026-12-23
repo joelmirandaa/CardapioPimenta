@@ -24,7 +24,7 @@ const { CardapioService } = require('./modules/cardapio/cardapio.service');
 const { ImagensService, TAMANHO_MAXIMO_BYTES } = require('./modules/cardapio/imagens.service');
 const { ChamadosService } = require('./modules/chamados/chamados.service');
 const { ConfiguracoesService } = require('./modules/configuracoes/configuracoes.service');
-const { MesasService } = require('./modules/mesas/mesas.service');
+const { MesasService, visaoAtendimento } = require('./modules/mesas/mesas.service');
 const {
   PedidosService,
   FORMAS_PAGAMENTO,
@@ -41,6 +41,7 @@ const STATUS_PAINEL = new Set(['recebido', 'em_espera', 'em_preparo', 'pronto', 
 const AREAS_RESTRITAS = [
   { prefixo: '/cozinha', papeis: ['cozinha'] },
   { prefixo: '/painel', papeis: ['painel'] },
+  { prefixo: '/atendimento', papeis: ['painel'] },
 ];
 
 /** Texto do QR Code de Wi-Fi ("WIFI:T:WPA;S:rede;P:senha;;"), com \ ; , : " escapados. Sem senha = rede aberta. */
@@ -99,10 +100,20 @@ function criarApp(config) {
 
   function publicarChamado(chamado) {
     eventos.publicar(
-      (canal) => canal === 'cozinha' || canal === 'painel' || canal === `mesa:${chamado.mesa}`,
+      (canal) =>
+        canal === 'cozinha' || canal === 'painel' || canal === 'atendimento' || canal === `mesa:${chamado.mesa}`,
       'chamado',
       chamado,
     );
+  }
+
+  function publicarMesa(mesa) {
+    eventos.publicar((canal) => canal === 'atendimento', 'mesa', visaoAtendimento(mesa));
+  }
+
+  /** Mesa criada ou removida: a tela de atendimento recarrega a lista. */
+  function avisarMesasAlteradas() {
+    eventos.publicar((canal) => canal === 'atendimento', 'mesas', { atualizado: true });
   }
 
   const rotas = new Roteador();
@@ -146,6 +157,11 @@ function criarApp(config) {
 
     logger.info('pedido criado', { numero: pedido.numero, mesa: pedido.mesa, itens: pedido.itens.length });
     publicarPedido(pedido);
+
+    if (mesas.ocuparSeLivre(mesa.numero)) {
+      publicarMesa(mesa);
+    }
+
     enviarJson(ctx.res, 201, visaoMesa(pedido));
   });
 
@@ -219,6 +235,29 @@ function criarApp(config) {
     enviarJson(res, 200, chamado);
   });
 
+  // ---------- Atendimento das mesas (tela 4, RF-023) ----------
+
+  rotas.get('/api/atendimento', ({ req, res, ip }) => {
+    auth.exigir(req, ip, ['painel']);
+    enviarJson(res, 200, { mesas: mesas.listar().map(visaoAtendimento), chamados: chamados.listarAbertos() });
+  });
+
+  rotas.get('/api/eventos/atendimento', ({ req, res, ip }) => {
+    auth.exigir(req, ip, ['painel']);
+    eventos.conectar(req, res, 'atendimento');
+  });
+
+  rotas.patch('/api/atendimento/mesas/:numero', async (ctx) => {
+    auth.exigir(ctx.req, ctx.ip, ['painel']);
+
+    const { situacao, pago } = await lerJson(ctx.req);
+    const mesa = mesas.atualizarAtendimento(numeroMesa(ctx.params), { situacao, pago });
+
+    logger.info('mesa atualizada', { mesa: mesa.numero, ...mesa.atendimento });
+    publicarMesa(mesa);
+    enviarJson(ctx.res, 200, visaoAtendimento(mesa));
+  });
+
   // ---------- Cozinha / administração (tela 2) ----------
 
   function exigirCozinha({ req, ip }) {
@@ -290,12 +329,14 @@ function criarApp(config) {
     const { numero } = await lerJson(ctx.req);
     const mesa = mesas.criar(numero === undefined || numero === null || numero === '' ? undefined : Number(numero));
 
+    avisarMesasAlteradas();
     enviarJson(ctx.res, 201, { numero: mesa.numero, url: urlDaMesa(mesa) });
   });
 
   rotas.delete('/api/cozinha/mesas/:numero', (ctx) => {
     exigirCozinha(ctx);
     mesas.remover(numeroMesa(ctx.params));
+    avisarMesasAlteradas();
     enviarJson(ctx.res, 200, { ok: true });
   });
 
@@ -466,6 +507,7 @@ function criarApp(config) {
       '/cozinha': 'cozinha/index.html',
       '/cozinha/qrcodes': 'cozinha/qrcodes.html',
       '/painel': 'painel/index.html',
+      '/atendimento': 'atendimento/index.html',
     };
 
     const imagem = /^\/imagens\/(\d+)$/.exec(caminho);

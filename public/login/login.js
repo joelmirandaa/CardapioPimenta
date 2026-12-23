@@ -1,6 +1,9 @@
 import { api } from '/js/comum.js';
 
-const DESTINOS_PERMITIDOS = ['/cozinha', '/painel'];
+const DESTINOS_PERMITIDOS = ['/cozinha', '/painel', '/atendimento'];
+
+/** Telas que o papel "painel" também abre (a cozinha abre todas). */
+const DESTINOS_DO_PAINEL = ['/painel', '/atendimento'];
 
 const formulario = document.querySelector('#form-login');
 const erro = document.querySelector('#erro-login');
@@ -9,7 +12,7 @@ const erro = document.querySelector('#erro-login');
 function destinoPara(papel) {
   const pedido = new URLSearchParams(location.search).get('destino');
 
-  if (DESTINOS_PERMITIDOS.includes(pedido) && (papel === 'cozinha' || pedido === '/painel')) {
+  if (DESTINOS_PERMITIDOS.includes(pedido) && (papel === 'cozinha' || DESTINOS_DO_PAINEL.includes(pedido))) {
     return pedido;
   }
 

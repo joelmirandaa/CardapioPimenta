@@ -339,6 +339,49 @@ describe('API', () => {
     assert.equal((await fetch(`${base}/imagens/1`)).status, 404);
   });
 
+  it('RF-023: atendimento mostra as mesas, pedido ocupa a mesa e garçom marca pago e libera', async () => {
+    const situacaoDa12 = async () =>
+      (await requisitar(base, '/api/atendimento', { cookie: cookiePainel })).dados.mesas.find((m) => m.numero === 12);
+    const alterar = (corpo, cookie = cookiePainel) =>
+      requisitar(base, '/api/atendimento/mesas/12', { method: 'PATCH', corpo, cookie });
+
+    assert.equal((await requisitar(base, '/api/atendimento')).status, 401);
+    assert.equal((await requisitar(base, '/atendimento')).status, 302);
+    assert.deepEqual(await situacaoDa12(), { numero: 12, situacao: 'livre', pago: false, desde: null });
+    assert.equal('token' in (await situacaoDa12()), false);
+
+    // RN-013: pedido numa mesa livre deixa a mesa ocupada e não paga (amarela).
+    await requisitar(base, `/api/mesas/12/pedidos?t=${await tokenDaMesa(12)}`, {
+      method: 'POST',
+      corpo: { pagamento: 'pix', itens: [{ codigo: 1, quantidade: 1 }] },
+    });
+    assert.equal((await situacaoDa12()).situacao, 'ocupada');
+    assert.equal((await situacaoDa12()).pago, false);
+
+    assert.equal((await alterar({ pago: true })).dados.pago, true);
+    assert.equal((await alterar({ situacao: 'sumida' })).status, 400);
+
+    // Liberar zera o pagamento; marcar mesa livre como paga é recusado.
+    const liberada = await alterar({ situacao: 'livre' }, cookieCozinha);
+
+    assert.equal(liberada.status, 200);
+    assert.equal(liberada.dados.pago, false);
+    assert.equal((await alterar({ pago: true })).status, 400);
+    assert.equal((await requisitar(base, '/api/atendimento/mesas/999', {
+      method: 'PATCH', corpo: { situacao: 'ocupada' }, cookie: cookiePainel,
+    })).status, 404);
+  });
+
+  it('RF-023: chamado de garçom aparece no atendimento e sai ao marcar Atendido', async () => {
+    const chamado = await requisitar(base, `/api/mesas/11/chamados?t=${await tokenDaMesa(11)}`, { method: 'POST' });
+    const abertos = async () => (await requisitar(base, '/api/atendimento', { cookie: cookiePainel })).dados.chamados;
+
+    assert.ok((await abertos()).some((item) => item.mesa === 11));
+
+    await requisitar(base, `/api/chamados/${chamado.dados.id}/atender`, { method: 'PATCH', cookie: cookiePainel });
+    assert.equal((await abertos()).some((item) => item.mesa === 11), false);
+  });
+
   it('serve as páginas públicas com cabeçalhos de segurança e impede sair da pasta pública', async () => {
     const pagina = await requisitar(base, '/mesa/1');
     const fuga = await requisitar(base, '/..%2f..%2fpackage.json');
