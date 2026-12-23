@@ -15,6 +15,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 
 - Janela de ajuste da foto de capa e de perfil do cardápio: ao escolher a foto, arrasta para posicionar e dá zoom
   antes de enviar; tocar na foto atual ajusta de novo.
+- Cardápio: setinhas animadas ao lado do título da categoria indicando que dá para passar para o lado.
 
 ### Corrigido
 - Nome e senha do Wi-Fi apareciam só em maiúsculas nos campos, na placa impressa e no cardápio; agora ficam como

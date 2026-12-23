@@ -262,6 +262,25 @@ function indiceInicial() {
   return Math.max(0, gruposVisiveis().findIndex((grupo) => grupo.id === GRUPO_INICIAL));
 }
 
+/**
+ * Setinhas animadas ao lado do título: mostram que dá para passar para o lado (arrastando ou tocando nelas).
+ * Na última categoria apontam para trás.
+ */
+function htmlDicaDeslizar(grupos, indice) {
+  const ultimo = indice === grupos.length - 1;
+  const destino = ultimo ? indice - 1 : indice + 1;
+
+  if (destino < 0) {
+    return '';
+  }
+
+  return `
+    <button class="dica-deslizar${ultimo ? ' dica-voltar' : ''}" type="button" data-indice-grupo="${destino}"
+      aria-label="${ultimo ? 'Voltar para' : 'Passar para'} ${escapar(grupos[destino].nome)}">
+      <span aria-hidden="true">›</span><span aria-hidden="true">›</span><span aria-hidden="true">›</span>
+    </button>`;
+}
+
 function renderizarCardapio() {
   const grupos = gruposVisiveis();
   const podePedir = estado.mesa !== null;
@@ -280,9 +299,10 @@ function renderizarCardapio() {
 
       return `
         <section class="grupo oculto" data-grupo="${indice}" aria-labelledby="titulo-${grupo.id}">
-          <h2 class="grupo-titulo" id="titulo-${grupo.id}">
-            ${escapar(grupo.nome)}
-          </h2>
+          <div class="grupo-cabecalho">
+            <h2 class="grupo-titulo" id="titulo-${grupo.id}">${escapar(grupo.nome)}</h2>
+            ${htmlDicaDeslizar(grupos, indice)}
+          </div>
           <ul class="itens">${grupo.itens.map((item) => htmlItem(item, grupo, podePedir)).join('')}</ul>
           <div class="navegacao-grupos">
             ${anterior

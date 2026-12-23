@@ -47,7 +47,9 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 - **Fluxo principal:**
   1. O cliente abre o cardápio (pelo QR Code ou pela raiz `/`).
   2. Toca numa categoria (os filtros ficam numa linha presa no topo, rolando para o lado, com Sucos e Outras
-     bebidas primeiro) ou busca pelo nome; aparece só a categoria escolhida, em cards, dois por linha (RF-025).
+     bebidas primeiro) ou busca pelo nome; aparece só a categoria escolhida, em cards, dois por linha (RF-025). Ao lado
+     do título da categoria, setinhas animadas mostram que dá para passar para o lado (na última, apontam para
+     trás).
 - **Critérios de aceite:**
   - [x] Todos os itens de 1 a 89 aparecem com o preço do cardápio físico.
   - [x] Pastéis mostram "22 cm"; especiais mostram os ingredientes descritos no cardápio.
