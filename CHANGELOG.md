@@ -7,6 +7,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Não lançado]
 
 ### Adicionado
+- Finalizados hoje: botão "Ver comanda" em cada pedido abre a comanda na tela (com taxas e totais) e permite
+  imprimir de novo.
 - Configurações → "Comanda impressa" (RF-024): taxa de serviço do garçom, taxa de cartão (só no cartão) e desconto
   no Pix (só no Pix), cada um com liga/desliga e porcentagem, mais endereço, telefone, CNPJ e mensagem de rodapé. A
   comanda impressa mostra subtotal, taxas e total a pagar; o total do cliente no celular não muda (RN-014).

@@ -243,13 +243,14 @@ function renderizarPedidos() {
   $('#lista-finalizados').innerHTML = finalizados
     .map(
       (pedido) => `
-        <div class="linha-finalizado">
+        <div class="linha-finalizado" data-id="${pedido.id}">
           <strong>#${pedido.numero}</strong>
           <span>Mesa ${pedido.mesa}</span>
           <span>${escapar(pedido.cliente || '—')}</span>
           <span>${NOMES_PAGAMENTO[pedido.pagamento]}</span>
           <span>${reais(pedido.total)}</span>
           <span class="etiqueta">${NOMES_STATUS[pedido.status]} ${horaCurta(pedido.atualizadoEm)}</span>
+          <button class="botao botao-pequeno botao-contorno" type="button" data-acao="ver-comanda">Ver comanda</button>
         </div>`,
     )
     .join('');
@@ -286,23 +287,24 @@ function valorDaLinha(centavos) {
   return centavos < 0 ? `- ${reais(-centavos)}` : reais(centavos);
 }
 
-/** Imprime com os valores calculados no servidor: taxas, desconto, dados da loja e rodapé (RF-024). */
-async function imprimirComanda(pedido) {
-  let comanda;
-
+/** Busca no servidor os valores da comanda (taxas, desconto, dados da loja e rodapé, RF-024). */
+async function buscarComanda(pedido) {
   try {
-    comanda = await api(`/api/cozinha/pedidos/${pedido.id}/comanda`);
+    return await api(`/api/cozinha/pedidos/${pedido.id}/comanda`);
   } catch (erro) {
     mostrarToast(erro.message);
 
-    return;
+    return null;
   }
+}
 
+/** Mesmo conteúdo para a impressão e para ver na tela. */
+function htmlComanda(pedido, comanda) {
   const { loja } = comanda;
   const linhaValor = (rotulo, valor, classe = '') =>
     `<p class="comanda-linha ${classe}"><span>${escapar(rotulo)}</span><span>${valor}</span></p>`;
 
-  $('#comanda-impressao').innerHTML = `
+  return `
     <h1>Pastel do Pimenta</h1>
     ${loja.endereco ? `<p class="comanda-loja">${escapar(loja.endereco)}</p>` : ''}
     ${loja.telefone ? `<p class="comanda-loja">Tel.: ${escapar(loja.telefone)}</p>` : ''}
@@ -319,10 +321,37 @@ async function imprimirComanda(pedido) {
     ${comanda.linhas.map((linha) => linhaValor(linha.rotulo, valorDaLinha(linha.valor))).join('')}
     ${linhaValor('TOTAL', reais(comanda.total), 'comanda-destaque')}
     ${comanda.rodape ? `<hr><p class="comanda-rodape">${escapar(comanda.rodape)}</p>` : ''}`;
+}
+
+function imprimirHtml(html) {
+  $('#comanda-impressao').innerHTML = html;
   window.print();
 }
 
+async function imprimirComanda(pedido) {
+  const comanda = await buscarComanda(pedido);
+
+  if (comanda) {
+    imprimirHtml(htmlComanda(pedido, comanda));
+  }
+}
+
+/** Finalizados hoje: mostra a comanda do pedido numa janela, com opção de imprimir. */
+async function verComanda(pedido) {
+  const comanda = await buscarComanda(pedido);
+
+  if (!comanda) {
+    return;
+  }
+
+  $('#titulo-ver-comanda').textContent = `Comanda do pedido #${pedido.numero}`;
+  $('#previa-comanda').innerHTML = htmlComanda(pedido, comanda);
+  $('#dialogo-comanda').showModal();
+}
+
 function configurarPedidos() {
+  $('#botao-imprimir-previa').addEventListener('click', () => imprimirHtml($('#previa-comanda').innerHTML));
+
   $('#aba-pedidos').addEventListener('click', (evento) => {
     const botao = evento.target.closest('button');
     const cartao = evento.target.closest('[data-id]');
@@ -364,6 +393,8 @@ function configurarPedidos() {
       $('#dialogo-mensagem').showModal();
     } else if (botao.dataset.acao === 'imprimir') {
       imprimirComanda(pedido);
+    } else if (botao.dataset.acao === 'ver-comanda') {
+      verComanda(pedido);
     }
   });
 
