@@ -153,6 +153,7 @@ body {
   flex-wrap: wrap;
   gap: 2mm 3mm;
   align-items: center;
+  justify-content: center;
   width: 100%;
   margin-top: 1mm;
   padding-top: 3mm;
@@ -170,8 +171,9 @@ body {
   background: #fff;
 }
 
+/* Só a largura do texto, para o QR Code e os dados ficarem juntos e centralizados na placa. */
 .placa-wifi-dados {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
