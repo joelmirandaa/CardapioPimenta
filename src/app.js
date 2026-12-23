@@ -53,6 +53,33 @@ function textoQrWifi(rede, senha) {
     : `WIFI:T:nopass;S:${escaparWifi(rede)};;`;
 }
 
+/** Telefone com DDI, só dígitos: "(91) 98187-4332" vira "5591981874332". Números com 10 ou 11 dígitos são do Brasil. */
+function telefoneInternacional(telefone) {
+  const digitos = String(telefone).replace(/\D/g, '');
+
+  return digitos.length === 10 || digitos.length === 11 ? `55${digitos}` : digitos;
+}
+
+/** vCard 3.0 da loja, para o botão "Salvar contato" do cardápio (RF-025). */
+function cartaoContato({ nome, telefone, endereco }) {
+  const escaparVcard = (texto) => texto.replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, ' ');
+  const linhas = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `FN:${escaparVcard(nome)}`,
+    `ORG:${escaparVcard(nome)}`,
+    `TEL;TYPE=CELL:+${telefoneInternacional(telefone)}`,
+  ];
+
+  if (endereco) {
+    linhas.push(`ADR;TYPE=WORK:;;${escaparVcard(endereco)};;;;`);
+  }
+
+  linhas.push('END:VCARD');
+
+  return `${linhas.join('\r\n')}\r\n`;
+}
+
 function numeroMesa(params) {
   const numero = Number(params.numero);
 
@@ -122,13 +149,39 @@ function criarApp(config) {
 
   rotas.get('/api/saude', ({ res }) => enviarJson(res, 200, { status: 'ok' }));
 
+  /** Configurações que o cliente vê, com a foto de capa do cardápio. */
+  function configuracoesPublicas() {
+    const publicas = configuracoes.obterPublicas();
+
+    return { ...publicas, perfil: { ...publicas.perfil, capa: imagens.urlCapa() } };
+  }
+
+  function avisarConfiguracoesPublicas() {
+    eventos.publicar(() => true, 'configuracoes', configuracoesPublicas());
+  }
+
   rotas.get('/api/cardapio', ({ res }) => {
     enviarJson(res, 200, {
       ...cardapio.obter((codigo) => imagens.urlDe(codigo)),
       formasPagamento: FORMAS_PAGAMENTO,
       status: STATUS,
-      configuracoes: configuracoes.obterPublicas(),
+      configuracoes: configuracoesPublicas(),
     });
+  });
+
+  // Cartão de contato da loja (RF-025): o celular abre "adicionar contato".
+  rotas.get('/api/contato.vcf', ({ res }) => {
+    const { telefone, endereco } = configuracoes.obterComanda().loja;
+
+    if (!telefone) {
+      throw erros.naoEncontrado('Telefone da loja não configurado.');
+    }
+
+    res.writeHead(200, {
+      'Content-Type': 'text/vcard; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="pastel-do-pimenta.vcf"',
+    });
+    res.end(cartaoContato({ nome: 'Pastel do Pimenta', telefone, endereco }));
   });
 
   // ---------- Mesa (cliente, autenticado pelo token do QR Code) ----------
@@ -465,13 +518,44 @@ function criarApp(config) {
 
     const novas = configuracoes.atualizar(await lerJson(ctx.req));
 
-    eventos.publicar(() => true, 'configuracoes', configuracoes.obterPublicas());
+    avisarConfiguracoesPublicas();
     enviarJson(ctx.res, 200, { ...novas, enderecoEmUso: enderecoBase() });
   });
 
   rotas.put('/api/cozinha/configuracoes/comanda', async (ctx) => {
     exigirCozinha(ctx);
-    enviarJson(ctx.res, 200, configuracoes.atualizarComanda(await lerJson(ctx.req)));
+
+    const comanda = configuracoes.atualizarComanda(await lerJson(ctx.req));
+
+    // O telefone da loja também aparece no cabeçalho do cardápio.
+    avisarConfiguracoesPublicas();
+    enviarJson(ctx.res, 200, comanda);
+  });
+
+  rotas.put('/api/cozinha/configuracoes/perfil', async (ctx) => {
+    exigirCozinha(ctx);
+
+    const perfil = configuracoes.atualizarPerfil(await lerJson(ctx.req));
+
+    avisarConfiguracoesPublicas();
+    enviarJson(ctx.res, 200, perfil);
+  });
+
+  rotas.put('/api/cozinha/capa', async (ctx) => {
+    exigirCozinha(ctx);
+
+    const url = imagens.salvarCapa(await lerCorpoBinario(ctx.req, TAMANHO_MAXIMO_BYTES));
+
+    logger.info('foto de capa trocada');
+    avisarConfiguracoesPublicas();
+    enviarJson(ctx.res, 200, { capa: url });
+  });
+
+  rotas.delete('/api/cozinha/capa', (ctx) => {
+    exigirCozinha(ctx);
+    imagens.removerCapa();
+    avisarConfiguracoesPublicas();
+    enviarJson(ctx.res, 200, { capa: null });
   });
 
   rotas.put('/api/cozinha/senhas', async (ctx) => {
@@ -524,10 +608,10 @@ function criarApp(config) {
       '/painel': 'painel/index.html',
     };
 
-    const imagem = /^\/imagens\/(\d+)$/.exec(caminho);
+    const imagem = /^\/imagens\/(\d+|capa)$/.exec(caminho);
 
     if (imagem) {
-      const encontrada = imagens.ler(Number(imagem[1]));
+      const encontrada = imagens.ler(imagem[1] === 'capa' ? 'capa' : Number(imagem[1]));
 
       if (!encontrada) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

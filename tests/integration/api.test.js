@@ -429,6 +429,73 @@ describe('API', () => {
     );
   });
 
+  it('RF-025: cozinha configura Wi-Fi e avaliação, e o cardápio mostra com o telefone da comanda', async () => {
+    const salvar = (corpo, cookie = cookieCozinha) =>
+      requisitar(base, '/api/cozinha/configuracoes/perfil', { method: 'PUT', corpo, cookie });
+
+    assert.equal((await salvar({ linkAvaliacao: '' }, cookiePainel)).status, 403);
+    assert.equal((await salvar({ linkAvaliacao: 'http://g.page/r/abc/review' })).status, 400);
+    assert.equal((await salvar({ linkAvaliacao: 'não é link' })).status, 400);
+    assert.equal((await salvar({ wifi: { nome: 'x'.repeat(33) } })).status, 400);
+
+    const salvo = await salvar({
+      wifi: { nome: 'Pimenta Clientes', senha: 'pastel123' },
+      linkAvaliacao: 'https://g.page/r/abc/review',
+    });
+
+    assert.equal(salvo.status, 200);
+    await requisitar(base, '/api/cozinha/configuracoes/comanda', {
+      method: 'PUT',
+      corpo: { loja: { telefone: '(91) 98187-4332' } },
+      cookie: cookieCozinha,
+    });
+
+    const { perfil } = (await requisitar(base, '/api/cardapio')).dados.configuracoes;
+
+    assert.deepEqual(perfil, {
+      telefone: '(91) 98187-4332',
+      wifi: { nome: 'Pimenta Clientes', senha: 'pastel123' },
+      linkAvaliacao: 'https://g.page/r/abc/review',
+      capa: null,
+    });
+
+    const contato = await requisitar(base, '/api/contato.vcf');
+
+    assert.equal(contato.status, 200);
+    assert.match(contato.cabecalhos.get('content-type'), /^text\/vcard/);
+    assert.match(contato.dados, /FN:Pastel do Pimenta/);
+    assert.match(contato.dados, /TEL;TYPE=CELL:\+5591981874332/);
+  });
+
+  it('RF-025: cozinha troca e tira a foto de capa do cardápio', async () => {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
+      'base64',
+    );
+    const enviar = (cookie, corpo) =>
+      fetch(`${base}/api/cozinha/capa`, { method: 'PUT', headers: { Cookie: cookie }, body: corpo });
+    const capaAtual = async () => (await requisitar(base, '/api/cardapio')).dados.configuracoes.perfil.capa;
+
+    assert.equal((await enviar(cookiePainel, png)).status, 403);
+    assert.equal((await enviar(cookieCozinha, Buffer.from('não é imagem'))).status, 400);
+
+    const enviada = await enviar(cookieCozinha, png);
+    const { capa } = await enviada.json();
+
+    assert.equal(enviada.status, 200);
+    assert.match(capa, /^\/imagens\/capa\?v=\d+$/);
+    assert.equal(await capaAtual(), capa);
+
+    const arquivo = await fetch(`${base}${capa}`);
+
+    assert.equal(arquivo.status, 200);
+    assert.equal(arquivo.headers.get('content-type'), 'image/png');
+
+    await requisitar(base, '/api/cozinha/capa', { method: 'DELETE', cookie: cookieCozinha });
+    assert.equal(await capaAtual(), null);
+    assert.equal((await fetch(`${base}/imagens/capa`)).status, 404);
+  });
+
   it('serve as páginas públicas com cabeçalhos de segurança e impede sair da pasta pública', async () => {
     const pagina = await requisitar(base, '/mesa/1');
     const fuga = await requisitar(base, '/..%2f..%2fpackage.json');

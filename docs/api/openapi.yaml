@@ -27,9 +27,19 @@ paths:
     get:
       tags: [Público]
       summary: Cardápio agrupado, dados da loja, formas de pagamento, status e configurações públicas
+      description: >
+        configuracoes.perfil traz o cabeçalho do cardápio (RF-025): telefone, wifi { nome, senha },
+        linkAvaliacao e capa (URL da foto ou null).
       responses:
         '200':
           description: Cardápio
+  /contato.vcf:
+    get:
+      tags: [Público]
+      summary: Contato da loja em vCard, para o botão "Salvar contato" do cardápio (RF-025)
+      responses:
+        '200': { description: vCard, content: { text/vcard: {} } }
+        '404': { $ref: '#/components/responses/Erro' }
   /mesas/{numero}:
     get:
       tags: [Mesa]
@@ -385,6 +395,43 @@ paths:
       responses:
         '200': { description: Comanda salva }
         '400': { $ref: '#/components/responses/Erro' }
+  /cozinha/configuracoes/perfil:
+    put:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Wi-Fi e link de avaliação do Google do cardápio do cliente (só os campos enviados mudam)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                wifi:
+                  type: object
+                  properties:
+                    nome: { type: string, maxLength: 32 }
+                    senha: { type: string, maxLength: 63 }
+                linkAvaliacao: { type: string, maxLength: 300, description: 'Vazio ou https://' }
+      responses:
+        '200': { description: Configuração salva }
+        '400': { $ref: '#/components/responses/Erro' }
+  /cozinha/capa:
+    put:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Envia a foto de capa do cardápio (JPG, PNG ou WEBP, até 3 MB, corpo binário)
+      requestBody:
+        content:
+          application/octet-stream: { schema: { type: string, format: binary } }
+      responses:
+        '200': { description: '{ capa: URL }' }
+        '400': { $ref: '#/components/responses/Erro' }
+    delete:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Tira a foto de capa do cardápio
+      responses:
+        '200': { description: '{ capa: null }' }
   /cozinha/pedidos/{id}/comanda:
     get:
       tags: [Cozinha]

@@ -442,6 +442,33 @@
   font-size: 20px;
 }
 
+/* Foto de capa do cardápio do cliente: prévia larga, como aparece no topo do celular. */
+.capa-config {
+  display: grid;
+  gap: 10px;
+}
+
+.capa-previa {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  border-radius: var(--raio-m);
+  object-fit: cover;
+}
+
+.capa-vazia {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--cor-borda);
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+}
+
+.capa-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Comanda: liga/desliga à esquerda, porcentagem à direita. */
 .cartao-config h3 {
   margin: 4px 0 0;

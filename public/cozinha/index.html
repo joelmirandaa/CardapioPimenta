@@ -221,6 +221,44 @@
           <button class="botao botao-primario" type="submit">Salvar comanda</button>
         </form>
 
+        <form id="form-perfil" class="cartao-config">
+          <h2>Cardápio do cliente</h2>
+          <p class="ajuda">Topo do cardápio no celular. O telefone dos botões Salvar contato e WhatsApp é o da comanda.</p>
+
+          <h3>Foto do restaurante</h3>
+          <div class="capa-config">
+            <img id="capa-previa" class="capa-previa oculto" alt="Foto de capa atual">
+            <span id="capa-vazia" class="capa-previa capa-vazia">Sem foto de capa</span>
+            <div class="capa-botoes">
+              <label class="botao botao-pequeno botao-contorno">
+                <span id="texto-enviar-capa">Enviar foto</span>
+                <input id="arquivo-capa" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+              </label>
+              <button id="botao-remover-capa" class="botao botao-pequeno botao-contorno oculto" type="button">Tirar foto</button>
+            </div>
+          </div>
+
+          <h3>Wi-Fi</h3>
+          <div class="campo">
+            <label for="perfil-wifi-nome">Nome da rede</label>
+            <input id="perfil-wifi-nome" class="entrada" maxlength="32" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="perfil-wifi-senha">Senha</label>
+            <input id="perfil-wifi-senha" class="entrada" maxlength="63" autocomplete="off">
+          </div>
+
+          <h3>Avaliação no Google</h3>
+          <div class="campo">
+            <label for="perfil-avaliacao">Link da avaliação</label>
+            <input id="perfil-avaliacao" class="entrada" type="url" maxlength="300" autocomplete="off"
+              placeholder="https://g.page/r/.../review">
+          </div>
+
+          <p id="msg-perfil" class="mensagem-erro" role="status"></p>
+          <button class="botao botao-primario" type="submit">Salvar cardápio do cliente</button>
+        </form>
+
         <form id="form-senha" class="cartao-config">
           <h2>Senhas de acesso</h2>
           <p class="ajuda">A senha da cozinha dá acesso a tudo. A do painel só abre a tela de pedidos prontos.</p>

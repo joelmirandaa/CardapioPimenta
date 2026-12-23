@@ -7,6 +7,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Não lançado]
 
 ### Adicionado
+- Novo layout do cardápio do cliente (RF-025): foto do restaurante editável em Configurações → "Cardápio do cliente",
+  foto de perfil com a mesa ao lado, botões "Salvar contato" (com o telefone da comanda embaixo) e WhatsApp, cards
+  de Wi-Fi (nome e senha com botão de copiar) e de avaliação no Google, busca de produtos, filtros todos à vista
+  (Sucos e Outras bebidas inclusos) e produtos em cards, dois por linha, com foto, valor, tamanho e descrição.
 - Finalizados hoje: botão "Ver comanda" em cada pedido abre a comanda na tela (com taxas e totais) e permite
   imprimir de novo.
 - Configurações → "Comanda impressa" (RF-024): taxa de serviço do garçom, taxa de cartão (só no cartão) e desconto

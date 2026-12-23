@@ -743,6 +743,29 @@ async function carregarConfiguracoes() {
   ].join('');
   $('#endereco-em-uso').textContent = `Em uso agora: ${dados.enderecoEmUso}`;
   preencherComanda(dados.comanda);
+  preencherPerfil(dados.perfil);
+  await mostrarCapa();
+}
+
+function preencherPerfil(perfil) {
+  $('#perfil-wifi-nome').value = perfil.wifi.nome;
+  $('#perfil-wifi-senha').value = perfil.wifi.senha;
+  $('#perfil-avaliacao').value = perfil.linkAvaliacao;
+}
+
+/** A URL da capa vem nas configurações públicas, as mesmas que o cardápio do cliente usa. */
+async function mostrarCapa() {
+  const { configuracoes } = await api('/api/cardapio');
+  const capa = configuracoes.perfil.capa;
+
+  $('#capa-previa').classList.toggle('oculto', !capa);
+  $('#capa-vazia').classList.toggle('oculto', Boolean(capa));
+  $('#botao-remover-capa').classList.toggle('oculto', !capa);
+  $('#texto-enviar-capa').textContent = capa ? 'Trocar foto' : 'Enviar foto';
+
+  if (capa) {
+    $('#capa-previa').src = capa;
+  }
 }
 
 function preencherComanda(comanda) {
@@ -758,7 +781,72 @@ function preencherComanda(comanda) {
   $('#comanda-rodape').value = comanda.rodape;
 }
 
+function configurarPerfil() {
+  $('#form-perfil').addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    $('#msg-perfil').textContent = '';
+
+    try {
+      const perfil = await api('/api/cozinha/configuracoes/perfil', {
+        method: 'PUT',
+        corpo: {
+          wifi: { nome: $('#perfil-wifi-nome').value, senha: $('#perfil-wifi-senha').value },
+          linkAvaliacao: $('#perfil-avaliacao').value,
+        },
+      });
+
+      preencherPerfil(perfil);
+      mostrarToast('Cardápio do cliente salvo.');
+    } catch (erro) {
+      $('#msg-perfil').textContent = erro.message;
+    }
+  });
+
+  $('#arquivo-capa').addEventListener('change', async (evento) => {
+    const arquivo = evento.target.files[0];
+
+    evento.target.value = '';
+
+    if (!arquivo) {
+      return;
+    }
+
+    $('#msg-perfil').textContent = '';
+
+    try {
+      const resposta = await fetch('/api/cozinha/capa', {
+        method: 'PUT',
+        headers: { 'Content-Type': arquivo.type || 'application/octet-stream' },
+        body: arquivo,
+      });
+
+      if (!resposta.ok) {
+        const corpo = await resposta.json().catch(() => ({}));
+
+        throw new Error(corpo.mensagem ?? 'Não foi possível enviar a foto.');
+      }
+
+      await mostrarCapa();
+      mostrarToast('Foto de capa trocada.');
+    } catch (erro) {
+      $('#msg-perfil').textContent = erro.message;
+    }
+  });
+
+  $('#botao-remover-capa').addEventListener('click', async () => {
+    $('#msg-perfil').textContent = '';
+
+    try {
+      await api('/api/cozinha/capa', { method: 'DELETE' });
+      await mostrarCapa();
+    } catch (erro) {
+      $('#msg-perfil').textContent = erro.message;
+    }
+  });
+}
+
 function configurarConfiguracoes() {
+  configurarPerfil();
   $('#form-comanda').addEventListener('submit', async (evento) => {
     evento.preventDefault();
     $('#msg-comanda').textContent = '';

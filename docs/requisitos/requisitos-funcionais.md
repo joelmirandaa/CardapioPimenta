@@ -33,6 +33,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 | RF-022 | Foto de cada item do cardápio | Cardápio · Telas 1 e 2 | Should | Concluído |
 | RF-023 | Mesas livres e ocupadas no painel (com chamado de garçom) | Mesas · Tela 3 | Should | Concluído |
 | RF-024 | Configurar a comanda impressa (taxas, desconto, dados da loja, rodapé) | Configurações · Tela 2 | Should | Concluído |
+| RF-025 | Cabeçalho do cardápio (capa, contato, WhatsApp, Wi-Fi, avaliação), busca e produtos em cards | Cardápio · Tela 1 | Should | Concluído |
 
 ---
 
@@ -45,7 +46,8 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 - **Requisitos não funcionais relacionados:** RNF-002, RNF-007
 - **Fluxo principal:**
   1. O cliente abre o cardápio (pelo QR Code ou pela raiz `/`).
-  2. Rola a página ou toca numa categoria do menu fixo para ir ao grupo.
+  2. Toca numa categoria (os filtros ficam todos à vista, em linhas) ou busca pelo nome; os produtos aparecem em
+     cards, dois por linha (RF-025).
 - **Critérios de aceite:**
   - [x] Todos os itens de 1 a 89 aparecem com o preço do cardápio físico.
   - [x] Pastéis mostram "22 cm"; especiais mostram os ingredientes descritos no cardápio.
@@ -217,6 +219,22 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
   - [x] As taxas aparecem só na comanda impressa; o total que o cliente vê no celular não muda.
   - [x] Taxa de cartão só em pedido pago com cartão; desconto só em pedido pago com Pix.
   - [x] Porcentagens de 0 a 50%, com até duas casas decimais, validadas no servidor.
+
+## RF-025 — Cabeçalho do cardápio, busca e produtos em cards
+
+- **Descrição:** No topo do cardápio do cliente: foto do restaurante (capa, enviada em Configurações → "Cardápio do
+  cliente"; sem foto, um degradê da marca), a foto de perfil (logo do Pastel do Pimenta) com o nome e a mesa ao lado,
+  o botão "Salvar contato" (baixa o contato da loja, `.vcf`) com o telefone escrito embaixo e um botão de WhatsApp ao
+  lado. O telefone é o mesmo dos dados da loja da comanda (RF-024). Abaixo, dois cards de link: Wi-Fi (abre o nome e a
+  senha da rede, com botão de copiar) e avaliação no Google (abre o link configurado). Cada elemento só aparece se o
+  dado estiver configurado. Depois vem a busca de produtos (nome, ingredientes, número ou categoria, sem diferenciar
+  acentos), os filtros de categoria todos à vista e os produtos em cards, dois por linha, com foto, valor, tamanho e
+  descrição.
+- **Ator(es):** Cliente; cozinha (configura)
+- **Critérios de aceite:**
+  - [x] A senha do Wi-Fi e o link de avaliação são configurados pela cozinha e validados no servidor (link só https).
+  - [x] A foto de capa aceita JPG, PNG ou WEBP de até 3 MB, conferidos pelo conteúdo do arquivo.
+  - [x] Sucos e Outras bebidas aparecem nos filtros sem precisar arrastar.
 
 ## RF-020 e RF-021 — Fora do escopo
 

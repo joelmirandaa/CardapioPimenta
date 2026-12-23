@@ -27,6 +27,49 @@ const TEXTOS_LOJA = {
 
 const RODAPE_MAXIMO = 200;
 
+/** Cabeçalho do cardápio do cliente (RF-025): Wi-Fi e link de avaliação do Google. */
+const PERFIL_PADRAO = {
+  wifi: { nome: '', senha: '' },
+  linkAvaliacao: '',
+};
+
+/** Limites do padrão Wi-Fi: nome da rede até 32 caracteres, senha WPA até 63. */
+const LIMITES_PERFIL = {
+  wifiNome: 32,
+  wifiSenha: 63,
+  linkAvaliacao: 300,
+};
+
+function perfilCompleto(gravado = {}) {
+  return {
+    wifi: { ...PERFIL_PADRAO.wifi, ...gravado.wifi },
+    linkAvaliacao: gravado.linkAvaliacao ?? PERFIL_PADRAO.linkAvaliacao,
+  };
+}
+
+/** Link vazio apaga; senão precisa ser https (abre fora do cardápio, no Google). */
+function validarLink(valor, rotulo) {
+  const texto = validarTexto(valor, LIMITES_PERFIL.linkAvaliacao, rotulo);
+
+  if (texto === '') {
+    return '';
+  }
+
+  let url;
+
+  try {
+    url = new URL(texto);
+  } catch {
+    throw erros.entradaInvalida(`${rotulo} inválido. Cole o endereço completo, começando com https://`);
+  }
+
+  if (url.protocol !== 'https:') {
+    throw erros.entradaInvalida(`${rotulo} deve começar com https://`);
+  }
+
+  return url.href;
+}
+
 /** Comanda gravada mesclada com o padrão: bancos antigos (sem "comanda") ou parciais continuam funcionando. */
 function comandaCompleta(gravada = {}) {
   return {
@@ -97,7 +140,44 @@ class ConfiguracoesService {
   }
 
   obter() {
-    return { ...this.store.estado.configuracoes, comanda: this.obterComanda() };
+    return { ...this.store.estado.configuracoes, comanda: this.obterComanda(), perfil: this.obterPerfil() };
+  }
+
+  obterPerfil() {
+    return perfilCompleto(this.store.estado.configuracoes.perfil);
+  }
+
+  /** Atualiza só o que veio: wifi { nome, senha } e linkAvaliacao. */
+  atualizarPerfil(entrada) {
+    if (typeof entrada !== 'object' || entrada === null) {
+      throw erros.entradaInvalida('Dados do cardápio inválidos.');
+    }
+
+    const atual = this.obterPerfil();
+    const novo = { wifi: { ...atual.wifi }, linkAvaliacao: atual.linkAvaliacao };
+
+    if (entrada.wifi !== undefined) {
+      if (typeof entrada.wifi !== 'object' || entrada.wifi === null) {
+        throw erros.entradaInvalida('Dados do Wi-Fi inválidos.');
+      }
+
+      if (entrada.wifi.nome !== undefined) {
+        novo.wifi.nome = validarTexto(entrada.wifi.nome, LIMITES_PERFIL.wifiNome, 'Nome da rede Wi-Fi');
+      }
+
+      if (entrada.wifi.senha !== undefined) {
+        novo.wifi.senha = validarTexto(entrada.wifi.senha, LIMITES_PERFIL.wifiSenha, 'Senha do Wi-Fi');
+      }
+    }
+
+    if (entrada.linkAvaliacao !== undefined) {
+      novo.linkAvaliacao = validarLink(entrada.linkAvaliacao, 'Link de avaliação do Google');
+    }
+
+    this.store.estado.configuracoes = { ...this.store.estado.configuracoes, perfil: novo };
+    this.store.salvar();
+
+    return novo;
   }
 
   obterComanda() {
@@ -137,11 +217,20 @@ class ConfiguracoesService {
     return nova;
   }
 
-  /** Só o que a tela do cliente precisa para colorir o tempo de espera. */
+  /**
+   * Só o que a tela do cliente precisa: tempos de espera e o cabeçalho do cardápio (telefone da loja, Wi-Fi e
+   * avaliação). A senha do Wi-Fi é pública de propósito: o cardápio a mostra para o cliente se conectar.
+   */
   obterPublicas() {
     const { tempoPadraoMin, toleranciaAtrasoMin, limitePedidoGrande } = this.store.estado.configuracoes;
+    const perfil = this.obterPerfil();
 
-    return { tempoPadraoMin, toleranciaAtrasoMin, limitePedidoGrande };
+    return {
+      tempoPadraoMin,
+      toleranciaAtrasoMin,
+      limitePedidoGrande,
+      perfil: { telefone: this.obterComanda().loja.telefone, wifi: perfil.wifi, linkAvaliacao: perfil.linkAvaliacao },
+    };
   }
 
   atualizar(entrada) {
@@ -169,7 +258,7 @@ class ConfiguracoesService {
     this.store.estado.configuracoes = novo;
     this.store.salvar();
 
-    return { ...novo, comanda: this.obterComanda() };
+    return { ...novo, comanda: this.obterComanda(), perfil: this.obterPerfil() };
   }
 
   validarEndereco(valor) {

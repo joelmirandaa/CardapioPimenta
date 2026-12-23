@@ -51,10 +51,6 @@ function carregarCarrinho() {
 
 // ---------- Cardápio ----------
 
-function rotuloPreco(item) {
-  return item.tamanho && item.tipo === 'bebida' ? `${item.tamanho} · ${reais(item.preco)}` : reais(item.preco);
-}
-
 function descricaoItem(item) {
   if (item.ingredientes.length > 0) {
     const lista = item.ingredientes.join(', ');
@@ -65,24 +61,184 @@ function descricaoItem(item) {
   return item.descricao;
 }
 
+/** Card do produto (RF-025): foto, nome, descrição, tamanho e valor. Sem foto, mostra a logo de fundo. */
 function htmlItem(item, grupo, podePedir) {
   const foto = item.imagem
-    ? `<img class="item-foto" src="${escapar(item.imagem)}" alt="" loading="lazy" width="64" height="64">`
-    : `<span class="item-numero">${item.codigo}</span>`;
+    ? `<img src="${escapar(item.imagem)}" alt="" loading="lazy" width="240" height="180">`
+    : '<img class="produto-sem-foto" src="/assets/logo-256.webp" alt="" loading="lazy" width="96" height="96">';
+  const descricao = descricaoItem(item);
 
   return `
     <li>
-      <button class="item ${grupo.id === 'especiais' ? 'item-especial' : ''}" type="button"
+      <button class="produto ${grupo.id === 'especiais' ? 'produto-especial' : ''}" type="button"
         data-codigo="${item.codigo}" ${podePedir ? '' : 'aria-disabled="true"'}>
-        ${foto}
-        <span class="item-textos">
-          <span class="item-titulo">${item.imagem ? `${item.codigo} · ` : ''}${escapar(item.nome)}</span>
-          <span class="item-ingredientes">${escapar(descricaoItem(item))}</span>
+        <span class="produto-foto">
+          ${foto}
+          <span class="produto-codigo">Nº ${item.codigo}</span>
         </span>
-        <span class="item-preco">${escapar(rotuloPreco(item))}</span>
-        ${podePedir ? '<span class="item-mais" aria-hidden="true">+</span>' : ''}
+        <span class="produto-corpo">
+          <span class="produto-nome">${escapar(item.nome)}</span>
+          ${descricao ? `<span class="produto-descricao">${escapar(descricao)}</span>` : ''}
+          ${item.tamanho ? `<span class="produto-tamanho">${escapar(item.tamanho)}</span>` : ''}
+          <span class="produto-linha">
+            <strong class="produto-preco">${reais(item.preco)}</strong>
+            ${podePedir ? '<span class="produto-mais" aria-hidden="true">+</span>' : ''}
+          </span>
+        </span>
       </button>
     </li>`;
+}
+
+// ---------- Busca ----------
+
+/** Minúsculas e sem acento: "camarão" encontra "Camarao" e vice-versa. */
+function normalizar(texto) {
+  return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** Procura em todo o cardápio (menos adicionais): nome, ingredientes, descrição, número e categoria. */
+function buscarItens(termo) {
+  const palavras = normalizar(termo).split(/\s+/).filter(Boolean);
+
+  return gruposVisiveis().flatMap((grupo) =>
+    grupo.itens
+      .filter((item) => {
+        const texto = normalizar(`${item.codigo} ${item.nome} ${descricaoItem(item)} ${grupo.nome}`);
+
+        return palavras.every((palavra) => texto.includes(palavra));
+      })
+      .map((item) => ({ item, grupo })),
+  );
+}
+
+function renderizarBusca() {
+  const termo = $('#busca').value.trim();
+  const buscando = termo !== '';
+  const resultados = $('#resultados-busca');
+
+  if (!resultados) {
+    return;
+  }
+
+  resultados.classList.toggle('oculto', !buscando);
+  document.querySelectorAll('#cardapio [data-grupo]').forEach((secao) => {
+    secao.classList.toggle('oculto', buscando || Number(secao.dataset.grupo) !== estado.grupoAtual);
+  });
+  document.querySelectorAll('#lista-categorias [data-indice-grupo]').forEach((chip) => {
+    const ativo = !buscando && Number(chip.dataset.indiceGrupo) === estado.grupoAtual;
+
+    chip.classList.toggle('ativa', ativo);
+    chip.setAttribute('aria-current', ativo ? 'true' : 'false');
+  });
+
+  if (!buscando) {
+    return;
+  }
+
+  const encontrados = buscarItens(termo);
+  const podePedir = estado.mesa !== null;
+
+  resultados.innerHTML = `
+    <h2 class="grupo-titulo">Resultados <span class="etiqueta">${encontrados.length}</span></h2>
+    ${encontrados.length
+      ? `<ul class="itens">${encontrados.map(({ item, grupo }) => htmlItem(item, grupo, podePedir)).join('')}</ul>`
+      : `<p class="grupo-nota">Nada encontrado para "${escapar(termo)}".</p>`}`;
+}
+
+function configurarBusca() {
+  $('#busca').addEventListener('input', renderizarBusca);
+
+  // Enter fecha o teclado do celular para mostrar os resultados.
+  $('#busca').addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') {
+      $('#busca').blur();
+    }
+  });
+}
+
+// ---------- Cabeçalho: contato, WhatsApp, Wi-Fi e avaliação (RF-025) ----------
+
+/** Só dígitos com DDI: números de 10 ou 11 dígitos são do Brasil (55). Mesmo critério do vCard no servidor. */
+function telefoneWhatsapp(telefone) {
+  const digitos = telefone.replace(/\D/g, '');
+
+  return digitos.length === 10 || digitos.length === 11 ? `55${digitos}` : digitos;
+}
+
+function renderizarPerfil(perfil) {
+  if (!perfil) {
+    return;
+  }
+
+  $('#capa').classList.toggle('oculto', !perfil.capa);
+
+  if (perfil.capa) {
+    $('#capa').src = perfil.capa;
+  } else {
+    $('#capa').removeAttribute('src');
+  }
+
+  $('#perfil-contato').classList.toggle('oculto', !perfil.telefone);
+  $('#perfil-telefone').textContent = perfil.telefone;
+  $('#botao-whatsapp').href = perfil.telefone ? `https://wa.me/${telefoneWhatsapp(perfil.telefone)}` : '#';
+
+  $('#card-wifi').classList.toggle('oculto', !perfil.wifi.nome);
+  $('#wifi-nome').textContent = perfil.wifi.nome;
+  $('#wifi-senha').textContent = perfil.wifi.senha;
+  $('#wifi-linha-senha').classList.toggle('oculto', !perfil.wifi.senha);
+
+  $('#card-avaliacao').classList.toggle('oculto', !perfil.linkAvaliacao);
+
+  if (perfil.linkAvaliacao) {
+    $('#card-avaliacao').href = perfil.linkAvaliacao;
+  } else {
+    $('#card-avaliacao').removeAttribute('href');
+  }
+}
+
+/** Copia o texto. Na rede local (http) o navigator.clipboard não existe, então usa o jeito antigo. */
+async function copiarTexto(texto) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(texto);
+
+    return;
+  }
+
+  const campo = document.createElement('textarea');
+
+  campo.value = texto;
+  campo.setAttribute('readonly', '');
+  campo.style.position = 'fixed';
+  campo.style.opacity = '0';
+  document.body.append(campo);
+  campo.select();
+
+  const copiou = document.execCommand('copy');
+
+  campo.remove();
+
+  if (!copiou) {
+    throw new Error('Não foi possível copiar.');
+  }
+}
+
+function configurarPerfil() {
+  $('#card-wifi').addEventListener('click', () => $('#dialogo-wifi').showModal());
+
+  $('#dialogo-wifi').addEventListener('click', async (evento) => {
+    const botao = evento.target.closest('[data-copiar]');
+
+    if (!botao) {
+      return;
+    }
+
+    try {
+      await copiarTexto($(`#${botao.dataset.copiar}`).textContent);
+      mostrarToast('Copiado!', 1500);
+    } catch {
+      mostrarToast('Não deu para copiar. Toque e segure o texto para copiar.', 3500);
+    }
+  });
 }
 
 /** Grupos exibidos como páginas: um por vez, trocando pelos filtros, pelas setas ou arrastando para o lado. */
@@ -110,7 +266,6 @@ function renderizarCardapio() {
         <section class="grupo oculto" data-grupo="${indice}" aria-labelledby="titulo-${grupo.id}">
           <h2 class="grupo-titulo" id="titulo-${grupo.id}">
             ${escapar(grupo.nome)}
-            ${grupo.secao === 'pasteis' ? '<span class="etiqueta">22 cm</span>' : ''}
           </h2>
           <ul class="itens">${grupo.itens.map((item) => htmlItem(item, grupo, podePedir)).join('')}</ul>
           <div class="navegacao-grupos">
@@ -123,10 +278,11 @@ function renderizarCardapio() {
           </div>
         </section>`;
     })
-    .join('');
+    .join('') + '<section id="resultados-busca" class="grupo oculto" aria-live="polite"></section>';
 
   $('#cardapio').setAttribute('aria-busy', 'false');
   mostrarGrupo(estado.grupoAtual ?? 0, { rolar: false });
+  renderizarBusca();
 }
 
 function mostrarGrupo(indice, { rolar = true, direcao = 0 } = {}) {
@@ -146,27 +302,19 @@ function mostrarGrupo(indice, { rolar = true, direcao = 0 } = {}) {
     }
   });
 
-  const chips = document.querySelectorAll('#lista-categorias [data-indice-grupo]');
-
-  chips.forEach((chip) => {
+  document.querySelectorAll('#lista-categorias [data-indice-grupo]').forEach((chip) => {
     const ativo = Number(chip.dataset.indiceGrupo) === alvo;
 
     chip.classList.toggle('ativa', ativo);
     chip.setAttribute('aria-current', ativo ? 'true' : 'false');
-
-    if (ativo) {
-      chip.scrollIntoView({ block: 'nearest', inline: 'center', behavior: rolar ? 'smooth' : 'auto' });
-    }
   });
 
-  $('#categoria-anterior').disabled = alvo === 0;
-  $('#categoria-proxima').disabled = alvo === total - 1;
-
+  // Volta para o começo da categoria, logo abaixo da busca, que fica presa no topo.
   if (rolar) {
-    const topoCategorias = $('.categorias').getBoundingClientRect().top + window.scrollY;
+    const topoCardapio = $('#cardapio').getBoundingClientRect().top + window.scrollY - $('.busca').offsetHeight;
 
-    if (window.scrollY > topoCategorias) {
-      window.scrollTo({ top: topoCategorias, behavior: 'smooth' });
+    if (window.scrollY > topoCardapio) {
+      window.scrollTo({ top: topoCardapio, behavior: 'smooth' });
     }
   }
 }
@@ -174,16 +322,16 @@ function mostrarGrupo(indice, { rolar = true, direcao = 0 } = {}) {
 function configurarNavegacaoGrupos() {
   const irPara = (indice) => mostrarGrupo(indice, { direcao: indice - estado.grupoAtual });
 
+  // Escolher uma categoria sai da busca.
   document.addEventListener('click', (evento) => {
     const botao = evento.target.closest('[data-indice-grupo]');
 
     if (botao) {
+      $('#busca').value = '';
+      $('#resultados-busca')?.classList.add('oculto');
       irPara(Number(botao.dataset.indiceGrupo));
     }
   });
-
-  $('#categoria-anterior').addEventListener('click', () => irPara(estado.grupoAtual - 1));
-  $('#categoria-proxima').addEventListener('click', () => irPara(estado.grupoAtual + 1));
 
   // Arrastar o dedo para o lado troca de categoria (só gesto claramente horizontal).
   let inicio = null;
@@ -208,7 +356,7 @@ function configurarNavegacaoGrupos() {
 
       inicio = null;
 
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if ($('#busca').value.trim() === '' && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         irPara(estado.grupoAtual + (dx < 0 ? 1 : -1));
       }
     },
@@ -550,6 +698,7 @@ async function sincronizarMesa() {
 function aplicarCardapio(cardapio) {
   estado.cardapio = cardapio;
   estado.configuracoes = cardapio.configuracoes;
+  renderizarPerfil(cardapio.configuracoes.perfil);
   estado.itensPorCodigo = new Map(cardapio.grupos.flatMap((grupo) => grupo.itens).map((item) => [item.codigo, item]));
   estado.adicionais = cardapio.grupos.find((grupo) => grupo.id === 'adicionais').itens;
 }
@@ -576,6 +725,8 @@ async function iniciar() {
   renderizarCardapio();
   configurarNavegacaoGrupos();
   configurarCliqueNoCardapio();
+  configurarBusca();
+  configurarPerfil();
 
   if (estado.mesa === null) {
     $('#aviso-sem-mesa').classList.remove('oculto');
@@ -620,6 +771,7 @@ async function iniciar() {
       },
       configuracoes: (configuracoes) => {
         estado.configuracoes = configuracoes;
+        renderizarPerfil(configuracoes.perfil);
         renderizarPedidos();
       },
     },

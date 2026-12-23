@@ -91,6 +91,39 @@ class ImagensService {
     this.store.salvar();
   }
 
+  // ---------- Foto de capa do cardápio (RF-025) ----------
+  // Mesmo formato e limites das fotos dos itens; fica em dados/imagens/capa.<formato>.
+
+  salvarCapa(conteudo) {
+    if (conteudo.length === 0 || conteudo.length > TAMANHO_MAXIMO_BYTES) {
+      throw erros.entradaInvalida('A imagem deve ter até 3 MB.');
+    }
+
+    const formato = detectarFormato(conteudo);
+
+    if (!formato) {
+      throw erros.entradaInvalida('Envie uma imagem JPG, PNG ou WEBP.');
+    }
+
+    fs.mkdirSync(this.pasta, { recursive: true });
+    this.apagarArquivos('capa');
+    fs.writeFileSync(path.join(this.pasta, `capa.${formato}`), conteudo);
+    this.indice.capa = { formato, versao: Date.now() };
+    this.store.salvar();
+
+    return this.urlCapa();
+  }
+
+  removerCapa() {
+    this.apagarArquivos('capa');
+    delete this.indice.capa;
+    this.store.salvar();
+  }
+
+  urlCapa() {
+    return this.indice.capa ? `/imagens/capa?v=${this.indice.capa.versao}` : null;
+  }
+
   apagarArquivos(codigo) {
     for (const formato of Object.keys(TIPOS)) {
       fs.rmSync(path.join(this.pasta, `${codigo}.${formato}`), { force: true });
@@ -103,7 +136,7 @@ class ImagensService {
     return registro ? `/imagens/${codigo}?v=${registro.versao}` : null;
   }
 
-  /** Lê o arquivo da imagem do item, ou null se não houver. */
+  /** Lê o arquivo da imagem do item (ou da capa, com codigo "capa"), ou null se não houver. */
   ler(codigo) {
     const registro = this.indice[codigo];
 
