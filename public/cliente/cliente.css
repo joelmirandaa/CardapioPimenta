@@ -167,33 +167,6 @@ body {
   font-size: 14px;
 }
 
-/* Janela do Wi-Fi: rede e senha grandes, com botão de copiar. */
-.wifi-dados {
-  display: grid;
-  gap: 12px;
-}
-
-.wifi-linha {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 2px 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-m);
-}
-
-.wifi-linha .rotulo {
-  grid-column: 1 / -1;
-  color: var(--cor-texto-secundario);
-  font-size: 13px;
-}
-
-.wifi-linha strong {
-  font-size: 20px;
-  overflow-wrap: anywhere;
-}
-
 .selo-mesa {
   padding: 1px 8px;
   border-radius: 999px;

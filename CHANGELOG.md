@@ -9,8 +9,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ### Adicionado
 - Novo layout do cardápio do cliente (RF-025): foto do restaurante editável em Configurações → "Cardápio do cliente",
   foto de perfil editável com o nome e a mesa na mesma linha, botão "Salvar contato" com o telefone da comanda
-  dentro e botão de WhatsApp, cards de Wi-Fi (nome e senha com botão de copiar; usa o Wi-Fi da página de QR Codes e,
-  sem ele, o de Configurações) e de avaliação no Google, busca de produtos, filtros numa linha presa no topo (Sucos e
+  dentro e botão de WhatsApp, cards de link do Instagram e da avaliação no Google (configurados em Configurações), busca de produtos, filtros numa linha presa no topo (Sucos e
   Outras bebidas primeiro) e produtos em cards, dois por linha, com foto, valor, tamanho e descrição.
 
 - Janela de ajuste da foto de capa e de perfil do cardápio: ao escolher a foto, arrasta para posicionar e dá zoom
@@ -18,8 +17,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Cardápio: setinhas animadas ao lado do título da categoria indicando que dá para passar para o lado.
 
 ### Corrigido
-- Nome e senha do Wi-Fi apareciam só em maiúsculas nos campos, na placa impressa e no cardápio; agora ficam como
-  foram digitados.
+- Nome e senha do Wi-Fi apareciam só em maiúsculas nos campos e na placa impressa; agora ficam como foram digitados.
+  O Wi-Fi das placas fica salvo no servidor, não só no navegador.
 - Finalizados hoje: botão "Ver comanda" em cada pedido abre a comanda na tela (com taxas e totais) e permite
   imprimir de novo.
 - Configurações → "Comanda impressa" (RF-024): taxa de serviço do garçom, taxa de cartão (só no cartão) e desconto

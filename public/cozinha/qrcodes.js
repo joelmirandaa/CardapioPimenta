@@ -12,7 +12,7 @@ const ICONE_NFC = `
 let qrWifi = '';
 let temporizador;
 
-/** O Wi-Fi fica no servidor (o cardápio do cliente usa o daqui primeiro, RF-025). */
+/** O Wi-Fi das placas fica no servidor: o mesmo em qualquer computador da cozinha. */
 let wifiAtual = { nome: '', senha: '' };
 
 function lerWifi() {

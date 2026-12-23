@@ -28,7 +28,7 @@ paths:
       tags: [Público]
       summary: Cardápio agrupado, dados da loja, formas de pagamento, status e configurações públicas
       description: >
-        configuracoes.perfil traz o cabeçalho do cardápio (RF-025): telefone, wifi { nome, senha },
+        configuracoes.perfil traz o cabeçalho do cardápio (RF-025): telefone, linkInstagram,
         linkAvaliacao, capa e foto (URLs ou null).
       responses:
         '200':
@@ -399,18 +399,14 @@ paths:
     put:
       tags: [Cozinha]
       security: [{ sessao: [] }]
-      summary: Wi-Fi e link de avaliação do Google do cardápio do cliente (só os campos enviados mudam)
+      summary: Links do Instagram e da avaliação do Google no cardápio do cliente (só os campos enviados mudam)
       requestBody:
         content:
           application/json:
             schema:
               type: object
               properties:
-                wifi:
-                  type: object
-                  properties:
-                    nome: { type: string, maxLength: 32 }
-                    senha: { type: string, maxLength: 63 }
+                linkInstagram: { type: string, maxLength: 300, description: 'Vazio ou https://www.instagram.com/...' }
                 linkAvaliacao: { type: string, maxLength: 300, description: 'Vazio ou https://' }
       responses:
         '200': { description: Configuração salva }
@@ -419,7 +415,7 @@ paths:
     put:
       tags: [Cozinha]
       security: [{ sessao: [] }]
-      summary: Wi-Fi da página de QR Codes (placas); o cardápio usa este antes do de Configurações
+      summary: Wi-Fi da página de QR Codes, para as placas impressas das mesas
       requestBody:
         content:
           application/json:

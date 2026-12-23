@@ -546,15 +546,12 @@ function criarApp(config) {
     enviarJson(ctx.res, 200, perfil);
   });
 
-  // Wi-Fi digitado na página de QR Codes: o cardápio usa este antes do de Configurações (RF-025).
+  // Wi-Fi digitado na página de QR Codes, para as placas impressas das mesas.
   rotas.put('/api/cozinha/wifi/placa', async (ctx) => {
     exigirCozinha(ctx);
-
-    const wifi = configuracoes.atualizarWifiPlaca(await lerJson(ctx.req));
-
-    avisarConfiguracoesPublicas();
-    enviarJson(ctx.res, 200, wifi);
+    enviarJson(ctx.res, 200, configuracoes.atualizarWifiPlaca(await lerJson(ctx.req)));
   });
+
 
   // Fotos da loja no topo do cardápio: tipo "capa" ou "perfil".
   rotas.put('/api/cozinha/fotos/:tipo', async (ctx) => {

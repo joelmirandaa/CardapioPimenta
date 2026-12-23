@@ -33,7 +33,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 | RF-022 | Foto de cada item do cardápio | Cardápio · Telas 1 e 2 | Should | Concluído |
 | RF-023 | Mesas livres e ocupadas no painel (com chamado de garçom) | Mesas · Tela 3 | Should | Concluído |
 | RF-024 | Configurar a comanda impressa (taxas, desconto, dados da loja, rodapé) | Configurações · Tela 2 | Should | Concluído |
-| RF-025 | Cabeçalho do cardápio (capa, contato, WhatsApp, Wi-Fi, avaliação), busca e produtos em cards | Cardápio · Tela 1 | Should | Concluído |
+| RF-025 | Cabeçalho do cardápio (capa, contato, WhatsApp, Instagram, avaliação), busca e produtos em cards | Cardápio · Tela 1 | Should | Concluído |
 
 ---
 
@@ -231,17 +231,18 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
   de perfil, na mesma linha e do mesmo tamanho, o nome e a mesa ("Pastel do Pimenta · Mesa 5"). O botão "Salvar
   contato" traz o telefone embaixo, mais apagado, e abre a tela de adicionar contato do celular (`.vcf`) com nome e
   número; ao lado, um botão de WhatsApp. O telefone é o mesmo dos dados da loja da comanda (RF-024). Abaixo, dois
-  cards de link: Wi-Fi (abre o nome e a senha da rede, com botão de copiar) e avaliação no Google (abre o link
-  configurado). O Wi-Fi é o digitado na página de QR Codes das mesas; se lá estiver vazio, vale o de Configurações.
+  cards de link: Instagram e avaliação no Google, que abrem os links configurados em Configurações. O Wi-Fi não
+  aparece no cardápio (fica só nas placas das mesas).
   Cada elemento só aparece se o dado estiver configurado. Depois vêm a busca de produtos (nome, ingredientes, número ou
   categoria, sem diferenciar acentos) e os filtros numa linha presa no topo, com Sucos e Outras bebidas primeiro; os
   produtos aparecem em cards, dois por linha, com foto, valor, tamanho e descrição.
 - **Ator(es):** Cliente; cozinha (configura)
 - **Critérios de aceite:**
-  - [x] A senha do Wi-Fi e o link de avaliação são configurados pela cozinha e validados no servidor (link só https).
+  - [x] Os links do Instagram e da avaliação são configurados pela cozinha e validados no servidor (só https; o do
+    Instagram só com endereço do instagram.com).
   - [x] A foto de capa aceita JPG, PNG ou WEBP de até 3 MB, conferidos pelo conteúdo do arquivo.
   - [x] Sucos e Outras bebidas são os primeiros filtros; o cardápio abre em Queijo.
-  - [x] Nome e senha do Wi-Fi aparecem e ficam gravados com maiúsculas e minúsculas como foram digitados.
+  - [x] Nome e senha do Wi-Fi das placas ficam gravados com maiúsculas e minúsculas como foram digitados.
 
 ## RF-020 e RF-021 — Fora do escopo
 

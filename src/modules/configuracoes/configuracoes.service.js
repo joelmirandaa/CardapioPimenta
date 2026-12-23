@@ -27,9 +27,13 @@ const TEXTOS_LOJA = {
 
 const RODAPE_MAXIMO = 200;
 
-/** Cabeçalho do cardápio do cliente (RF-025): Wi-Fi e link de avaliação do Google. */
+/**
+ * Cabeçalho do cardápio do cliente (RF-025): links do Instagram e da avaliação do Google. O Wi-Fi das placas
+ * impressas (página de QR Codes) também fica aqui, mas não aparece no cardápio.
+ */
 const PERFIL_PADRAO = {
-  wifi: { nome: '', senha: '' },
+  wifiPlaca: { nome: '', senha: '' },
+  linkInstagram: '',
   linkAvaliacao: '',
 };
 
@@ -37,13 +41,16 @@ const PERFIL_PADRAO = {
 const LIMITES_PERFIL = {
   wifiNome: 32,
   wifiSenha: 63,
-  linkAvaliacao: 300,
+  link: 300,
 };
+
+/** Endereços aceitos no link do Instagram. */
+const DOMINIOS_INSTAGRAM = ['instagram.com', 'www.instagram.com', 'instagr.am'];
 
 function perfilCompleto(gravado = {}) {
   return {
-    wifi: { ...PERFIL_PADRAO.wifi, ...gravado.wifi },
-    wifiPlaca: { ...PERFIL_PADRAO.wifi, ...gravado.wifiPlaca },
+    wifiPlaca: { ...PERFIL_PADRAO.wifiPlaca, ...gravado.wifiPlaca },
+    linkInstagram: gravado.linkInstagram ?? PERFIL_PADRAO.linkInstagram,
     linkAvaliacao: gravado.linkAvaliacao ?? PERFIL_PADRAO.linkAvaliacao,
   };
 }
@@ -67,9 +74,9 @@ function validarWifi(entrada, atual) {
   return wifi;
 }
 
-/** Link vazio apaga; senão precisa ser https (abre fora do cardápio, no Google). */
-function validarLink(valor, rotulo) {
-  const texto = validarTexto(valor, LIMITES_PERFIL.linkAvaliacao, rotulo);
+/** Link vazio apaga; senão precisa ser https (abre fora do cardápio). dominios: só esses endereços, se informado. */
+function validarLink(valor, rotulo, dominios) {
+  const texto = validarTexto(valor, LIMITES_PERFIL.link, rotulo);
 
   if (texto === '') {
     return '';
@@ -85,6 +92,10 @@ function validarLink(valor, rotulo) {
 
   if (url.protocol !== 'https:') {
     throw erros.entradaInvalida(`${rotulo} deve começar com https://`);
+  }
+
+  if (dominios && !dominios.includes(url.hostname.toLowerCase())) {
+    throw erros.entradaInvalida(`${rotulo} deve ser um endereço do ${dominios[0]}.`);
   }
 
   return url.href;
@@ -167,7 +178,7 @@ class ConfiguracoesService {
     return perfilCompleto(this.store.estado.configuracoes.perfil);
   }
 
-  /** Atualiza só o que veio: wifi { nome, senha } e linkAvaliacao. */
+  /** Atualiza só o que veio: linkInstagram e linkAvaliacao. */
   atualizarPerfil(entrada) {
     if (typeof entrada !== 'object' || entrada === null) {
       throw erros.entradaInvalida('Dados do cardápio inválidos.');
@@ -176,8 +187,8 @@ class ConfiguracoesService {
     const atual = this.obterPerfil();
     const novo = { ...atual };
 
-    if (entrada.wifi !== undefined) {
-      novo.wifi = validarWifi(entrada.wifi, atual.wifi);
+    if (entrada.linkInstagram !== undefined) {
+      novo.linkInstagram = validarLink(entrada.linkInstagram, 'Link do Instagram', DOMINIOS_INSTAGRAM);
     }
 
     if (entrada.linkAvaliacao !== undefined) {
@@ -199,13 +210,6 @@ class ConfiguracoesService {
     this.store.salvar();
 
     return wifiPlaca;
-  }
-
-  /** Wi-Fi que o cliente vê: o da página de QR Codes, se tiver nome; senão o de Configurações. */
-  wifiDoCardapio() {
-    const { wifi, wifiPlaca } = this.obterPerfil();
-
-    return wifiPlaca.nome ? wifiPlaca : wifi;
   }
 
   obterComanda() {
@@ -246,8 +250,8 @@ class ConfiguracoesService {
   }
 
   /**
-   * Só o que a tela do cliente precisa: tempos de espera e o cabeçalho do cardápio (telefone da loja, Wi-Fi e
-   * avaliação). A senha do Wi-Fi é pública de propósito: o cardápio a mostra para o cliente se conectar.
+   * Só o que a tela do cliente precisa: tempos de espera e o cabeçalho do cardápio (telefone da loja, links do
+   * Instagram e da avaliação). O Wi-Fi das placas não vai para o cardápio.
    */
   obterPublicas() {
     const { tempoPadraoMin, toleranciaAtrasoMin, limitePedidoGrande } = this.store.estado.configuracoes;
@@ -257,7 +261,11 @@ class ConfiguracoesService {
       tempoPadraoMin,
       toleranciaAtrasoMin,
       limitePedidoGrande,
-      perfil: { telefone: this.obterComanda().loja.telefone, wifi: this.wifiDoCardapio(), linkAvaliacao: perfil.linkAvaliacao },
+      perfil: {
+        telefone: this.obterComanda().loja.telefone,
+        linkInstagram: perfil.linkInstagram,
+        linkAvaliacao: perfil.linkAvaliacao,
+      },
     };
   }
 

@@ -749,8 +749,7 @@ async function carregarConfiguracoes() {
 }
 
 function preencherPerfil(perfil) {
-  $('#perfil-wifi-nome').value = perfil.wifi.nome;
-  $('#perfil-wifi-senha').value = perfil.wifi.senha;
+  $('#perfil-instagram').value = perfil.linkInstagram;
   $('#perfil-avaliacao').value = perfil.linkAvaliacao;
 }
 
@@ -819,7 +818,7 @@ function configurarPerfil() {
       const perfil = await api('/api/cozinha/configuracoes/perfil', {
         method: 'PUT',
         corpo: {
-          wifi: { nome: $('#perfil-wifi-nome').value, senha: $('#perfil-wifi-senha').value },
+          linkInstagram: $('#perfil-instagram').value,
           linkAvaliacao: $('#perfil-avaliacao').value,
         },
       });

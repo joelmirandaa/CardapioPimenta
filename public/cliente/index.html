@@ -47,15 +47,15 @@
         </div>
 
         <div class="perfil-links">
-          <button id="card-wifi" class="card-link oculto" type="button">
+          <a id="card-instagram" class="card-link oculto" target="_blank" rel="noopener">
             <span class="card-link-icone" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.5" fill="currentColor"/></svg>
+              <svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg>
             </span>
             <span class="card-link-textos">
-              <strong>Wi-Fi</strong>
-              <span>Ver o nome e a senha da rede</span>
+              <strong>Instagram</strong>
+              <span>Siga a gente e veja as novidades</span>
             </span>
-          </button>
+          </a>
           <a id="card-avaliacao" class="card-link oculto" target="_blank" rel="noopener">
             <span class="card-link-icone" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="m12 2.5 2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8 2.9-6Z"/></svg>
@@ -123,27 +123,6 @@
         <strong id="total-carrinho">R$ 0,00</strong>
       </button>
     </div>
-
-    <dialog id="dialogo-wifi" class="dialogo-wifi" aria-labelledby="titulo-wifi">
-      <form method="dialog">
-        <div class="dialogo-cabecalho">
-          <h2 id="titulo-wifi">Wi-Fi</h2>
-          <button class="botao botao-contorno botao-icone" value="fechar" aria-label="Fechar">×</button>
-        </div>
-        <div class="dialogo-corpo wifi-dados">
-          <div class="wifi-linha">
-            <span class="rotulo">Rede</span>
-            <strong id="wifi-nome" class="texto-livre"></strong>
-            <button class="botao botao-contorno botao-pequeno" type="button" data-copiar="wifi-nome">Copiar</button>
-          </div>
-          <div id="wifi-linha-senha" class="wifi-linha">
-            <span class="rotulo">Senha</span>
-            <strong id="wifi-senha" class="texto-livre"></strong>
-            <button class="botao botao-contorno botao-pequeno" type="button" data-copiar="wifi-senha">Copiar</button>
-          </div>
-        </div>
-      </form>
-    </dialog>
 
     <!-- Escolha do item: quantidade, adicionais e observação -->
     <dialog id="dialogo-item" aria-labelledby="item-nome">

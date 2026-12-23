@@ -156,7 +156,7 @@ function configurarBusca() {
   });
 }
 
-// ---------- Cabeçalho: contato, WhatsApp, Wi-Fi e avaliação (RF-025) ----------
+// ---------- Cabeçalho: contato, WhatsApp, Instagram e avaliação (RF-025) ----------
 
 /** Só dígitos com DDI: números de 10 ou 11 dígitos são do Brasil (55). Mesmo critério do vCard no servidor. */
 function telefoneWhatsapp(telefone) {
@@ -183,63 +183,19 @@ function renderizarPerfil(perfil) {
   $('#perfil-telefone').textContent = perfil.telefone;
   $('#botao-whatsapp').href = perfil.telefone ? `https://wa.me/${telefoneWhatsapp(perfil.telefone)}` : '#';
 
-  $('#card-wifi').classList.toggle('oculto', !perfil.wifi.nome);
-  $('#wifi-nome').textContent = perfil.wifi.nome;
-  $('#wifi-senha').textContent = perfil.wifi.senha;
-  $('#wifi-linha-senha').classList.toggle('oculto', !perfil.wifi.senha);
+  mostrarLink($('#card-instagram'), perfil.linkInstagram);
+  mostrarLink($('#card-avaliacao'), perfil.linkAvaliacao);
+}
 
-  $('#card-avaliacao').classList.toggle('oculto', !perfil.linkAvaliacao);
+/** Card de link: só aparece com o endereço configurado. */
+function mostrarLink(card, url) {
+  card.classList.toggle('oculto', !url);
 
-  if (perfil.linkAvaliacao) {
-    $('#card-avaliacao').href = perfil.linkAvaliacao;
+  if (url) {
+    card.href = url;
   } else {
-    $('#card-avaliacao').removeAttribute('href');
+    card.removeAttribute('href');
   }
-}
-
-/** Copia o texto. Na rede local (http) o navigator.clipboard não existe, então usa o jeito antigo. */
-async function copiarTexto(texto) {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(texto);
-
-    return;
-  }
-
-  const campo = document.createElement('textarea');
-
-  campo.value = texto;
-  campo.setAttribute('readonly', '');
-  campo.style.position = 'fixed';
-  campo.style.opacity = '0';
-  document.body.append(campo);
-  campo.select();
-
-  const copiou = document.execCommand('copy');
-
-  campo.remove();
-
-  if (!copiou) {
-    throw new Error('Não foi possível copiar.');
-  }
-}
-
-function configurarPerfil() {
-  $('#card-wifi').addEventListener('click', () => $('#dialogo-wifi').showModal());
-
-  $('#dialogo-wifi').addEventListener('click', async (evento) => {
-    const botao = evento.target.closest('[data-copiar]');
-
-    if (!botao) {
-      return;
-    }
-
-    try {
-      await copiarTexto($(`#${botao.dataset.copiar}`).textContent);
-      mostrarToast('Copiado!', 1500);
-    } catch {
-      mostrarToast('Não deu para copiar. Toque e segure o texto para copiar.', 3500);
-    }
-  });
 }
 
 /** Sucos e Outras bebidas vêm primeiro nos filtros; o resto segue a ordem do cardápio (Queijo, Carne moída...). */
@@ -772,7 +728,6 @@ async function iniciar() {
   configurarNavegacaoGrupos();
   configurarCliqueNoCardapio();
   configurarBusca();
-  configurarPerfil();
 
   if (estado.mesa === null) {
     $('#aviso-sem-mesa').classList.remove('oculto');

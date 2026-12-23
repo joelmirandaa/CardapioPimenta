@@ -429,17 +429,18 @@ describe('API', () => {
     );
   });
 
-  it('RF-025: cozinha configura Wi-Fi e avaliação, e o cardápio mostra com o telefone da comanda', async () => {
+  it('RF-025: cozinha configura Instagram e avaliação, e o cardápio mostra com o telefone da comanda', async () => {
     const salvar = (corpo, cookie = cookieCozinha) =>
       requisitar(base, '/api/cozinha/configuracoes/perfil', { method: 'PUT', corpo, cookie });
 
     assert.equal((await salvar({ linkAvaliacao: '' }, cookiePainel)).status, 403);
     assert.equal((await salvar({ linkAvaliacao: 'http://g.page/r/abc/review' })).status, 400);
     assert.equal((await salvar({ linkAvaliacao: 'não é link' })).status, 400);
-    assert.equal((await salvar({ wifi: { nome: 'x'.repeat(33) } })).status, 400);
+    assert.equal((await salvar({ linkInstagram: 'https://exemplo.com/pimenta' })).status, 400);
+    assert.equal((await salvar({ linkInstagram: 'http://www.instagram.com/pasteldopimenta/' })).status, 400);
 
     const salvo = await salvar({
-      wifi: { nome: 'Pimenta Clientes', senha: 'pastel123' },
+      linkInstagram: 'https://www.instagram.com/pasteldopimenta/',
       linkAvaliacao: 'https://g.page/r/abc/review',
     });
 
@@ -454,21 +455,22 @@ describe('API', () => {
 
     assert.deepEqual(perfil, {
       telefone: '(91) 98187-4332',
-      wifi: { nome: 'Pimenta Clientes', senha: 'pastel123' },
+      linkInstagram: 'https://www.instagram.com/pasteldopimenta/',
       linkAvaliacao: 'https://g.page/r/abc/review',
       capa: null,
       foto: null,
     });
 
-    // Wi-Fi da página de QR Codes tem preferência; sem nome lá, volta o de Configurações.
+    // Wi-Fi das placas (página de QR Codes): fica com a cozinha e não vai para o cardápio.
     const placa = (corpo) => requisitar(base, '/api/cozinha/wifi/placa', { method: 'PUT', corpo, cookie: cookieCozinha });
-    const wifiDoCardapio = async () => (await requisitar(base, '/api/cardapio')).dados.configuracoes.perfil.wifi;
 
     assert.equal((await placa({ nome: 'x'.repeat(33) })).status, 400);
     assert.equal((await placa({ nome: 'Pimenta Mesas', senha: 'AbC123' })).status, 200);
-    assert.deepEqual(await wifiDoCardapio(), { nome: 'Pimenta Mesas', senha: 'AbC123' });
-    await placa({ nome: '', senha: '' });
-    assert.deepEqual(await wifiDoCardapio(), { nome: 'Pimenta Clientes', senha: 'pastel123' });
+    assert.deepEqual(
+      (await requisitar(base, '/api/cozinha/configuracoes', { cookie: cookieCozinha })).dados.perfil.wifiPlaca,
+      { nome: 'Pimenta Mesas', senha: 'AbC123' },
+    );
+    assert.equal(JSON.stringify((await requisitar(base, '/api/cardapio')).dados).includes('AbC123'), false);
 
     const contato = await requisitar(base, '/api/contato.vcf');
 
