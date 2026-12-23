@@ -29,7 +29,7 @@ paths:
       summary: Cardápio agrupado, dados da loja, formas de pagamento, status e configurações públicas
       description: >
         configuracoes.perfil traz o cabeçalho do cardápio (RF-025): telefone, wifi { nome, senha },
-        linkAvaliacao e capa (URL da foto ou null).
+        linkAvaliacao, capa e foto (URLs ou null).
       responses:
         '200':
           description: Cardápio
@@ -415,23 +415,41 @@ paths:
       responses:
         '200': { description: Configuração salva }
         '400': { $ref: '#/components/responses/Erro' }
-  /cozinha/capa:
+  /cozinha/wifi/placa:
     put:
       tags: [Cozinha]
       security: [{ sessao: [] }]
-      summary: Envia a foto de capa do cardápio (JPG, PNG ou WEBP, até 3 MB, corpo binário)
+      summary: Wi-Fi da página de QR Codes (placas); o cardápio usa este antes do de Configurações
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome: { type: string, maxLength: 32 }
+                senha: { type: string, maxLength: 63 }
+      responses:
+        '200': { description: Wi-Fi salvo }
+        '400': { $ref: '#/components/responses/Erro' }
+  /cozinha/fotos/{tipo}:
+    parameters: [{ name: tipo, in: path, required: true, schema: { type: string, enum: [capa, perfil] } }]
+    put:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Envia a foto de capa ou de perfil do cardápio (JPG, PNG ou WEBP, até 3 MB, corpo binário)
       requestBody:
         content:
           application/octet-stream: { schema: { type: string, format: binary } }
       responses:
-        '200': { description: '{ capa: URL }' }
+        '200': { description: '{ url }' }
         '400': { $ref: '#/components/responses/Erro' }
+        '404': { $ref: '#/components/responses/Erro' }
     delete:
       tags: [Cozinha]
       security: [{ sessao: [] }]
-      summary: Tira a foto de capa do cardápio
+      summary: Tira a foto (a capa volta ao degradê; o perfil volta à logo)
       responses:
-        '200': { description: '{ capa: null }' }
+        '200': { description: '{ url: null }' }
   /cozinha/pedidos/{id}/comanda:
     get:
       tags: [Cozinha]

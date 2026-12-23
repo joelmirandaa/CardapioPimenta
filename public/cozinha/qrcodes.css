@@ -177,6 +177,11 @@ body {
   min-width: 0;
 }
 
+/* Nome e senha da rede saem como foram digitados: maiúscula e minúscula fazem diferença na senha. */
+.placa-wifi-dados strong {
+  text-transform: none;
+}
+
 .placa-wifi p {
   display: flex;
   flex-wrap: wrap;

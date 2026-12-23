@@ -46,8 +46,8 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 - **Requisitos não funcionais relacionados:** RNF-002, RNF-007
 - **Fluxo principal:**
   1. O cliente abre o cardápio (pelo QR Code ou pela raiz `/`).
-  2. Toca numa categoria (os filtros ficam todos à vista, em linhas) ou busca pelo nome; os produtos aparecem em
-     cards, dois por linha (RF-025).
+  2. Toca numa categoria (os filtros ficam numa linha presa no topo, rolando para o lado, com Sucos e Outras
+     bebidas primeiro) ou busca pelo nome; aparece só a categoria escolhida, em cards, dois por linha (RF-025).
 - **Critérios de aceite:**
   - [x] Todos os itens de 1 a 89 aparecem com o preço do cardápio físico.
   - [x] Pastéis mostram "22 cm"; especiais mostram os ingredientes descritos no cardápio.
@@ -222,19 +222,22 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
 
 ## RF-025 — Cabeçalho do cardápio, busca e produtos em cards
 
-- **Descrição:** No topo do cardápio do cliente: foto do restaurante (capa, enviada em Configurações → "Cardápio do
-  cliente"; sem foto, um degradê da marca), a foto de perfil (logo do Pastel do Pimenta) com o nome e a mesa ao lado,
-  o botão "Salvar contato" (baixa o contato da loja, `.vcf`) com o telefone escrito embaixo e um botão de WhatsApp ao
-  lado. O telefone é o mesmo dos dados da loja da comanda (RF-024). Abaixo, dois cards de link: Wi-Fi (abre o nome e a
-  senha da rede, com botão de copiar) e avaliação no Google (abre o link configurado). Cada elemento só aparece se o
-  dado estiver configurado. Depois vem a busca de produtos (nome, ingredientes, número ou categoria, sem diferenciar
-  acentos), os filtros de categoria todos à vista e os produtos em cards, dois por linha, com foto, valor, tamanho e
-  descrição.
+- **Descrição:** No topo do cardápio do cliente: foto do restaurante (capa) e foto de perfil, as duas enviadas em
+  Configurações → "Cardápio do cliente" (sem capa, um degradê da marca; sem foto de perfil, a logo). Ao lado da foto
+  de perfil, na mesma linha e do mesmo tamanho, o nome e a mesa ("Pastel do Pimenta · Mesa 5"). O botão "Salvar
+  contato" traz o telefone embaixo, mais apagado, e abre a tela de adicionar contato do celular (`.vcf`) com nome e
+  número; ao lado, um botão de WhatsApp. O telefone é o mesmo dos dados da loja da comanda (RF-024). Abaixo, dois
+  cards de link: Wi-Fi (abre o nome e a senha da rede, com botão de copiar) e avaliação no Google (abre o link
+  configurado). O Wi-Fi é o digitado na página de QR Codes das mesas; se lá estiver vazio, vale o de Configurações.
+  Cada elemento só aparece se o dado estiver configurado. Depois vêm a busca de produtos (nome, ingredientes, número ou
+  categoria, sem diferenciar acentos) e os filtros numa linha presa no topo, com Sucos e Outras bebidas primeiro; os
+  produtos aparecem em cards, dois por linha, com foto, valor, tamanho e descrição.
 - **Ator(es):** Cliente; cozinha (configura)
 - **Critérios de aceite:**
   - [x] A senha do Wi-Fi e o link de avaliação são configurados pela cozinha e validados no servidor (link só https).
   - [x] A foto de capa aceita JPG, PNG ou WEBP de até 3 MB, conferidos pelo conteúdo do arquivo.
-  - [x] Sucos e Outras bebidas aparecem nos filtros sem precisar arrastar.
+  - [x] Sucos e Outras bebidas são os primeiros filtros; o cardápio abre em Queijo.
+  - [x] Nome e senha do Wi-Fi aparecem e ficam gravados com maiúsculas e minúsculas como foram digitados.
 
 ## RF-020 e RF-021 — Fora do escopo
 

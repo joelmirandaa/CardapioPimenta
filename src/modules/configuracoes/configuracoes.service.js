@@ -43,8 +43,28 @@ const LIMITES_PERFIL = {
 function perfilCompleto(gravado = {}) {
   return {
     wifi: { ...PERFIL_PADRAO.wifi, ...gravado.wifi },
+    wifiPlaca: { ...PERFIL_PADRAO.wifi, ...gravado.wifiPlaca },
     linkAvaliacao: gravado.linkAvaliacao ?? PERFIL_PADRAO.linkAvaliacao,
   };
+}
+
+/** Nome e senha do Wi-Fi, cada um opcional; valida só o que veio. */
+function validarWifi(entrada, atual) {
+  if (typeof entrada !== 'object' || entrada === null) {
+    throw erros.entradaInvalida('Dados do Wi-Fi inválidos.');
+  }
+
+  const wifi = { ...atual };
+
+  if (entrada.nome !== undefined) {
+    wifi.nome = validarTexto(entrada.nome, LIMITES_PERFIL.wifiNome, 'Nome da rede Wi-Fi');
+  }
+
+  if (entrada.senha !== undefined) {
+    wifi.senha = validarTexto(entrada.senha, LIMITES_PERFIL.wifiSenha, 'Senha do Wi-Fi');
+  }
+
+  return wifi;
 }
 
 /** Link vazio apaga; senão precisa ser https (abre fora do cardápio, no Google). */
@@ -154,20 +174,10 @@ class ConfiguracoesService {
     }
 
     const atual = this.obterPerfil();
-    const novo = { wifi: { ...atual.wifi }, linkAvaliacao: atual.linkAvaliacao };
+    const novo = { ...atual };
 
     if (entrada.wifi !== undefined) {
-      if (typeof entrada.wifi !== 'object' || entrada.wifi === null) {
-        throw erros.entradaInvalida('Dados do Wi-Fi inválidos.');
-      }
-
-      if (entrada.wifi.nome !== undefined) {
-        novo.wifi.nome = validarTexto(entrada.wifi.nome, LIMITES_PERFIL.wifiNome, 'Nome da rede Wi-Fi');
-      }
-
-      if (entrada.wifi.senha !== undefined) {
-        novo.wifi.senha = validarTexto(entrada.wifi.senha, LIMITES_PERFIL.wifiSenha, 'Senha do Wi-Fi');
-      }
+      novo.wifi = validarWifi(entrada.wifi, atual.wifi);
     }
 
     if (entrada.linkAvaliacao !== undefined) {
@@ -178,6 +188,24 @@ class ConfiguracoesService {
     this.store.salvar();
 
     return novo;
+  }
+
+  /** Wi-Fi digitado na página de QR Codes das mesas (o mesmo das placas impressas). */
+  atualizarWifiPlaca(entrada) {
+    const perfil = this.obterPerfil();
+    const wifiPlaca = validarWifi(entrada, perfil.wifiPlaca);
+
+    this.store.estado.configuracoes = { ...this.store.estado.configuracoes, perfil: { ...perfil, wifiPlaca } };
+    this.store.salvar();
+
+    return wifiPlaca;
+  }
+
+  /** Wi-Fi que o cliente vê: o da página de QR Codes, se tiver nome; senão o de Configurações. */
+  wifiDoCardapio() {
+    const { wifi, wifiPlaca } = this.obterPerfil();
+
+    return wifiPlaca.nome ? wifiPlaca : wifi;
   }
 
   obterComanda() {
@@ -229,7 +257,7 @@ class ConfiguracoesService {
       tempoPadraoMin,
       toleranciaAtrasoMin,
       limitePedidoGrande,
-      perfil: { telefone: this.obterComanda().loja.telefone, wifi: perfil.wifi, linkAvaliacao: perfil.linkAvaliacao },
+      perfil: { telefone: this.obterComanda().loja.telefone, wifi: this.wifiDoCardapio(), linkAvaliacao: perfil.linkAvaliacao },
     };
   }
 

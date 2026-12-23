@@ -443,9 +443,22 @@
 }
 
 /* Foto de capa do cardápio do cliente: prévia larga, como aparece no topo do celular. */
-.capa-config {
+.foto-loja {
   display: grid;
   gap: 10px;
+}
+
+.foto-loja-perfil {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.perfil-previa {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--cor-dourado);
 }
 
 .capa-previa {

@@ -44,32 +44,36 @@ body {
 .perfil-identidade {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
 }
 
 .perfil-foto {
   position: relative;
   flex: none;
-  margin-top: -52px;
-  width: 104px;
-  height: 104px;
+  width: 88px;
+  height: 88px;
+  margin-top: -44px;
   border-radius: 50%;
+  object-fit: cover;
   box-shadow: 0 0 0 4px var(--cor-fundo), 0 0 0 6px var(--cor-dourado), var(--sombra);
 }
 
-.perfil-textos {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
+/* "Pastel do Pimenta" e "Mesa 5" na mesma linha e do mesmo tamanho. */
+.perfil-nome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
   min-width: 0;
+  margin: 0;
   padding-top: 10px;
+  color: var(--cor-dourado);
+  font-size: clamp(15px, 4.3vw, 26px);
+  line-height: 1.1;
 }
 
-.perfil-nome {
-  margin: 0;
-  color: var(--cor-dourado);
-  font-size: clamp(22px, 6vw, 30px);
-  line-height: 1.1;
+.perfil-nome > span {
+  white-space: nowrap;
 }
 
 /* Salvar contato (com o número embaixo) e o botão redondo do WhatsApp ao lado. */
@@ -79,26 +83,30 @@ body {
   gap: 12px;
 }
 
-.perfil-salvar {
+/* O número vai dentro do botão, embaixo de "Salvar contato", mais apagado. */
+.botao-contato {
   display: grid;
   flex: 1;
   justify-items: center;
-  gap: 6px;
+  gap: 0;
+  min-height: 56px;
+  padding-block: 6px;
+  line-height: 1.2;
+  text-decoration: none;
 }
 
-.perfil-telefone {
-  color: var(--cor-texto-secundario);
-  font-size: 15px;
+.botao-contato-numero {
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  opacity: 0.72;
 }
 
 .botao-whatsapp {
   display: grid;
   place-items: center;
   flex: none;
-  width: var(--altura-toque);
-  height: var(--altura-toque);
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: var(--cor-sucesso);
   color: #fff;
@@ -187,17 +195,10 @@ body {
 }
 
 .selo-mesa {
-  padding: 4px 16px;
+  padding: 1px 8px;
   border-radius: 999px;
   background: var(--cor-primaria);
   color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.selo-mesa strong {
-  font-size: 22px;
-  font-weight: 800;
 }
 
 .aviso-sem-mesa,
@@ -299,21 +300,26 @@ body {
 
 /* ---------- Busca e categorias ---------- */
 
-/* Só a busca fica presa no topo ao rolar; os filtros, em várias linhas, ficariam altos demais. */
-.busca {
+/* Busca e filtros ficam presos no topo ao rolar. */
+.barra-filtros {
   position: sticky;
   top: 0;
   z-index: 10;
   max-width: 760px;
   margin: 8px auto 0;
-  padding: 8px var(--espaco);
+  border-bottom: 1px solid var(--cor-borda);
   background: var(--fundo-topo);
   backdrop-filter: blur(8px);
 }
 
+.busca {
+  position: relative;
+  padding: 8px var(--espaco) 4px;
+}
+
 .busca-icone {
   position: absolute;
-  top: 50%;
+  top: calc(50% + 2px);
   left: calc(var(--espaco) + 14px);
   color: var(--cor-texto-secundario);
   transform: translateY(-50%);
@@ -326,22 +332,30 @@ body {
   border-radius: 999px;
 }
 
+/* Uma linha só, rolando para o lado com o dedo. */
 .categorias {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 4px var(--espaco) 10px;
-  border-bottom: 1px solid var(--cor-borda);
+  padding: 4px 0 8px;
 }
 
 .categorias-lista {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 2px var(--espaco);
+  overflow-x: auto;
+  scroll-padding-inline: var(--espaco);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.categorias-lista::-webkit-scrollbar {
+  display: none;
 }
 
 .categoria {
-  min-height: 36px;
+  flex: none;
+  scroll-snap-align: start;
+  min-height: 38px;
   padding: 0 12px;
   border: 1px solid var(--cor-borda);
   border-radius: 999px;

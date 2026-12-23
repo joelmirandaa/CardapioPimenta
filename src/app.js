@@ -66,6 +66,7 @@ function cartaoContato({ nome, telefone, endereco }) {
   const linhas = [
     'BEGIN:VCARD',
     'VERSION:3.0',
+    `N:;${escaparVcard(nome)};;;`,
     `FN:${escaparVcard(nome)}`,
     `ORG:${escaparVcard(nome)}`,
     `TEL;TYPE=CELL:+${telefoneInternacional(telefone)}`,
@@ -153,7 +154,10 @@ function criarApp(config) {
   function configuracoesPublicas() {
     const publicas = configuracoes.obterPublicas();
 
-    return { ...publicas, perfil: { ...publicas.perfil, capa: imagens.urlCapa() } };
+    return {
+      ...publicas,
+      perfil: { ...publicas.perfil, capa: imagens.urlFotoLoja('capa'), foto: imagens.urlFotoLoja('perfil') },
+    };
   }
 
   function avisarConfiguracoesPublicas() {
@@ -179,7 +183,8 @@ function criarApp(config) {
 
     res.writeHead(200, {
       'Content-Type': 'text/vcard; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="pastel-do-pimenta.vcf"',
+      // inline: o celular abre direto a tela de adicionar contato, em vez de só baixar o arquivo.
+      'Content-Disposition': 'inline; filename="pastel-do-pimenta.vcf"',
     });
     res.end(cartaoContato({ nome: 'Pastel do Pimenta', telefone, endereco }));
   });
@@ -541,21 +546,33 @@ function criarApp(config) {
     enviarJson(ctx.res, 200, perfil);
   });
 
-  rotas.put('/api/cozinha/capa', async (ctx) => {
+  // Wi-Fi digitado na página de QR Codes: o cardápio usa este antes do de Configurações (RF-025).
+  rotas.put('/api/cozinha/wifi/placa', async (ctx) => {
     exigirCozinha(ctx);
 
-    const url = imagens.salvarCapa(await lerCorpoBinario(ctx.req, TAMANHO_MAXIMO_BYTES));
+    const wifi = configuracoes.atualizarWifiPlaca(await lerJson(ctx.req));
 
-    logger.info('foto de capa trocada');
     avisarConfiguracoesPublicas();
-    enviarJson(ctx.res, 200, { capa: url });
+    enviarJson(ctx.res, 200, wifi);
   });
 
-  rotas.delete('/api/cozinha/capa', (ctx) => {
+  // Fotos da loja no topo do cardápio: tipo "capa" ou "perfil".
+  rotas.put('/api/cozinha/fotos/:tipo', async (ctx) => {
     exigirCozinha(ctx);
-    imagens.removerCapa();
+    imagens.validarFotoLoja(ctx.params.tipo);
+
+    const url = imagens.salvarFotoLoja(ctx.params.tipo, await lerCorpoBinario(ctx.req, TAMANHO_MAXIMO_BYTES));
+
+    logger.info('foto da loja trocada', { tipo: ctx.params.tipo });
     avisarConfiguracoesPublicas();
-    enviarJson(ctx.res, 200, { capa: null });
+    enviarJson(ctx.res, 200, { url });
+  });
+
+  rotas.delete('/api/cozinha/fotos/:tipo', (ctx) => {
+    exigirCozinha(ctx);
+    imagens.removerFotoLoja(ctx.params.tipo);
+    avisarConfiguracoesPublicas();
+    enviarJson(ctx.res, 200, { url: null });
   });
 
   rotas.put('/api/cozinha/senhas', async (ctx) => {
@@ -608,10 +625,10 @@ function criarApp(config) {
       '/painel': 'painel/index.html',
     };
 
-    const imagem = /^\/imagens\/(\d+|capa)$/.exec(caminho);
+    const imagem = /^\/imagens\/(\d+|capa|perfil)$/.exec(caminho);
 
     if (imagem) {
-      const encontrada = imagens.ler(imagem[1] === 'capa' ? 'capa' : Number(imagem[1]));
+      const encontrada = imagens.ler(/^\d+$/.test(imagem[1]) ? Number(imagem[1]) : imagem[1]);
 
       if (!encontrada) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

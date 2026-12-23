@@ -12,12 +12,33 @@ const ICONE_NFC = `
 let qrWifi = '';
 let temporizador;
 
+/** O Wi-Fi fica no servidor (o cardápio do cliente usa o daqui primeiro, RF-025). */
+let wifiAtual = { nome: '', senha: '' };
+
 function lerWifi() {
+  return wifiAtual;
+}
+
+/** Versões antigas guardavam o Wi-Fi só neste navegador: aproveita se o servidor ainda não tiver. */
+function wifiAntigoDoNavegador() {
   try {
-    return JSON.parse(localStorage.getItem(CHAVE_WIFI)) ?? { nome: '', senha: '' };
+    return JSON.parse(localStorage.getItem(CHAVE_WIFI)) ?? null;
   } catch {
-    return { nome: '', senha: '' };
+    return null;
   }
+}
+
+async function carregarWifi() {
+  const { perfil } = await api('/api/cozinha/configuracoes');
+  const antigo = wifiAntigoDoNavegador();
+
+  wifiAtual = perfil.wifiPlaca;
+
+  if (!wifiAtual.nome && antigo?.nome) {
+    wifiAtual = await api('/api/cozinha/wifi/placa', { method: 'PUT', corpo: antigo });
+  }
+
+  localStorage.removeItem(CHAVE_WIFI);
 }
 
 /** Valor preenchido, ou uma linha em branco para escrever à mão depois de impresso. */
@@ -76,24 +97,22 @@ function renderizar() {
     .join('');
 }
 
-const wifi = lerWifi();
+await carregarWifi();
 
-document.querySelector('#wifi-nome').value = wifi.nome;
-document.querySelector('#wifi-senha').value = wifi.senha;
+document.querySelector('#wifi-nome').value = wifiAtual.nome;
+document.querySelector('#wifi-senha').value = wifiAtual.senha;
 
 document.querySelector('#form-wifi').addEventListener('input', () => {
-  localStorage.setItem(
-    CHAVE_WIFI,
-    JSON.stringify({
-      nome: document.querySelector('#wifi-nome').value.trim(),
-      senha: document.querySelector('#wifi-senha').value.trim(),
-    }),
-  );
+  wifiAtual = {
+    nome: document.querySelector('#wifi-nome').value.trim(),
+    senha: document.querySelector('#wifi-senha').value.trim(),
+  };
   renderizar();
 
-  // Espera parar de digitar antes de pedir o QR Code novo.
+  // Espera parar de digitar antes de salvar e de pedir o QR Code novo.
   clearTimeout(temporizador);
   temporizador = setTimeout(async () => {
+    await api('/api/cozinha/wifi/placa', { method: 'PUT', corpo: wifiAtual }).catch(() => {});
     await atualizarQrWifi();
     renderizar();
   }, 400);

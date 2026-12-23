@@ -139,6 +139,11 @@ textarea {
   text-transform: inherit;
 }
 
+/* Campos em que maiúscula e minúscula importam (senha do Wi-Fi, links): aparecem como foram digitados. */
+.texto-livre {
+  text-transform: none;
+}
+
 input::placeholder,
 textarea::placeholder {
   color: var(--cor-texto-secundario);

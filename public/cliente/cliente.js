@@ -170,6 +170,7 @@ function renderizarPerfil(perfil) {
     return;
   }
 
+  $('#perfil-foto').src = perfil.foto ?? '/assets/logo-256.webp';
   $('#capa').classList.toggle('oculto', !perfil.capa);
 
   if (perfil.capa) {
@@ -241,9 +242,24 @@ function configurarPerfil() {
   });
 }
 
-/** Grupos exibidos como páginas: um por vez, trocando pelos filtros, pelas setas ou arrastando para o lado. */
+/** Sucos e Outras bebidas vêm primeiro nos filtros; o resto segue a ordem do cardápio (Queijo, Carne moída...). */
+const GRUPOS_PRIMEIRO = ['sucos', 'outras-bebidas'];
+
+/** Ao abrir, o cardápio mostra os pastéis de queijo, mesmo com as bebidas antes nos filtros. */
+const GRUPO_INICIAL = 'queijo';
+
+/** Grupos exibidos como páginas: um por vez, trocando pelos filtros, pelos botões ou arrastando para o lado. */
 function gruposVisiveis() {
-  return estado.cardapio.grupos.filter((grupo) => grupo.id !== 'adicionais');
+  const grupos = estado.cardapio.grupos.filter((grupo) => grupo.id !== 'adicionais');
+
+  return [
+    ...GRUPOS_PRIMEIRO.map((id) => grupos.find((grupo) => grupo.id === id)).filter(Boolean),
+    ...grupos.filter((grupo) => !GRUPOS_PRIMEIRO.includes(grupo.id)),
+  ];
+}
+
+function indiceInicial() {
+  return Math.max(0, gruposVisiveis().findIndex((grupo) => grupo.id === GRUPO_INICIAL));
 }
 
 function renderizarCardapio() {
@@ -281,7 +297,7 @@ function renderizarCardapio() {
     .join('') + '<section id="resultados-busca" class="grupo oculto" aria-live="polite"></section>';
 
   $('#cardapio').setAttribute('aria-busy', 'false');
-  mostrarGrupo(estado.grupoAtual ?? 0, { rolar: false });
+  mostrarGrupo(estado.grupoAtual ?? indiceInicial(), { rolar: false });
   renderizarBusca();
 }
 
@@ -302,16 +318,26 @@ function mostrarGrupo(indice, { rolar = true, direcao = 0 } = {}) {
     }
   });
 
-  document.querySelectorAll('#lista-categorias [data-indice-grupo]').forEach((chip) => {
+  const lista = $('#lista-categorias');
+
+  lista.querySelectorAll('[data-indice-grupo]').forEach((chip) => {
     const ativo = Number(chip.dataset.indiceGrupo) === alvo;
 
     chip.classList.toggle('ativa', ativo);
     chip.setAttribute('aria-current', ativo ? 'true' : 'false');
+
+    // Rola só a linha dos filtros (não a página) até o filtro escolhido ficar no meio.
+    if (ativo) {
+      lista.scrollTo({
+        left: chip.offsetLeft - (lista.clientWidth - chip.offsetWidth) / 2,
+        behavior: rolar ? 'smooth' : 'auto',
+      });
+    }
   });
 
-  // Volta para o começo da categoria, logo abaixo da busca, que fica presa no topo.
+  // Volta para o começo da categoria, logo abaixo da busca e dos filtros, que ficam presos no topo.
   if (rolar) {
-    const topoCardapio = $('#cardapio').getBoundingClientRect().top + window.scrollY - $('.busca').offsetHeight;
+    const topoCardapio = $('#cardapio').getBoundingClientRect().top + window.scrollY - $('.barra-filtros').offsetHeight;
 
     if (window.scrollY > topoCardapio) {
       window.scrollTo({ top: topoCardapio, behavior: 'smooth' });

@@ -25,22 +25,20 @@
 
       <div class="perfil-corpo">
         <div class="perfil-identidade">
-          <img class="perfil-foto" src="/assets/logo-256.webp" alt="" width="104" height="104">
-          <div class="perfil-textos">
-            <h1 class="perfil-nome">Pastel do Pimenta</h1>
-            <div id="selo-mesa" class="selo-mesa oculto" aria-live="polite">
-              Mesa <strong id="numero-mesa"></strong>
-            </div>
-          </div>
+          <img id="perfil-foto" class="perfil-foto" src="/assets/logo-256.webp" alt="" width="88" height="88">
+          <!-- Nome e mesa na mesma linha, do mesmo tamanho. -->
+          <h1 class="perfil-nome">
+            <span>Pastel do Pimenta</span>
+            <span id="selo-mesa" class="selo-mesa oculto" aria-live="polite">Mesa <span id="numero-mesa"></span></span>
+          </h1>
         </div>
 
         <div id="perfil-contato" class="perfil-contato oculto">
-          <div class="perfil-salvar">
-            <a class="botao botao-primario botao-bloco" href="/api/contato.vcf" download="pastel-do-pimenta.vcf">
-              Salvar contato
-            </a>
-            <span id="perfil-telefone" class="perfil-telefone"></span>
-          </div>
+          <!-- Abre direto a tela de adicionar contato do celular, já com o nome e o número. -->
+          <a class="botao botao-primario botao-contato" href="/api/contato.vcf">
+            <span>Salvar contato</span>
+            <span id="perfil-telefone" class="botao-contato-numero"></span>
+          </a>
           <a id="botao-whatsapp" class="botao-whatsapp" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">
             <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
               <path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/>
@@ -82,20 +80,23 @@
       <div id="lista-meus-pedidos" class="lista-meus-pedidos" aria-live="polite"></div>
     </section>
 
-    <div class="busca" role="search">
-      <svg class="busca-icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
-        <path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <label class="sr-only" for="busca">Buscar no cardápio</label>
-      <input id="busca" class="entrada busca-entrada" type="search" placeholder="Buscar sabor, bebida ou número"
-        autocomplete="off" enterkeyhint="search">
-    </div>
+    <!-- Busca e filtros presos no topo ao rolar. -->
+    <div class="barra-filtros">
+      <div class="busca" role="search">
+        <svg class="busca-icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <label class="sr-only" for="busca">Buscar no cardápio</label>
+        <input id="busca" class="entrada busca-entrada" type="search" placeholder="Buscar sabor, bebida ou número"
+          autocomplete="off" enterkeyhint="search">
+      </div>
 
-    <!-- Todos os filtros à vista, em linhas, sem precisar arrastar (Sucos e Outras bebidas inclusos). -->
-    <nav class="categorias" aria-label="Categorias do cardápio">
-      <div id="lista-categorias" class="categorias-lista"></div>
-    </nav>
+      <!-- Filtros numa linha só, rolando para o lado; Sucos e Outras bebidas primeiro. -->
+      <nav class="categorias" aria-label="Categorias do cardápio">
+        <div id="lista-categorias" class="categorias-lista"></div>
+      </nav>
+    </div>
 
     <main id="cardapio" class="cardapio" aria-busy="true">
       <p class="carregando">Carregando o cardápio…</p>
@@ -132,12 +133,12 @@
         <div class="dialogo-corpo wifi-dados">
           <div class="wifi-linha">
             <span class="rotulo">Rede</span>
-            <strong id="wifi-nome"></strong>
+            <strong id="wifi-nome" class="texto-livre"></strong>
             <button class="botao botao-contorno botao-pequeno" type="button" data-copiar="wifi-nome">Copiar</button>
           </div>
           <div id="wifi-linha-senha" class="wifi-linha">
             <span class="rotulo">Senha</span>
-            <strong id="wifi-senha"></strong>
+            <strong id="wifi-senha" class="texto-livre"></strong>
             <button class="botao botao-contorno botao-pequeno" type="button" data-copiar="wifi-senha">Copiar</button>
           </div>
         </div>

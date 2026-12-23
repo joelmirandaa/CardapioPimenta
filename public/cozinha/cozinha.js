@@ -744,7 +744,7 @@ async function carregarConfiguracoes() {
   $('#endereco-em-uso').textContent = `Em uso agora: ${dados.enderecoEmUso}`;
   preencherComanda(dados.comanda);
   preencherPerfil(dados.perfil);
-  await mostrarCapa();
+  await mostrarFotosLoja();
 }
 
 function preencherPerfil(perfil) {
@@ -753,19 +753,23 @@ function preencherPerfil(perfil) {
   $('#perfil-avaliacao').value = perfil.linkAvaliacao;
 }
 
-/** A URL da capa vem nas configurações públicas, as mesmas que o cardápio do cliente usa. */
-async function mostrarCapa() {
-  const { configuracoes } = await api('/api/cardapio');
-  const capa = configuracoes.perfil.capa;
+/** Capa e foto de perfil: as URLs vêm nas configurações públicas, as mesmas que o cardápio do cliente usa. */
+async function mostrarFotosLoja() {
+  const { perfil } = (await api('/api/cardapio')).configuracoes;
+  const urls = { capa: perfil.capa, perfil: perfil.foto };
 
-  $('#capa-previa').classList.toggle('oculto', !capa);
-  $('#capa-vazia').classList.toggle('oculto', Boolean(capa));
-  $('#botao-remover-capa').classList.toggle('oculto', !capa);
-  $('#texto-enviar-capa').textContent = capa ? 'Trocar foto' : 'Enviar foto';
+  document.querySelectorAll('[data-foto]').forEach((bloco) => {
+    const url = urls[bloco.dataset.foto];
 
-  if (capa) {
-    $('#capa-previa').src = capa;
-  }
+    bloco.querySelector('[data-previa]').classList.toggle('oculto', !url);
+    bloco.querySelector('[data-vazia]').classList.toggle('oculto', Boolean(url));
+    bloco.querySelector('[data-remover]').classList.toggle('oculto', !url);
+    bloco.querySelector('[data-texto-enviar]').textContent = url ? 'Trocar foto' : 'Enviar foto';
+
+    if (url) {
+      bloco.querySelector('[data-previa]').src = url;
+    }
+  });
 }
 
 function preencherComanda(comanda) {
@@ -802,7 +806,12 @@ function configurarPerfil() {
     }
   });
 
-  $('#arquivo-capa').addEventListener('change', async (evento) => {
+  $('#form-perfil').addEventListener('change', async (evento) => {
+    if (!evento.target.matches('[data-arquivo]')) {
+      return;
+    }
+
+    const tipo = evento.target.closest('[data-foto]').dataset.foto;
     const arquivo = evento.target.files[0];
 
     evento.target.value = '';
@@ -814,7 +823,7 @@ function configurarPerfil() {
     $('#msg-perfil').textContent = '';
 
     try {
-      const resposta = await fetch('/api/cozinha/capa', {
+      const resposta = await fetch(`/api/cozinha/fotos/${tipo}`, {
         method: 'PUT',
         headers: { 'Content-Type': arquivo.type || 'application/octet-stream' },
         body: arquivo,
@@ -826,19 +835,25 @@ function configurarPerfil() {
         throw new Error(corpo.mensagem ?? 'Não foi possível enviar a foto.');
       }
 
-      await mostrarCapa();
-      mostrarToast('Foto de capa trocada.');
+      await mostrarFotosLoja();
+      mostrarToast('Foto trocada.');
     } catch (erro) {
       $('#msg-perfil').textContent = erro.message;
     }
   });
 
-  $('#botao-remover-capa').addEventListener('click', async () => {
+  $('#form-perfil').addEventListener('click', async (evento) => {
+    const botao = evento.target.closest('[data-remover]');
+
+    if (!botao) {
+      return;
+    }
+
     $('#msg-perfil').textContent = '';
 
     try {
-      await api('/api/cozinha/capa', { method: 'DELETE' });
-      await mostrarCapa();
+      await api(`/api/cozinha/fotos/${botao.closest('[data-foto]').dataset.foto}`, { method: 'DELETE' });
+      await mostrarFotosLoja();
     } catch (erro) {
       $('#msg-perfil').textContent = erro.message;
     }

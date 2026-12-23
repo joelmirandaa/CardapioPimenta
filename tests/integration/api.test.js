@@ -457,43 +457,58 @@ describe('API', () => {
       wifi: { nome: 'Pimenta Clientes', senha: 'pastel123' },
       linkAvaliacao: 'https://g.page/r/abc/review',
       capa: null,
+      foto: null,
     });
+
+    // Wi-Fi da página de QR Codes tem preferência; sem nome lá, volta o de Configurações.
+    const placa = (corpo) => requisitar(base, '/api/cozinha/wifi/placa', { method: 'PUT', corpo, cookie: cookieCozinha });
+    const wifiDoCardapio = async () => (await requisitar(base, '/api/cardapio')).dados.configuracoes.perfil.wifi;
+
+    assert.equal((await placa({ nome: 'x'.repeat(33) })).status, 400);
+    assert.equal((await placa({ nome: 'Pimenta Mesas', senha: 'AbC123' })).status, 200);
+    assert.deepEqual(await wifiDoCardapio(), { nome: 'Pimenta Mesas', senha: 'AbC123' });
+    await placa({ nome: '', senha: '' });
+    assert.deepEqual(await wifiDoCardapio(), { nome: 'Pimenta Clientes', senha: 'pastel123' });
 
     const contato = await requisitar(base, '/api/contato.vcf');
 
     assert.equal(contato.status, 200);
     assert.match(contato.cabecalhos.get('content-type'), /^text\/vcard/);
+    assert.match(contato.cabecalhos.get('content-disposition'), /^inline/);
     assert.match(contato.dados, /FN:Pastel do Pimenta/);
     assert.match(contato.dados, /TEL;TYPE=CELL:\+5591981874332/);
   });
 
-  it('RF-025: cozinha troca e tira a foto de capa do cardápio', async () => {
+  it('RF-025: cozinha troca e tira a foto de capa e a foto de perfil do cardápio', async () => {
     const png = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
       'base64',
     );
-    const enviar = (cookie, corpo) =>
-      fetch(`${base}/api/cozinha/capa`, { method: 'PUT', headers: { Cookie: cookie }, body: corpo });
-    const capaAtual = async () => (await requisitar(base, '/api/cardapio')).dados.configuracoes.perfil.capa;
+    const enviar = (tipo, cookie, corpo) =>
+      fetch(`${base}/api/cozinha/fotos/${tipo}`, { method: 'PUT', headers: { Cookie: cookie }, body: corpo });
+    const perfilAtual = async () => (await requisitar(base, '/api/cardapio')).dados.configuracoes.perfil;
 
-    assert.equal((await enviar(cookiePainel, png)).status, 403);
-    assert.equal((await enviar(cookieCozinha, Buffer.from('não é imagem'))).status, 400);
+    assert.equal((await enviar('capa', cookiePainel, png)).status, 403);
+    assert.equal((await enviar('capa', cookieCozinha, Buffer.from('não é imagem'))).status, 400);
+    assert.equal((await enviar('outra', cookieCozinha, png)).status, 404);
 
-    const enviada = await enviar(cookieCozinha, png);
-    const { capa } = await enviada.json();
+    for (const [tipo, campo] of [['capa', 'capa'], ['perfil', 'foto']]) {
+      const enviada = await enviar(tipo, cookieCozinha, png);
+      const { url } = await enviada.json();
 
-    assert.equal(enviada.status, 200);
-    assert.match(capa, /^\/imagens\/capa\?v=\d+$/);
-    assert.equal(await capaAtual(), capa);
+      assert.equal(enviada.status, 200);
+      assert.match(url, new RegExp(`^/imagens/${tipo}\\?v=\\d+$`));
+      assert.equal((await perfilAtual())[campo], url);
 
-    const arquivo = await fetch(`${base}${capa}`);
+      const arquivo = await fetch(`${base}${url}`);
 
-    assert.equal(arquivo.status, 200);
-    assert.equal(arquivo.headers.get('content-type'), 'image/png');
+      assert.equal(arquivo.status, 200);
+      assert.equal(arquivo.headers.get('content-type'), 'image/png');
 
-    await requisitar(base, '/api/cozinha/capa', { method: 'DELETE', cookie: cookieCozinha });
-    assert.equal(await capaAtual(), null);
-    assert.equal((await fetch(`${base}/imagens/capa`)).status, 404);
+      await requisitar(base, `/api/cozinha/fotos/${tipo}`, { method: 'DELETE', cookie: cookieCozinha });
+      assert.equal((await perfilAtual())[campo], null);
+      assert.equal((await fetch(`${base}/imagens/${tipo}`)).status, 404);
+    }
   });
 
   it('serve as páginas públicas com cabeçalhos de segurança e impede sair da pasta pública', async () => {

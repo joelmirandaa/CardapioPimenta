@@ -7,6 +7,9 @@ const { erros } = require('../../shared/erros');
 
 const TAMANHO_MAXIMO_BYTES = 3 * 1024 * 1024;
 
+/** Fotos da loja no topo do cardápio do cliente (RF-025). */
+const FOTOS_LOJA = ['capa', 'perfil'];
+
 const TIPOS = {
   jpg: 'image/jpeg',
   png: 'image/png',
@@ -91,10 +94,18 @@ class ImagensService {
     this.store.salvar();
   }
 
-  // ---------- Foto de capa do cardápio (RF-025) ----------
-  // Mesmo formato e limites das fotos dos itens; fica em dados/imagens/capa.<formato>.
+  // ---------- Fotos da loja no topo do cardápio (RF-025): capa e perfil ----------
+  // Mesmo formato e limites das fotos dos itens; ficam em dados/imagens/<tipo>.<formato>.
 
-  salvarCapa(conteudo) {
+  validarFotoLoja(tipo) {
+    if (!FOTOS_LOJA.includes(tipo)) {
+      throw erros.naoEncontrado('Foto não encontrada.');
+    }
+  }
+
+  salvarFotoLoja(tipo, conteudo) {
+    this.validarFotoLoja(tipo);
+
     if (conteudo.length === 0 || conteudo.length > TAMANHO_MAXIMO_BYTES) {
       throw erros.entradaInvalida('A imagem deve ter até 3 MB.');
     }
@@ -106,22 +117,25 @@ class ImagensService {
     }
 
     fs.mkdirSync(this.pasta, { recursive: true });
-    this.apagarArquivos('capa');
-    fs.writeFileSync(path.join(this.pasta, `capa.${formato}`), conteudo);
-    this.indice.capa = { formato, versao: Date.now() };
+    this.apagarArquivos(tipo);
+    fs.writeFileSync(path.join(this.pasta, `${tipo}.${formato}`), conteudo);
+    this.indice[tipo] = { formato, versao: Date.now() };
     this.store.salvar();
 
-    return this.urlCapa();
+    return this.urlFotoLoja(tipo);
   }
 
-  removerCapa() {
-    this.apagarArquivos('capa');
-    delete this.indice.capa;
+  removerFotoLoja(tipo) {
+    this.validarFotoLoja(tipo);
+    this.apagarArquivos(tipo);
+    delete this.indice[tipo];
     this.store.salvar();
   }
 
-  urlCapa() {
-    return this.indice.capa ? `/imagens/capa?v=${this.indice.capa.versao}` : null;
+  urlFotoLoja(tipo) {
+    const registro = this.indice[tipo];
+
+    return registro ? `/imagens/${tipo}?v=${registro.versao}` : null;
   }
 
   apagarArquivos(codigo) {
@@ -136,7 +150,7 @@ class ImagensService {
     return registro ? `/imagens/${codigo}?v=${registro.versao}` : null;
   }
 
-  /** Lê o arquivo da imagem do item (ou da capa, com codigo "capa"), ou null se não houver. */
+  /** Lê o arquivo da imagem do item (ou da foto da loja: "capa" ou "perfil"), ou null se não houver. */
   ler(codigo) {
     const registro = this.indice[codigo];
 
@@ -155,4 +169,4 @@ class ImagensService {
   }
 }
 
-module.exports = { ImagensService, detectarFormato, TAMANHO_MAXIMO_BYTES };
+module.exports = { ImagensService, detectarFormato, FOTOS_LOJA, TAMANHO_MAXIMO_BYTES };
