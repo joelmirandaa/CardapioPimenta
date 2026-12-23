@@ -10,6 +10,10 @@ const TAMANHO_MAXIMO_BYTES = 3 * 1024 * 1024;
 /** Fotos da loja no topo do cardápio do cliente (RF-025). */
 const FOTOS_LOJA = ['capa', 'perfil'];
 
+/** Enquadramento da foto: ponto de foco em % (0 a 100, 50 = centro) e zoom de 1x a 3x. */
+const AJUSTE_PADRAO = { x: 50, y: 50, zoom: 1 };
+const ZOOM_MAXIMO = 3;
+
 const TIPOS = {
   jpg: 'image/jpeg',
   png: 'image/png',
@@ -130,6 +134,52 @@ class ImagensService {
     this.apagarArquivos(tipo);
     delete this.indice[tipo];
     this.store.salvar();
+  }
+
+  /** Posição e zoom da foto; foto nova começa centralizada e sem zoom. */
+  ajusteFotoLoja(tipo) {
+    return { ...AJUSTE_PADRAO, ...this.indice[tipo]?.ajuste };
+  }
+
+  ajustarFotoLoja(tipo, entrada) {
+    this.validarFotoLoja(tipo);
+
+    if (!this.indice[tipo]) {
+      throw erros.naoEncontrado('Envie a foto antes de ajustar.');
+    }
+
+    if (typeof entrada !== 'object' || entrada === null) {
+      throw erros.entradaInvalida('Ajuste da foto inválido.');
+    }
+
+    const ajuste = this.ajusteFotoLoja(tipo);
+
+    for (const eixo of ['x', 'y']) {
+      if (entrada[eixo] !== undefined) {
+        const valor = Number(entrada[eixo]);
+
+        if (!Number.isFinite(valor) || valor < 0 || valor > 100) {
+          throw erros.entradaInvalida('A posição da foto deve ser de 0 a 100%.');
+        }
+
+        ajuste[eixo] = Math.round(valor * 10) / 10;
+      }
+    }
+
+    if (entrada.zoom !== undefined) {
+      const zoom = Number(entrada.zoom);
+
+      if (!Number.isFinite(zoom) || zoom < 1 || zoom > ZOOM_MAXIMO) {
+        throw erros.entradaInvalida(`O zoom deve ser de 1x a ${ZOOM_MAXIMO}x.`);
+      }
+
+      ajuste.zoom = Math.round(zoom * 100) / 100;
+    }
+
+    this.indice[tipo] = { ...this.indice[tipo], ajuste };
+    this.store.salvar();
+
+    return ajuste;
   }
 
   urlFotoLoja(tipo) {

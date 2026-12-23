@@ -59,6 +59,18 @@ export function ouvirEventos(url, manipuladores, { aoConectar, aoMudarConexao } 
   return fonte;
 }
 
+/**
+ * Enquadra a foto da loja (capa ou perfil) dentro da moldura: ponto de foco em % e zoom (RF-025).
+ * A moldura precisa de overflow: hidden e a imagem de object-fit: cover.
+ */
+export function aplicarAjusteFoto(imagem, ajuste = { x: 50, y: 50, zoom: 1 }) {
+  const posicao = `${ajuste.x}% ${ajuste.y}%`;
+
+  imagem.style.objectPosition = posicao;
+  imagem.style.transformOrigin = posicao;
+  imagem.style.transform = ajuste.zoom > 1 ? `scale(${ajuste.zoom})` : '';
+}
+
 export function mostrarToast(texto, duracaoMs = 3200) {
   const toast = document.createElement('div');
 

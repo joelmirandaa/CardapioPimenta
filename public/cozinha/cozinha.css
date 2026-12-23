@@ -450,30 +450,89 @@
 
 .foto-loja-perfil {
   grid-template-columns: auto 1fr;
-  align-items: center;
+  align-items: start;
 }
 
-.perfil-previa {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
+.foto-loja-controles {
+  display: grid;
+  gap: 10px;
+}
+
+/* Moldura com o mesmo recorte do cardápio: a foto dentro é posicionada e ampliada. */
+.moldura {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.moldura img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  box-shadow: 0 0 0 3px var(--cor-dourado);
+  user-select: none;
 }
 
-.capa-previa {
+.moldura:has([data-previa]:not(.oculto)) {
+  cursor: grab;
+}
+
+.moldura-capa {
   width: 100%;
   aspect-ratio: 16 / 7;
   border-radius: var(--raio-m);
-  object-fit: cover;
+}
+
+.moldura-perfil {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--cor-dourado);
 }
 
 .capa-vazia {
   display: grid;
   place-items: center;
+  height: 100%;
   border: 1px dashed var(--cor-borda);
+  border-radius: inherit;
   color: var(--cor-texto-secundario);
   font-size: 14px;
+}
+
+.ajuste-foto {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+}
+
+.ajuste-foto legend {
+  padding: 0 4px;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+}
+
+.ajuste-foto legend small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.ajuste-foto label {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.ajuste-foto input[type="range"] {
+  width: 100%;
+  accent-color: var(--cor-primaria);
+}
+
+.ajuste-foto .botao {
+  justify-self: start;
 }
 
 .capa-botoes {

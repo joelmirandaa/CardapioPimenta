@@ -156,7 +156,13 @@ function criarApp(config) {
 
     return {
       ...publicas,
-      perfil: { ...publicas.perfil, capa: imagens.urlFotoLoja('capa'), foto: imagens.urlFotoLoja('perfil') },
+      perfil: {
+        ...publicas.perfil,
+        capa: imagens.urlFotoLoja('capa'),
+        capaAjuste: imagens.ajusteFotoLoja('capa'),
+        foto: imagens.urlFotoLoja('perfil'),
+        fotoAjuste: imagens.ajusteFotoLoja('perfil'),
+      },
     };
   }
 
@@ -566,6 +572,16 @@ function criarApp(config) {
     logger.info('foto da loja trocada', { tipo: ctx.params.tipo });
     avisarConfiguracoesPublicas();
     enviarJson(ctx.res, 200, { url });
+  });
+
+  // Posição (x, y em %) e zoom da foto, sem enviar a foto de novo.
+  rotas.patch('/api/cozinha/fotos/:tipo/ajuste', async (ctx) => {
+    exigirCozinha(ctx);
+
+    const ajuste = imagens.ajustarFotoLoja(ctx.params.tipo, await lerJson(ctx.req));
+
+    avisarConfiguracoesPublicas();
+    enviarJson(ctx.res, 200, ajuste);
   });
 
   rotas.delete('/api/cozinha/fotos/:tipo', (ctx) => {

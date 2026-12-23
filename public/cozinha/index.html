@@ -227,27 +227,50 @@
 
           <h3>Foto do restaurante (capa)</h3>
           <div class="foto-loja" data-foto="capa">
-            <img class="capa-previa oculto" alt="Foto de capa atual" data-previa>
-            <span class="capa-previa capa-vazia" data-vazia>Sem foto de capa</span>
-            <div class="capa-botoes">
-              <label class="botao botao-pequeno botao-contorno">
-                <span data-texto-enviar>Enviar foto</span>
-                <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" data-arquivo>
-              </label>
-              <button class="botao botao-pequeno botao-contorno oculto" type="button" data-remover>Tirar foto</button>
+            <!-- Mesma proporção do topo do cardápio no celular. -->
+            <div class="moldura moldura-capa" data-moldura>
+              <img class="oculto" alt="Foto de capa atual" draggable="false" data-previa>
+              <span class="capa-vazia" data-vazia>Sem foto de capa</span>
+            </div>
+            <div class="foto-loja-controles">
+              <div class="capa-botoes">
+                <label class="botao botao-pequeno botao-contorno">
+                  <span data-texto-enviar>Enviar foto</span>
+                  <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" data-arquivo>
+                </label>
+                <button class="botao botao-pequeno botao-contorno oculto" type="button" data-remover>Tirar foto</button>
+              </div>
+            <fieldset class="ajuste-foto oculto" data-ajuste>
+              <legend>Posição e zoom <small>Arraste a foto ou use as barras</small></legend>
+              <label>Esquerda ↔ Direita <input type="range" min="0" max="100" step="1" data-eixo="x"></label>
+              <label>Cima ↕ Baixo <input type="range" min="0" max="100" step="1" data-eixo="y"></label>
+              <label>Zoom <input type="range" min="1" max="3" step="0.05" data-eixo="zoom"></label>
+              <button class="botao botao-pequeno botao-contorno" type="button" data-centralizar>Centralizar capa</button>
+            </fieldset>
             </div>
           </div>
 
           <h3>Foto de perfil</h3>
           <div class="foto-loja foto-loja-perfil" data-foto="perfil">
-            <img class="perfil-previa oculto" alt="Foto de perfil atual" data-previa>
-            <img class="perfil-previa" src="/assets/logo-256.webp" alt="Foto de perfil padrão: logo" data-vazia>
-            <div class="capa-botoes">
-              <label class="botao botao-pequeno botao-contorno">
-                <span data-texto-enviar>Enviar foto</span>
-                <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" data-arquivo>
-              </label>
-              <button class="botao botao-pequeno botao-contorno oculto" type="button" data-remover>Voltar para a logo</button>
+            <div class="moldura moldura-perfil" data-moldura>
+              <img class="oculto" alt="Foto de perfil atual" draggable="false" data-previa>
+              <img src="/assets/logo-256.webp" alt="Foto de perfil padrão: logo" data-vazia>
+            </div>
+            <div class="foto-loja-controles">
+              <div class="capa-botoes">
+                <label class="botao botao-pequeno botao-contorno">
+                  <span data-texto-enviar>Enviar foto</span>
+                  <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" data-arquivo>
+                </label>
+                <button class="botao botao-pequeno botao-contorno oculto" type="button" data-remover>Voltar para a logo</button>
+              </div>
+            <fieldset class="ajuste-foto oculto" data-ajuste>
+              <legend>Posição e zoom <small>Arraste a foto ou use as barras</small></legend>
+              <label>Esquerda ↔ Direita <input type="range" min="0" max="100" step="1" data-eixo="x"></label>
+              <label>Cima ↕ Baixo <input type="range" min="0" max="100" step="1" data-eixo="y"></label>
+              <label>Zoom <input type="range" min="1" max="3" step="0.05" data-eixo="zoom"></label>
+              <button class="botao botao-pequeno botao-contorno" type="button" data-centralizar>Centralizar perfil</button>
+            </fieldset>
             </div>
           </div>
 

@@ -223,7 +223,9 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
 ## RF-025 — Cabeçalho do cardápio, busca e produtos em cards
 
 - **Descrição:** No topo do cardápio do cliente: foto do restaurante (capa) e foto de perfil, as duas enviadas em
-  Configurações → "Cardápio do cliente" (sem capa, um degradê da marca; sem foto de perfil, a logo). Ao lado da foto
+  Configurações → "Cardápio do cliente" (sem capa, um degradê da marca; sem foto de perfil, a logo). Cada foto pode
+  ser posicionada (para os lados, para cima e para baixo) e ampliada (zoom de 1x a 3x), arrastando a prévia ou pelas
+  barras; foto nova começa centralizada. Ao lado da foto
   de perfil, na mesma linha e do mesmo tamanho, o nome e a mesa ("Pastel do Pimenta · Mesa 5"). O botão "Salvar
   contato" traz o telefone embaixo, mais apagado, e abre a tela de adicionar contato do celular (`.vcf`) com nome e
   número; ao lado, um botão de WhatsApp. O telefone é o mesmo dos dados da loja da comanda (RF-024). Abaixo, dois
