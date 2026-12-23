@@ -122,7 +122,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 
 ## RF-009 — Gerenciar mesas e gerar QR Codes
 
-- **Descrição:** A cozinha cria mesas (número automático ou escolhido), remove mesas, gera novo QR Code (invalida o antigo) e imprime placas com logo, número da mesa, QR Code, espaço para colar uma tag NFC que abre o cardápio da mesa e, embaixo e menor, o QR Code do Wi-Fi com nome e senha da rede. Na primeira execução são criadas as mesas 1 a 13.
+- **Descrição:** A cozinha cria mesas (número automático ou escolhido), remove mesas, gera novo QR Code (invalida o antigo) e imprime placas com logo, número da mesa, QR Code, espaço embaixo do QR Code para colar uma tag NFC que abre o cardápio da mesa e, embaixo e menor, o QR Code do Wi-Fi com nome e senha da rede. Na primeira execução são criadas as mesas 1 a 13.
 - **Ator(es):** Cozinha / administrador
 - **Regras de negócio relacionadas:** RN-001
 - **Critérios de aceite:**

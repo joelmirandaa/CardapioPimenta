@@ -55,20 +55,18 @@ function renderizar() {
         <section class="placa">
           <img class="placa-logo" src="/assets/logo-256.webp" alt="" width="90" height="90">
           <p class="placa-mesa">Mesa <strong>${mesa.numero}</strong></p>
-          <div class="placa-acessos">
-            <img class="placa-qr" src="/api/cozinha/mesas/${mesa.numero}/qrcode.svg" alt="QR Code da mesa ${mesa.numero}"
-              width="160" height="160">
-            <div class="placa-nfc">
-              ${ICONE_NFC}
-              <span>Aproxime o celular</span>
-            </div>
+          <img class="placa-qr" src="/api/cozinha/mesas/${mesa.numero}/qrcode.svg" alt="QR Code da mesa ${mesa.numero}"
+            width="160" height="160">
+          <div class="placa-nfc" aria-hidden="true"></div>
+          <p class="placa-nfc-texto">${ICONE_NFC} Aproxime o celular</p>
+          <div class="placa-chamada">
+            <p class="placa-texto">Escaneie o QR Code ou aproxime o celular e tenha mais agilidade no atendimento</p>
+            <p class="placa-subtexto">Faça seu pedido por aqui</p>
           </div>
-          <p class="placa-texto">Escaneie o QR Code ou aproxime o celular e tenha mais agilidade no atendimento</p>
-          <p class="placa-subtexto">Faça seu pedido por aqui</p>
           <div class="placa-wifi${qrWifi ? '' : ' placa-wifi-sem-qr'}">
+            <p class="placa-wifi-titulo">Conecte-se ao Wi-Fi para fazer o pedido</p>
             ${imagemWifi}
             <div class="placa-wifi-dados">
-              <p>Conecte-se ao Wi-Fi para fazer o pedido</p>
               <p>Rede: ${campo(wifi.nome)}</p>
               <p>Senha: ${campo(wifi.senha)}</p>
             </div>

@@ -87,68 +87,74 @@ body {
   font-size: 30pt;
 }
 
-.placa-acessos {
-  display: flex;
-  gap: 3mm;
-  align-items: center;
-  justify-content: center;
-}
-
 .placa-qr {
-  width: 42mm;
-  height: 42mm;
+  width: 46mm;
+  height: 46mm;
   padding: 2.5mm;
   border-radius: 3mm;
   background: #fff;
 }
 
-/* Espaço para colar a tag NFC (adesivo redondo de 25 mm) que abre o cardápio da mesa. */
+/* Espaço vazio para colar a tag NFC (adesivo redondo de 25 mm) que abre o cardápio da mesa. */
 .placa-nfc {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 1mm;
   width: 27mm;
   height: 27mm;
+  margin-top: 1mm;
   border: 0.4mm dashed #f0b43c;
   border-radius: 50%;
+}
+
+.placa-nfc-texto {
+  display: flex;
+  gap: 1.5mm;
+  align-items: center;
+  margin: 0;
   color: #f0b43c;
-  font-size: 6.5pt;
+  font-size: 8pt;
   font-weight: 700;
-  line-height: 1.1;
 }
 
 .placa-nfc-icone {
-  width: 8mm;
-  height: 8mm;
+  width: 4.5mm;
+  height: 4.5mm;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
 }
 
-.placa-nfc span {
-  max-width: 20mm;
+.placa-chamada {
+  display: grid;
+  gap: 1mm;
+  width: 100%;
+  margin-top: 1mm;
+  padding: 2.5mm 3mm;
+  border: 1px solid #5a3a2a;
+  border-radius: 3mm;
+  background: #1e100d;
 }
 
 .placa-texto {
   margin: 0;
+  font-size: 8pt;
   font-weight: 700;
+  line-height: 1.3;
 }
 
 .placa-subtexto {
   margin: 0;
   color: #f0b43c;
-  font-size: 13pt;
+  font-size: 10pt;
   font-weight: 800;
 }
 
 .placa-wifi {
   display: flex;
-  gap: 3mm;
+  flex-wrap: wrap;
+  gap: 2mm 3mm;
   align-items: center;
   width: 100%;
-  margin-top: 2mm;
+  margin-top: 1mm;
   padding-top: 3mm;
   border-top: 1px solid #5a3a2a;
   font-size: 8.5pt;
@@ -176,6 +182,18 @@ body {
   align-items: flex-end;
   margin: 0.8mm 0;
   overflow-wrap: anywhere;
+}
+
+.placa-wifi .placa-wifi-titulo {
+  display: block;
+  flex: 1 0 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: 7.5pt;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .placa-wifi-sem-qr {
