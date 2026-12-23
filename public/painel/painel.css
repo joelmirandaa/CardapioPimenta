@@ -297,29 +297,34 @@ body {
 }
 
 .painel-mesas-cabecalho {
+  --fonte-legenda: clamp(13px, 1.1vw, 16px);
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px 24px;
+  gap: 6px 20px;
   margin-bottom: 10px;
+  text-align: center;
 }
 
+/* "Mesas" do mesmo tamanho da legenda, só em amarelo. */
 .painel-mesas h2 {
   margin: 0;
   color: var(--cor-dourado);
-  font-size: clamp(20px, 2vw, 30px);
+  font-size: var(--fonte-legenda);
 }
 
 .legenda {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px 20px;
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--cor-texto-secundario);
-  font-size: clamp(13px, 1.1vw, 16px);
+  font-size: var(--fonte-legenda);
 }
 
 .legenda li {
@@ -337,11 +342,6 @@ body {
   height: 16px;
   border-radius: 4px;
   background: var(--cor-mesa, transparent);
-}
-
-.legenda-cor.chamando {
-  border: 2px dashed var(--cor-texto);
-  animation: piscar-mesa 1s ease-in-out infinite;
 }
 
 /* 7 mesas por linha, baixas o bastante para caber com as colunas na mesma tela; a última linha fica centralizada. */
