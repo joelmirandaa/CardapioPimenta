@@ -1,4 +1,4 @@
-import { aplicarAjusteFoto, api, escapar, mostrarToast, ouvirEventos, reais, situacaoTempo } from '/js/comum.js';
+import { api, escapar, mostrarToast, ouvirEventos, reais, situacaoTempo } from '/js/comum.js';
 
 const estado = {
   cardapio: null,
@@ -171,9 +171,6 @@ function renderizarPerfil(perfil) {
   }
 
   $('#perfil-foto').src = perfil.foto ?? '/assets/logo-256.webp';
-  // A logo padrão fica sempre inteira e centralizada; o ajuste vale só para a foto enviada.
-  aplicarAjusteFoto($('#perfil-foto'), perfil.foto ? perfil.fotoAjuste : undefined);
-  aplicarAjusteFoto($('#capa'), perfil.capaAjuste);
   $('#capa').classList.toggle('oculto', !perfil.capa);
 
   if (perfil.capa) {

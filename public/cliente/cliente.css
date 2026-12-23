@@ -53,16 +53,9 @@ body {
   width: 88px;
   height: 88px;
   margin-top: -44px;
-  overflow: hidden;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px var(--cor-fundo), 0 0 0 6px var(--cor-dourado), var(--sombra);
-}
-
-/* Posição e zoom vêm de Configurações (aplicarAjusteFoto); a moldura redonda recorta o excesso. */
-.perfil-foto img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
+  box-shadow: 0 0 0 4px var(--cor-fundo), 0 0 0 6px var(--cor-dourado), var(--sombra);
 }
 
 /* "Pastel do Pimenta" e "Mesa 5" na mesma linha e do mesmo tamanho. */

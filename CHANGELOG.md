@@ -13,8 +13,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
   sem ele, o de Configurações) e de avaliação no Google, busca de produtos, filtros numa linha presa no topo (Sucos e
   Outras bebidas primeiro) e produtos em cards, dois por linha, com foto, valor, tamanho e descrição.
 
-- Posição e zoom da foto de capa e da foto de perfil do cardápio: arrastando a prévia ou pelas barras em
-  Configurações → "Cardápio do cliente".
+- Janela de ajuste da foto de capa e de perfil do cardápio: ao escolher a foto, arrasta para posicionar e dá zoom
+  antes de enviar; tocar na foto atual ajusta de novo.
 
 ### Corrigido
 - Nome e senha do Wi-Fi apareciam só em maiúsculas nos campos, na placa impressa e no cardápio; agora ficam como

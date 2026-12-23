@@ -457,9 +457,7 @@ describe('API', () => {
       wifi: { nome: 'Pimenta Clientes', senha: 'pastel123' },
       linkAvaliacao: 'https://g.page/r/abc/review',
       capa: null,
-      capaAjuste: { x: 50, y: 50, zoom: 1 },
       foto: null,
-      fotoAjuste: { x: 50, y: 50, zoom: 1 },
     });
 
     // Wi-Fi da página de QR Codes tem preferência; sem nome lá, volta o de Configurações.
@@ -494,12 +492,6 @@ describe('API', () => {
     assert.equal((await enviar('capa', cookieCozinha, Buffer.from('não é imagem'))).status, 400);
     assert.equal((await enviar('outra', cookieCozinha, png)).status, 404);
 
-    const ajustar = (tipo, corpo, cookie = cookieCozinha) =>
-      requisitar(base, `/api/cozinha/fotos/${tipo}/ajuste`, { method: 'PATCH', corpo, cookie });
-
-    // Sem foto não há o que ajustar.
-    assert.equal((await ajustar('capa', { zoom: 2 })).status, 404);
-
     for (const [tipo, campo] of [['capa', 'capa'], ['perfil', 'foto']]) {
       const enviada = await enviar(tipo, cookieCozinha, png);
       const { url } = await enviada.json();
@@ -512,18 +504,6 @@ describe('API', () => {
 
       assert.equal(arquivo.status, 200);
       assert.equal(arquivo.headers.get('content-type'), 'image/png');
-
-      // Posição e zoom: validados no servidor e devolvidos ao cardápio.
-      assert.equal((await ajustar(tipo, { zoom: 2 }, cookiePainel)).status, 403);
-      assert.equal((await ajustar(tipo, { x: 120 })).status, 400);
-      assert.equal((await ajustar(tipo, { zoom: 0.5 })).status, 400);
-      assert.equal((await ajustar(tipo, { zoom: 4 })).status, 400);
-      assert.deepEqual((await ajustar(tipo, { x: 20, y: 75, zoom: 1.5 })).dados, { x: 20, y: 75, zoom: 1.5 });
-      assert.deepEqual((await perfilAtual())[`${campo}Ajuste`], { x: 20, y: 75, zoom: 1.5 });
-
-      // Foto nova começa centralizada.
-      await enviar(tipo, cookieCozinha, png);
-      assert.deepEqual((await perfilAtual())[`${campo}Ajuste`], { x: 50, y: 50, zoom: 1 });
 
       await requisitar(base, `/api/cozinha/fotos/${tipo}`, { method: 'DELETE', cookie: cookieCozinha });
       assert.equal((await perfilAtual())[campo], null);

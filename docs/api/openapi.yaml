@@ -29,7 +29,7 @@ paths:
       summary: Cardápio agrupado, dados da loja, formas de pagamento, status e configurações públicas
       description: >
         configuracoes.perfil traz o cabeçalho do cardápio (RF-025): telefone, wifi { nome, senha },
-        linkAvaliacao, capa e foto (URLs ou null), capaAjuste e fotoAjuste ({ x, y, zoom }).
+        linkAvaliacao, capa e foto (URLs ou null).
       responses:
         '200':
           description: Cardápio
@@ -450,25 +450,6 @@ paths:
       summary: Tira a foto (a capa volta ao degradê; o perfil volta à logo)
       responses:
         '200': { description: '{ url: null }' }
-  /cozinha/fotos/{tipo}/ajuste:
-    parameters: [{ name: tipo, in: path, required: true, schema: { type: string, enum: [capa, perfil] } }]
-    patch:
-      tags: [Cozinha]
-      security: [{ sessao: [] }]
-      summary: Posição (ponto de foco em %) e zoom da foto de capa ou de perfil
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                x: { type: number, minimum: 0, maximum: 100 }
-                y: { type: number, minimum: 0, maximum: 100 }
-                zoom: { type: number, minimum: 1, maximum: 3 }
-      responses:
-        '200': { description: '{ x, y, zoom }' }
-        '400': { $ref: '#/components/responses/Erro' }
-        '404': { $ref: '#/components/responses/Erro' }
   /cozinha/pedidos/{id}/comanda:
     get:
       tags: [Cozinha]

@@ -1,5 +1,4 @@
 import {
-  aplicarAjusteFoto,
   api,
   escapar,
   horaCurta,
@@ -9,6 +8,7 @@ import {
   reais,
   situacaoTempo,
 } from '/js/comum.js';
+import { editarFoto, lerArquivo } from '/cozinha/editor-foto.js';
 import { ativarSom, somAtivo, tocar } from '/js/som.js';
 
 const NOMES_STATUS = {
@@ -757,110 +757,19 @@ function preencherPerfil(perfil) {
 /** Capa e foto de perfil: as URLs vêm nas configurações públicas, as mesmas que o cardápio do cliente usa. */
 async function mostrarFotosLoja() {
   const { perfil } = (await api('/api/cardapio')).configuracoes;
-  const fotos = {
-    capa: { url: perfil.capa, ajuste: perfil.capaAjuste },
-    perfil: { url: perfil.foto, ajuste: perfil.fotoAjuste },
-  };
+  const urls = { capa: perfil.capa, perfil: perfil.foto };
 
   document.querySelectorAll('[data-foto]').forEach((bloco) => {
-    const { url, ajuste } = fotos[bloco.dataset.foto];
+    const url = urls[bloco.dataset.foto];
 
     bloco.querySelector('[data-previa]').classList.toggle('oculto', !url);
     bloco.querySelector('[data-vazia]').classList.toggle('oculto', Boolean(url));
     bloco.querySelector('[data-remover]').classList.toggle('oculto', !url);
-    bloco.querySelector('[data-ajuste]').classList.toggle('oculto', !url);
     bloco.querySelector('[data-texto-enviar]').textContent = url ? 'Trocar foto' : 'Enviar foto';
 
     if (url) {
       bloco.querySelector('[data-previa]').src = url;
-      mostrarAjuste(bloco, ajuste);
     }
-  });
-}
-
-// ---------- Posição e zoom das fotos da loja ----------
-
-function lerAjuste(bloco) {
-  const valor = (eixo) => Number(bloco.querySelector(`[data-eixo="${eixo}"]`).value);
-
-  return { x: valor('x'), y: valor('y'), zoom: valor('zoom') };
-}
-
-function mostrarAjuste(bloco, ajuste) {
-  for (const [eixo, valor] of Object.entries(ajuste)) {
-    bloco.querySelector(`[data-eixo="${eixo}"]`).value = valor;
-  }
-
-  aplicarAjusteFoto(bloco.querySelector('[data-previa]'), ajuste);
-}
-
-async function salvarAjuste(bloco) {
-  $('#msg-perfil').textContent = '';
-
-  try {
-    const ajuste = await api(`/api/cozinha/fotos/${bloco.dataset.foto}/ajuste`, {
-      method: 'PATCH',
-      corpo: lerAjuste(bloco),
-    });
-
-    mostrarAjuste(bloco, ajuste);
-  } catch (erro) {
-    $('#msg-perfil').textContent = erro.message;
-  }
-}
-
-/** Barras mudam a prévia na hora e salvam ao soltar; arrastar a foto move o ponto de foco. */
-function configurarAjusteFotos() {
-  document.querySelectorAll('[data-foto]').forEach((bloco) => {
-    const moldura = bloco.querySelector('[data-moldura]');
-    const imagem = bloco.querySelector('[data-previa]');
-    let arraste = null;
-
-    bloco.querySelectorAll('[data-eixo]').forEach((barra) => {
-      barra.addEventListener('input', () => aplicarAjusteFoto(imagem, lerAjuste(bloco)));
-      barra.addEventListener('change', () => salvarAjuste(bloco));
-    });
-
-    bloco.querySelector('[data-centralizar]').addEventListener('click', () => {
-      mostrarAjuste(bloco, { x: 50, y: 50, zoom: 1 });
-      salvarAjuste(bloco);
-    });
-
-    moldura.addEventListener('pointerdown', (evento) => {
-      if (imagem.classList.contains('oculto')) {
-        return;
-      }
-
-      moldura.setPointerCapture(evento.pointerId);
-      arraste = { x: evento.clientX, y: evento.clientY, inicio: lerAjuste(bloco) };
-    });
-
-    moldura.addEventListener('pointermove', (evento) => {
-      if (!arraste) {
-        return;
-      }
-
-      // Arrastar para a direita mostra mais da esquerda da foto, como ao mover uma foto com o dedo.
-      const { width, height } = moldura.getBoundingClientRect();
-      const limitar = (valor) => Math.round(Math.min(100, Math.max(0, valor)));
-      const ajuste = {
-        ...arraste.inicio,
-        x: limitar(arraste.inicio.x - ((evento.clientX - arraste.x) / width) * 100),
-        y: limitar(arraste.inicio.y - ((evento.clientY - arraste.y) / height) * 100),
-      };
-
-      mostrarAjuste(bloco, ajuste);
-    });
-
-    const soltar = () => {
-      if (arraste) {
-        arraste = null;
-        salvarAjuste(bloco);
-      }
-    };
-
-    moldura.addEventListener('pointerup', soltar);
-    moldura.addEventListener('pointercancel', soltar);
   });
 }
 
@@ -877,9 +786,31 @@ function preencherComanda(comanda) {
   $('#comanda-rodape').value = comanda.rodape;
 }
 
-function configurarPerfil() {
-  configurarAjusteFotos();
+/** Abre a janela de ajuste; se a cozinha confirmar, envia a foto já recortada. */
+async function ajustarEEnviarFoto(tipo, url) {
+  const recortada = await editarFoto(url, tipo);
 
+  if (!recortada) {
+    return;
+  }
+
+  const resposta = await fetch(`/api/cozinha/fotos/${tipo}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': recortada.type },
+    body: recortada,
+  });
+
+  if (!resposta.ok) {
+    const corpo = await resposta.json().catch(() => ({}));
+
+    throw new Error(corpo.mensagem ?? 'Não foi possível enviar a foto.');
+  }
+
+  await mostrarFotosLoja();
+  mostrarToast('Foto enviada.');
+}
+
+function configurarPerfil() {
   $('#form-perfil').addEventListener('submit', async (evento) => {
     evento.preventDefault();
     $('#msg-perfil').textContent = '';
@@ -910,27 +841,29 @@ function configurarPerfil() {
 
     evento.target.value = '';
 
-    if (!arquivo) {
+    if (arquivo) {
+      $('#msg-perfil').textContent = '';
+
+      try {
+        await ajustarEEnviarFoto(tipo, await lerArquivo(arquivo));
+      } catch (erro) {
+        $('#msg-perfil').textContent = erro.message;
+      }
+    }
+  });
+
+  // Toque na foto atual: ajusta de novo o enquadramento.
+  $('#form-perfil').addEventListener('click', async (evento) => {
+    const previa = evento.target.closest('[data-editar]');
+
+    if (!previa) {
       return;
     }
 
     $('#msg-perfil').textContent = '';
 
     try {
-      const resposta = await fetch(`/api/cozinha/fotos/${tipo}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': arquivo.type || 'application/octet-stream' },
-        body: arquivo,
-      });
-
-      if (!resposta.ok) {
-        const corpo = await resposta.json().catch(() => ({}));
-
-        throw new Error(corpo.mensagem ?? 'Não foi possível enviar a foto.');
-      }
-
-      await mostrarFotosLoja();
-      mostrarToast('Foto trocada.');
+      await ajustarEEnviarFoto(previa.closest('[data-foto]').dataset.foto, previa.src);
     } catch (erro) {
       $('#msg-perfil').textContent = erro.message;
     }
