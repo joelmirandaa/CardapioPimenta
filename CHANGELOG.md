@@ -15,6 +15,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Modo claro e escuro com botão no cardápio, na cozinha e no painel.
 - Fotos dos itens do cardápio, enviadas pela cozinha (RF-022).
 - Placa do QR Code com campos de nome e senha do Wi-Fi (ou linhas em branco para preencher à mão).
+- Placa da mesa: espaço redondo ao lado do QR Code para colar a tag NFC do cardápio ("Aproxime o celular") e QR
+  Code do Wi-Fi, menor, embaixo, que conecta o celular à rede (rota `POST /api/cozinha/wifi/qrcode`).
 
 ### Alterado
 - Fonte Saira Semi Condensed embutida e todo o texto em caixa alta.

@@ -87,10 +87,48 @@ body {
   font-size: 30pt;
 }
 
+.placa-acessos {
+  display: flex;
+  gap: 3mm;
+  align-items: center;
+  justify-content: center;
+}
+
 .placa-qr {
-  padding: 3mm;
+  width: 42mm;
+  height: 42mm;
+  padding: 2.5mm;
   border-radius: 3mm;
   background: #fff;
+}
+
+/* Espaço para colar a tag NFC (adesivo redondo de 25 mm) que abre o cardápio da mesa. */
+.placa-nfc {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1mm;
+  width: 27mm;
+  height: 27mm;
+  border: 0.4mm dashed #f0b43c;
+  border-radius: 50%;
+  color: #f0b43c;
+  font-size: 6.5pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.placa-nfc-icone {
+  width: 8mm;
+  height: 8mm;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.placa-nfc span {
+  max-width: 20mm;
 }
 
 .placa-texto {
@@ -106,19 +144,47 @@ body {
 }
 
 .placa-wifi {
+  display: flex;
+  gap: 3mm;
+  align-items: center;
   width: 100%;
   margin-top: 2mm;
   padding-top: 3mm;
   border-top: 1px solid #5a3a2a;
-  font-size: 10pt;
+  font-size: 8.5pt;
+  text-align: left;
+}
+
+.placa-wifi-qr {
+  flex: none;
+  width: 20mm;
+  height: 20mm;
+  padding: 1mm;
+  border-radius: 1.5mm;
+  background: #fff;
+}
+
+.placa-wifi-dados {
+  flex: 1;
+  min-width: 0;
 }
 
 .placa-wifi p {
   display: flex;
-  gap: 2mm;
+  flex-wrap: wrap;
+  gap: 1.5mm;
   align-items: flex-end;
+  margin: 0.8mm 0;
+  overflow-wrap: anywhere;
+}
+
+.placa-wifi-sem-qr {
+  font-size: 10pt;
+  text-align: center;
+}
+
+.placa-wifi-sem-qr p {
   justify-content: center;
-  margin: 1mm 0;
 }
 
 .placa-wifi strong {

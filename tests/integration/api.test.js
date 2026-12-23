@@ -101,6 +101,22 @@ describe('API', () => {
     assert.match(qr.dados, /<svg/);
   });
 
+  it('gera o QR Code do Wi-Fi da placa só para a cozinha e exige o nome da rede', async () => {
+    const corpo = { nome: 'Pimenta Clientes', senha: 'pastel;123' };
+    const qr = await requisitar(base, '/api/cozinha/wifi/qrcode', { method: 'POST', corpo, cookie: cookieCozinha });
+    const semNome = await requisitar(base, '/api/cozinha/wifi/qrcode', {
+      method: 'POST',
+      corpo: { nome: '', senha: 'x' },
+      cookie: cookieCozinha,
+    });
+    const semLogin = await requisitar(base, '/api/cozinha/wifi/qrcode', { method: 'POST', corpo });
+
+    assert.equal(qr.status, 200);
+    assert.match(qr.dados.svg, /<svg/);
+    assert.equal(semNome.status, 400);
+    assert.equal(semLogin.status, 401);
+  });
+
   it('RNF-004: bloqueia telas e API administrativas sem login', async () => {
     assert.equal((await requisitar(base, '/api/cozinha/pedidos')).status, 401);
     assert.equal((await requisitar(base, '/api/painel')).status, 401);

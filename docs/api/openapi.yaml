@@ -293,6 +293,30 @@ paths:
           description: QR Code em SVG
           content:
             image/svg+xml: {}
+  /cozinha/wifi/qrcode:
+    post:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: QR Code do Wi-Fi para a placa da mesa (o celular lê e conecta à rede)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome]
+              properties:
+                nome: { type: string, maxLength: 64, description: Nome da rede }
+                senha: { type: string, maxLength: 64, description: Vazio = rede aberta }
+      responses:
+        '200':
+          description: SVG do QR Code
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  svg: { type: string }
+        '400': { $ref: '#/components/responses/Erro' }
   /cozinha/configuracoes:
     get:
       tags: [Cozinha]

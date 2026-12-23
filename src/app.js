@@ -43,6 +43,15 @@ const AREAS_RESTRITAS = [
   { prefixo: '/painel', papeis: ['painel'] },
 ];
 
+/** Texto do QR Code de Wi-Fi ("WIFI:T:WPA;S:rede;P:senha;;"), com \ ; , : " escapados. Sem senha = rede aberta. */
+function textoQrWifi(rede, senha) {
+  const escaparWifi = (texto) => texto.replace(/([\\;,:"])/g, '\\$1');
+
+  return senha
+    ? `WIFI:T:WPA;S:${escaparWifi(rede)};P:${escaparWifi(senha)};;`
+    : `WIFI:T:nopass;S:${escaparWifi(rede)};;`;
+}
+
 function numeroMesa(params) {
   const numero = Number(params.numero);
 
@@ -316,6 +325,29 @@ function criarApp(config) {
 
     ctx.res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' });
     ctx.res.end(svg);
+  });
+
+  // QR Code do Wi-Fi para a placa da mesa: o celular lê e conecta sozinho (formato WIFI: reconhecido por Android e iOS).
+  // POST para a senha do Wi-Fi não ir na URL.
+  rotas.post('/api/cozinha/wifi/qrcode', async (ctx) => {
+    exigirCozinha(ctx);
+
+    const { nome, senha } = await lerJson(ctx.req);
+    const rede = typeof nome === 'string' ? nome.trim() : '';
+    const chave = typeof senha === 'string' ? senha.trim() : '';
+
+    if (!rede || rede.length > 64 || chave.length > 64) {
+      throw erros.entradaInvalida('Informe o nome do Wi-Fi (até 64 caracteres) e a senha (até 64).');
+    }
+
+    const svg = await QRCode.toString(textoQrWifi(rede, chave), {
+      type: 'svg',
+      errorCorrectionLevel: 'M',
+      margin: 1,
+      color: { dark: '#120807', light: '#ffffff' },
+    });
+
+    enviarJson(ctx.res, 200, { svg });
   });
 
   // ---------- Editar cardápio (RF-018) ----------
