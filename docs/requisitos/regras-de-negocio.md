@@ -86,8 +86,8 @@ Políticas, restrições e cálculos que vêm **do negócio**, não da tecnologi
 
 ## RN-013 — Pedido ocupa a mesa livre
 
-- **Descrição:** Quando chega um pedido de uma mesa livre, ela passa a ocupada (vermelha) na tela de atendimento.
-  Mesa já ocupada não muda. Só o garçom ou a cozinha liberam a mesa, pela tela de atendimento.
+- **Descrição:** Quando chega um pedido de uma mesa livre, ela passa a ocupada (vermelha) nas mesas do painel.
+  Mesa já ocupada não muda. Só o garçom ou a cozinha liberam a mesa, pelo painel.
 
 ## RN-014 — Taxas e desconto da comanda impressa
 

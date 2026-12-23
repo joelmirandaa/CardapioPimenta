@@ -31,7 +31,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 | RF-020 | Pedido de delivery pelo sistema | Delivery | Won't | — |
 | RF-021 | Pagamento online (Pix/cartão integrados) | Pagamentos | Won't | — |
 | RF-022 | Foto de cada item do cardápio | Cardápio · Telas 1 e 2 | Should | Concluído |
-| RF-023 | Atendimento das mesas (livre, ocupada, chamado) | Mesas · Tela 4 | Should | Concluído |
+| RF-023 | Mesas livres e ocupadas no painel (com chamado de garçom) | Mesas · Tela 3 | Should | Concluído |
 | RF-024 | Configurar a comanda impressa (taxas, desconto, dados da loja, rodapé) | Configurações · Tela 2 | Should | Concluído |
 
 ---
@@ -134,7 +134,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 
 ## RF-010 — Exibir painel de pedidos prontos
 
-- **Descrição:** Tela para TV/monitor com duas colunas — "Avisos" e "Prontos". Em Avisos, no topo e piscando, ficam os chamados de garçom ("Mesa N solicita garçom", saem só com o botão Atendido) e os pedidos que acabaram de chegar ("Mesa N fez um pedido", com som). Quando a cozinha define o tempo, o pedido desce como "Iniciado", sem piscar, e sai de Avisos quando fica pronto. Coluna "Prontos" (Pedido N, Mesa M, primeiro nome). Prontos em ordem de chegada: o mais recente no centro, piscando; os que ficaram prontos ao mesmo tempo (até 15 s de diferença) aparecem juntos; até 3 anteriores menores embaixo. Atualiza em tempo real, com som opcional, tela cheia e modo claro/escuro. Os chamados de garçom aparecem só no painel.
+- **Descrição:** Tela para TV/monitor com duas colunas — "Avisos" e "Prontos". Em Avisos, no topo e piscando, ficam os chamados de garçom ("Mesa N solicita garçom", saem só com o botão Atendido) e os pedidos que acabaram de chegar ("Mesa N fez um pedido", com som). Quando a cozinha define o tempo, o pedido desce como "Iniciado", sem piscar, e sai de Avisos quando fica pronto. Coluna "Prontos" (Pedido N, Mesa M, primeiro nome). Prontos em ordem de chegada: o mais recente no centro, piscando; os que ficaram prontos ao mesmo tempo (até 15 s de diferença) aparecem juntos; até 3 anteriores menores embaixo. Atualiza em tempo real, com som opcional, tela cheia e modo claro/escuro. Os chamados de garçom aparecem só no painel. No rodapé ficam as mesas livres e ocupadas (RF-023).
 - **Ator(es):** Clientes no salão, garçons
 - **Regras de negócio relacionadas:** RN-012
 - **Critérios de aceite:**
@@ -191,19 +191,19 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
 - **Critérios de aceite:** formato validado pelo conteúdo do arquivo no backend; só o papel cozinha envia; arquivos ficam em
   `dados/imagens/` e sobrevivem a reinícios.
 
-## RF-023 — Atendimento das mesas
+## RF-023 — Mesas livres e ocupadas no painel
 
-- **Descrição:** Tela `/atendimento` com todas as mesas cadastradas, numeradas em quadrados pequenos centralizados.
-  Cor da mesa: **verde** livre e **vermelha** ocupada. Ao tocar numa mesa, o garçom marca a mesa como livre ou
-  ocupada. Quando o cliente chama o garçom
-  (RF-007), a mesa pisca na cor em que está e a janela da mesa mostra o botão "Atendido", que encerra o chamado também
-  no painel. Atualiza em tempo real, com som opcional.
+- **Descrição:** No rodapé do painel (`/painel`, tela 3), abaixo das colunas Avisos e Prontos, ficam todas as mesas
+  cadastradas, numeradas, 7 por linha e centralizadas, para ver pedidos e mesas numa única tela. Cor da mesa:
+  **verde** livre e **vermelha** ocupada. Ao tocar numa mesa, o garçom marca a mesa como livre ou ocupada. Quando o
+  cliente chama o garçom (RF-007), a mesa pisca na cor em que está e a janela da mesa mostra o botão "Atendido", o
+  mesmo da coluna Avisos. Atualiza em tempo real. O antigo endereço `/atendimento` leva ao painel.
 - **Ator(es):** Garçons e cozinha (senha do painel ou da cozinha)
 - **Regras de negócio relacionadas:** RN-008, RN-013
 - **Critérios de aceite:**
   - [x] A quantidade de mesas na tela é a das mesas cadastradas em Mesas e QR Codes.
   - [x] Pedido feito numa mesa livre deixa a mesa vermelha (ocupada) sozinho.
-  - [x] O token do QR Code da mesa não aparece na tela de atendimento.
+  - [x] O token do QR Code da mesa não aparece no painel.
 
 ## RF-024 — Configurar a comanda impressa
 

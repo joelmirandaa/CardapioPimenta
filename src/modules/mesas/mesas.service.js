@@ -12,7 +12,7 @@ function atendimentoDe(mesa) {
   return mesa.atendimento ?? { situacao: 'livre', desde: null };
 }
 
-/** Dados da mesa para a tela de atendimento, sem o token do QR Code. */
+/** Dados da mesa para as mesas do painel, sem o token do QR Code. */
 function visaoAtendimento(mesa) {
   const { situacao, desde } = atendimentoDe(mesa);
 
@@ -107,7 +107,7 @@ class MesasService {
     this.store.salvar();
   }
 
-  /** Muda a situação da mesa na tela de atendimento: livre ou ocupada (RF-023). */
+  /** Muda a situação da mesa pelo painel: livre ou ocupada (RF-023). */
   atualizarAtendimento(numero, situacao) {
     const mesa = this.buscar(numero);
 

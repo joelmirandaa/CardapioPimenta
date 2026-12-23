@@ -42,7 +42,6 @@ const STATUS_PAINEL = new Set(['recebido', 'em_espera', 'em_preparo', 'pronto', 
 const AREAS_RESTRITAS = [
   { prefixo: '/cozinha', papeis: ['cozinha'] },
   { prefixo: '/painel', papeis: ['painel'] },
-  { prefixo: '/atendimento', papeis: ['painel'] },
 ];
 
 /** Texto do QR Code de Wi-Fi ("WIFI:T:WPA;S:rede;P:senha;;"), com \ ; , : " escapados. Sem senha = rede aberta. */
@@ -102,19 +101,19 @@ function criarApp(config) {
   function publicarChamado(chamado) {
     eventos.publicar(
       (canal) =>
-        canal === 'cozinha' || canal === 'painel' || canal === 'atendimento' || canal === `mesa:${chamado.mesa}`,
+        canal === 'cozinha' || canal === 'painel' || canal === `mesa:${chamado.mesa}`,
       'chamado',
       chamado,
     );
   }
 
   function publicarMesa(mesa) {
-    eventos.publicar((canal) => canal === 'atendimento', 'mesa', visaoAtendimento(mesa));
+    eventos.publicar((canal) => canal === 'painel', 'mesa', visaoAtendimento(mesa));
   }
 
-  /** Mesa criada ou removida: a tela de atendimento recarrega a lista. */
+  /** Mesa criada ou removida: o painel recarrega a lista de mesas. */
   function avisarMesasAlteradas() {
-    eventos.publicar((canal) => canal === 'atendimento', 'mesas', { atualizado: true });
+    eventos.publicar((canal) => canal === 'painel', 'mesas', { atualizado: true });
   }
 
   const rotas = new Roteador();
@@ -219,7 +218,11 @@ function criarApp(config) {
       .filter((pedido) => STATUS_PAINEL.has(pedido.status))
       .map(visaoPainel);
 
-    enviarJson(res, 200, { pedidos: lista, chamados: chamados.listarAbertos() });
+    enviarJson(res, 200, {
+      pedidos: lista,
+      chamados: chamados.listarAbertos(),
+      mesas: mesas.listar().map(visaoAtendimento),
+    });
   });
 
   rotas.get('/api/eventos/painel', ({ req, res, ip }) => {
@@ -236,19 +239,8 @@ function criarApp(config) {
     enviarJson(res, 200, chamado);
   });
 
-  // ---------- Atendimento das mesas (tela 4, RF-023) ----------
-
-  rotas.get('/api/atendimento', ({ req, res, ip }) => {
-    auth.exigir(req, ip, ['painel']);
-    enviarJson(res, 200, { mesas: mesas.listar().map(visaoAtendimento), chamados: chamados.listarAbertos() });
-  });
-
-  rotas.get('/api/eventos/atendimento', ({ req, res, ip }) => {
-    auth.exigir(req, ip, ['painel']);
-    eventos.conectar(req, res, 'atendimento');
-  });
-
-  rotas.patch('/api/atendimento/mesas/:numero', async (ctx) => {
+  // Mesas livres e ocupadas, no rodapé do painel (RF-023).
+  rotas.patch('/api/painel/mesas/:numero', async (ctx) => {
     auth.exigir(ctx.req, ctx.ip, ['painel']);
 
     const { situacao } = await lerJson(ctx.req);
@@ -495,6 +487,13 @@ function criarApp(config) {
   // ---------- Páginas ----------
 
   function servirPagina(req, res, caminho, ip) {
+    // A tela de atendimento virou parte do painel: endereço antigo continua funcionando.
+    if (caminho === '/atendimento') {
+      redirecionar(res, '/painel');
+
+      return;
+    }
+
     const area = AREAS_RESTRITAS.find(
       (item) => caminho === item.prefixo || caminho.startsWith(`${item.prefixo}/`),
     );
@@ -523,7 +522,6 @@ function criarApp(config) {
       '/cozinha': 'cozinha/index.html',
       '/cozinha/qrcodes': 'cozinha/qrcodes.html',
       '/painel': 'painel/index.html',
-      '/atendimento': 'atendimento/index.html',
     };
 
     const imagem = /^\/imagens\/(\d+)$/.exec(caminho);

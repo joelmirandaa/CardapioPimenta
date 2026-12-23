@@ -8,12 +8,21 @@ const STATUS_INICIADOS = ['em_espera', 'em_preparo'];
 const JANELA_SIMULTANEOS_MS = 15000;
 const MAXIMO_ANTERIORES = 3;
 
+/** Cor da mesa no rodapé: verde livre, vermelha ocupada (RF-023). */
+const CORES_MESA = {
+  livre: { classe: 'livre', texto: 'Livre' },
+  ocupada: { classe: 'ocupada', texto: 'Ocupada' },
+};
+
 const estado = {
   pedidos: new Map(),
   chamados: new Map(),
+  mesas: new Map(),
+  mesaAberta: null,
 };
 
 const $ = (seletor) => document.querySelector(seletor);
+const dialogoMesa = $('#dialogo-mesa');
 
 function htmlPronto(pedido, classe) {
   return `
@@ -99,9 +108,112 @@ function renderizarAvisos() {
     : '<p class="painel-vazio">Nenhum aviso.</p>';
 }
 
+// ---------- Mesas (rodapé) ----------
+
+function corDaMesa(mesa) {
+  return mesa.situacao === 'livre' ? CORES_MESA.livre : CORES_MESA.ocupada;
+}
+
+function chamadoDaMesa(numero) {
+  return [...estado.chamados.values()].find((chamado) => chamado.mesa === numero && chamado.status === 'aberto');
+}
+
+function renderizarMesas() {
+  const mesas = [...estado.mesas.values()].sort((a, b) => a.numero - b.numero);
+  const contagem = { livre: 0, ocupada: 0 };
+
+  $('#mesas').innerHTML = mesas.length
+    ? mesas
+      .map((mesa) => {
+        const cor = corDaMesa(mesa);
+        const chamou = Boolean(chamadoDaMesa(mesa.numero));
+
+        contagem[cor.classe] += 1;
+
+        return `
+          <button class="mesa ${cor.classe}${chamou ? ' chamando' : ''}" type="button" data-mesa="${mesa.numero}"
+            aria-label="Mesa ${mesa.numero}: ${cor.texto}${chamou ? ', chamou o garçom' : ''}">
+            <span class="mesa-numero">${mesa.numero}</span>
+            <span class="mesa-situacao">${chamou ? 'Chamou' : cor.texto}</span>
+          </button>`;
+      })
+      .join('')
+    : '<p class="painel-vazio">Nenhuma mesa cadastrada.</p>';
+
+  $('#qtd-livre').textContent = contagem.livre;
+  $('#qtd-ocupada').textContent = contagem.ocupada;
+}
+
+function renderizarDialogoMesa() {
+  const mesa = estado.mesas.get(estado.mesaAberta);
+
+  if (!mesa) {
+    dialogoMesa.close();
+
+    return;
+  }
+
+  const cor = corDaMesa(mesa);
+  const chamado = chamadoDaMesa(mesa.numero);
+  const livre = mesa.situacao === 'livre';
+
+  $('#dialogo-titulo').textContent = `Mesa ${mesa.numero}`;
+  $('#dialogo-situacao').className = `dialogo-situacao ${cor.classe}`;
+  $('#dialogo-situacao').textContent = livre
+    ? 'Livre'
+    : `Ocupada${mesa.desde ? ` há ${minutosDesde(mesa.desde)} min` : ''}`;
+  $('#dialogo-chamado').hidden = !chamado;
+
+  if (chamado) {
+    $('#dialogo-chamado-texto').textContent = `Chamou o garçom há ${minutosDesde(chamado.criadoEm)} min`;
+  }
+
+  dialogoMesa.querySelector('[data-acao="livre"]').setAttribute('aria-pressed', String(livre));
+  dialogoMesa.querySelector('[data-acao="ocupada"]').setAttribute('aria-pressed', String(!livre));
+}
+
+function abrirMesa(numero) {
+  estado.mesaAberta = numero;
+  $('#dialogo-erro').textContent = '';
+  renderizarDialogoMesa();
+  dialogoMesa.showModal();
+}
+
+async function executarAcaoMesa(acao) {
+  const numero = estado.mesaAberta;
+
+  $('#dialogo-erro').textContent = '';
+
+  try {
+    if (acao === 'atendido') {
+      const chamado = chamadoDaMesa(numero);
+
+      if (chamado) {
+        receberChamado(await api(`/api/chamados/${chamado.id}/atender`, { method: 'PATCH' }));
+      }
+
+      return;
+    }
+
+    receberMesa(await api(`/api/painel/mesas/${numero}`, { method: 'PATCH', corpo: { situacao: acao } }));
+  } catch (erro) {
+    $('#dialogo-erro').textContent = erro.message;
+  }
+}
+
+function receberMesa(mesa) {
+  estado.mesas.set(mesa.numero, mesa);
+  renderizar();
+}
+
 function renderizar() {
   renderizarProntos();
   renderizarAvisos();
+  renderizarMesas();
+
+  if (dialogoMesa.open) {
+    renderizarDialogoMesa();
+  }
 }
 
 function receberPedido(pedido) {
@@ -136,6 +248,7 @@ async function sincronizar() {
 
     estado.pedidos = new Map(dados.pedidos.map((pedido) => [pedido.id, pedido]));
     estado.chamados = new Map(dados.chamados.map((chamado) => [chamado.id, chamado]));
+    estado.mesas = new Map(dados.mesas.map((mesa) => [mesa.numero, mesa]));
     renderizar();
   } catch (erro) {
     if (erro.status === 401 || erro.status === 403) {
@@ -157,6 +270,32 @@ function iniciar() {
     }
   });
 
+  $('#mesas').addEventListener('click', (evento) => {
+    const botao = evento.target.closest('[data-mesa]');
+
+    if (botao) {
+      abrirMesa(Number(botao.dataset.mesa));
+    }
+  });
+
+  dialogoMesa.addEventListener('click', (evento) => {
+    const acao = evento.target.closest('[data-acao]')?.dataset.acao;
+
+    if (acao) {
+      executarAcaoMesa(acao);
+    } else if (evento.target === dialogoMesa) {
+      // Toque fora da caixa fecha.
+      dialogoMesa.close();
+    }
+  });
+
+  // O evento close chega depois: se outra mesa já foi aberta nesse meio-tempo, não pode apagar a escolha dela.
+  dialogoMesa.addEventListener('close', () => {
+    if (!dialogoMesa.open) {
+      estado.mesaAberta = null;
+    }
+  });
+
   $('#botao-som').addEventListener('click', async () => {
     await ativarSom();
     tocar([880]);
@@ -173,7 +312,7 @@ function iniciar() {
 
   ouvirEventos(
     '/api/eventos/painel',
-    { pedido: receberPedido, chamado: receberChamado },
+    { pedido: receberPedido, chamado: receberChamado, mesa: receberMesa, mesas: sincronizar },
     {
       aoConectar: sincronizar,
       aoMudarConexao: (conectado) => $('#indicador-conexao').classList.toggle('conectado', conectado),

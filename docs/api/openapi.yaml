@@ -110,15 +110,15 @@ paths:
     get:
       tags: [Painel]
       security: [{ sessao: [] }]
-      summary: Pedidos em preparo/prontos/indo para a mesa e chamados abertos
+      summary: Pedidos em preparo/prontos/indo para a mesa, chamados abertos e mesas (livre ou ocupada)
       responses:
-        '200': { description: '{ pedidos, chamados }' }
+        '200': { description: '{ pedidos, chamados, mesas: [{ numero, situacao, desde }] }' }
         '401': { $ref: '#/components/responses/Erro' }
   /eventos/painel:
     get:
       tags: [Painel]
       security: [{ sessao: [] }]
-      summary: Stream SSE do painel
+      summary: Stream SSE do painel (eventos pedido, chamado, mesa e mesas)
       responses:
         '200': { description: text/event-stream }
   /chamados/{id}/atender:
@@ -129,40 +129,11 @@ paths:
       parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
       responses:
         '200': { description: Chamado atualizado }
-  /atendimento:
-    get:
-      tags: [Atendimento]
-      security: [{ sessao: [] }]
-      summary: Mesas com a situação (livre ou ocupada) e chamados abertos (painel ou cozinha)
-      responses:
-        '200':
-          description: Mesas e chamados
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  mesas:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        numero: { type: integer }
-                        situacao: { type: string, enum: [livre, ocupada] }
-                        desde: { type: string, format: date-time, nullable: true }
-                  chamados: { type: array, items: { type: object } }
-  /eventos/atendimento:
-    get:
-      tags: [Atendimento]
-      security: [{ sessao: [] }]
-      summary: Tempo real (SSE) com os eventos mesa, mesas e chamado
-      responses:
-        '200': { description: Fluxo de eventos, content: { text/event-stream: {} } }
-  /atendimento/mesas/{numero}:
+  /painel/mesas/{numero}:
     patch:
-      tags: [Atendimento]
+      tags: [Painel]
       security: [{ sessao: [] }]
-      summary: Marca a mesa como livre ou ocupada
+      summary: Marca a mesa como livre ou ocupada (rodapé do painel, painel ou cozinha)
       parameters: [{ $ref: '#/components/parameters/Numero' }]
       requestBody:
         content:

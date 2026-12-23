@@ -339,14 +339,22 @@ describe('API', () => {
     assert.equal((await fetch(`${base}/imagens/1`)).status, 404);
   });
 
-  it('RF-023: atendimento mostra as mesas, pedido ocupa a mesa e garçom libera', async () => {
+  it('RF-023: painel mostra as mesas, pedido ocupa a mesa e garçom libera', async () => {
     const situacaoDa12 = async () =>
-      (await requisitar(base, '/api/atendimento', { cookie: cookiePainel })).dados.mesas.find((m) => m.numero === 12);
+      (await requisitar(base, '/api/painel', { cookie: cookiePainel })).dados.mesas.find((m) => m.numero === 12);
     const alterar = (corpo, cookie = cookiePainel) =>
-      requisitar(base, '/api/atendimento/mesas/12', { method: 'PATCH', corpo, cookie });
+      requisitar(base, '/api/painel/mesas/12', { method: 'PATCH', corpo, cookie });
 
-    assert.equal((await requisitar(base, '/api/atendimento')).status, 401);
-    assert.equal((await requisitar(base, '/atendimento')).status, 302);
+    assert.equal(
+      (await requisitar(base, '/api/painel/mesas/12', { method: 'PATCH', corpo: { situacao: 'ocupada' } })).status,
+      401,
+    );
+
+    // A antiga tela /atendimento virou parte do painel.
+    const antiga = await requisitar(base, '/atendimento');
+
+    assert.equal(antiga.status, 302);
+    assert.equal(antiga.cabecalhos.get('location'), '/painel');
     assert.deepEqual(await situacaoDa12(), { numero: 12, situacao: 'livre', desde: null });
 
     // RN-013: pedido numa mesa livre deixa a mesa ocupada (vermelha).
@@ -363,14 +371,14 @@ describe('API', () => {
     assert.equal(liberada.status, 200);
     assert.deepEqual(Object.keys(liberada.dados).sort(), ['desde', 'numero', 'situacao']);
     assert.equal(liberada.dados.situacao, 'livre');
-    assert.equal((await requisitar(base, '/api/atendimento/mesas/999', {
+    assert.equal((await requisitar(base, '/api/painel/mesas/999', {
       method: 'PATCH', corpo: { situacao: 'ocupada' }, cookie: cookiePainel,
     })).status, 404);
   });
 
-  it('RF-023: chamado de garçom aparece no atendimento e sai ao marcar Atendido', async () => {
+  it('RF-023: chamado de garçom aparece nas mesas do painel e sai ao marcar Atendido', async () => {
     const chamado = await requisitar(base, `/api/mesas/11/chamados?t=${await tokenDaMesa(11)}`, { method: 'POST' });
-    const abertos = async () => (await requisitar(base, '/api/atendimento', { cookie: cookiePainel })).dados.chamados;
+    const abertos = async () => (await requisitar(base, '/api/painel', { cookie: cookiePainel })).dados.chamados;
 
     assert.ok((await abertos()).some((item) => item.mesa === 11));
 

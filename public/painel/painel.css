@@ -54,7 +54,7 @@ body {
   grid-template-columns: 1fr 2fr;
   gap: 20px;
   min-height: 0;
-  padding: 20px 28px;
+  padding: 14px 28px;
 }
 
 @media (max-width: 800px) {
@@ -282,6 +282,240 @@ body {
   text-align: center;
 }
 
+/* ---------- Mesas (rodapé, RF-023) ---------- */
+
+.livre {
+  --cor-mesa: var(--cor-sucesso);
+}
+
+.ocupada {
+  --cor-mesa: var(--cor-erro);
+}
+
+.painel-mesas {
+  padding: 0 28px 16px;
+}
+
+.painel-mesas-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 24px;
+  margin-bottom: 10px;
+}
+
+.painel-mesas h2 {
+  margin: 0;
+  color: var(--cor-dourado);
+  font-size: clamp(20px, 2vw, 30px);
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--cor-texto-secundario);
+  font-size: clamp(13px, 1.1vw, 16px);
+}
+
+.legenda li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.legenda strong {
+  color: var(--cor-texto);
+}
+
+.legenda-cor {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--cor-mesa, transparent);
+}
+
+.legenda-cor.chamando {
+  border: 2px dashed var(--cor-texto);
+  animation: piscar-mesa 1s ease-in-out infinite;
+}
+
+/* 7 mesas por linha, baixas o bastante para caber com as colunas na mesma tela; a última linha fica centralizada. */
+.mesas {
+  --por-linha: 7;
+  --vao: 12px;
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--vao);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.mesa {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: calc((100% - (var(--por-linha) - 1) * var(--vao)) / var(--por-linha));
+  height: clamp(58px, 9.5vh, 110px);
+  border: 3px solid var(--cor-mesa-borda, transparent);
+  border-radius: var(--raio-m);
+  background: var(--cor-mesa);
+  color: var(--texto-sobre-cor);
+  font: inherit;
+  cursor: pointer;
+  transition: transform var(--duracao);
+}
+
+.mesa:active {
+  transform: scale(0.96);
+}
+
+.mesa:focus-visible {
+  outline: 3px solid var(--cor-dourado);
+  outline-offset: 3px;
+}
+
+.mesa-numero {
+  font-size: clamp(26px, 4vh, 46px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mesa-situacao {
+  font-size: clamp(11px, 1.4vh, 15px);
+  font-weight: 700;
+}
+
+/* Chamou o garçom: pisca na cor em que a mesa está. */
+.mesa.chamando {
+  --cor-mesa-borda: var(--cor-texto);
+
+  animation: piscar-mesa 1s ease-in-out infinite;
+}
+
+@keyframes piscar-mesa {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 800px) {
+  .painel-mesas {
+    padding: 0 12px 16px;
+  }
+
+  .mesas {
+    --por-linha: 4;
+  }
+
+  .mesa {
+    height: 72px;
+  }
+}
+
+/* ---------- Janela da mesa ---------- */
+
+.dialogo-mesa {
+  width: min(360px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-g);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: var(--sombra);
+}
+
+.dialogo-mesa::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.dialogo-mesa form {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+
+.dialogo-mesa h2 {
+  margin: 0;
+  color: var(--cor-dourado);
+  font-size: 28px;
+}
+
+.dialogo-situacao {
+  display: inline-block;
+  margin: 6px 0 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--cor-mesa);
+  color: var(--texto-sobre-cor);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dialogo-chamado {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--cor-dourado);
+  border-radius: var(--raio-m);
+}
+
+/* O display: grid acima anularia o atributo hidden. */
+.dialogo-chamado[hidden] {
+  display: none;
+}
+
+.dialogo-chamado p {
+  margin: 0;
+  color: var(--cor-dourado);
+  font-weight: 700;
+  text-align: center;
+}
+
+.dialogo-mesa fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.dialogo-mesa legend {
+  margin-bottom: 6px;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+}
+
+/* Botão da opção: borda na cor dela; preenchido quando é a situação atual. */
+.opcao {
+  border: 2px solid var(--cor-mesa);
+  background: transparent;
+}
+
+.opcao[aria-pressed="true"] {
+  background: var(--cor-mesa);
+  color: var(--texto-sobre-cor);
+}
+
+.dialogo-erro {
+  margin: 0;
+  color: var(--cor-erro);
+  font-size: 14px;
+  text-align: center;
+}
+
+.dialogo-erro:empty {
+  display: none;
+}
+
 @keyframes piscar {
   50% {
     opacity: 0.55;
@@ -293,5 +527,11 @@ body {
   .pronto.destaque,
   .aviso-painel {
     animation: none;
+  }
+
+  /* Sem animação: a mesa que chamou ganha borda tracejada grossa para continuar visível. */
+  .mesa.chamando {
+    border-style: dashed;
+    border-width: 5px;
   }
 }

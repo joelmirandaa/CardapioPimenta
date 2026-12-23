@@ -12,9 +12,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Configurações → "Comanda impressa" (RF-024): taxa de serviço do garçom, taxa de cartão (só no cartão) e desconto
   no Pix (só no Pix), cada um com liga/desliga e porcentagem, mais endereço, telefone, CNPJ e mensagem de rodapé. A
   comanda impressa mostra subtotal, taxas e total a pagar; o total do cliente no celular não muda (RN-014).
-- Tela de atendimento das mesas (`/atendimento`, RF-023): mesas numeradas em verde (livre) e vermelho (ocupada), com
-  botões livre/ocupada. Pedido novo deixa a mesa livre ocupada (RN-013); chamado de garçom faz a mesa piscar na cor
-  dela, com botão "Atendido" sincronizado com o painel.
+- Mesas no rodapé do painel (RF-023): todas as mesas numeradas em verde (livre) e vermelho (ocupada), 7 por linha,
+  com botões livre/ocupada, para ver pedidos e mesas numa única tela. Pedido novo deixa a mesa livre ocupada
+  (RN-013); chamado de garçom faz a mesa piscar na cor dela, com botão "Atendido". O endereço `/atendimento` leva ao
+  painel.
 - Aba "Editar cardápio" na cozinha: criar pratos novos e editar nome, preço, ingredientes, descrição e foto (RF-018).
   O cardápio do cliente se atualiza sozinho.
 - Tempo manual na cozinha: digitar os minutos ("Definir") e somar tempo ao prazo (+5′, +10′, +15′ ou "Somar").
