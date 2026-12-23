@@ -281,9 +281,33 @@ async function executarAcao(id, caminho, corpo) {
   }
 }
 
-function imprimirComanda(pedido) {
+/** Valor com sinal para o desconto (ex.: "- R$ 1,60"). */
+function valorDaLinha(centavos) {
+  return centavos < 0 ? `- ${reais(-centavos)}` : reais(centavos);
+}
+
+/** Imprime com os valores calculados no servidor: taxas, desconto, dados da loja e rodapé (RF-024). */
+async function imprimirComanda(pedido) {
+  let comanda;
+
+  try {
+    comanda = await api(`/api/cozinha/pedidos/${pedido.id}/comanda`);
+  } catch (erro) {
+    mostrarToast(erro.message);
+
+    return;
+  }
+
+  const { loja } = comanda;
+  const linhaValor = (rotulo, valor, classe = '') =>
+    `<p class="comanda-linha ${classe}"><span>${escapar(rotulo)}</span><span>${valor}</span></p>`;
+
   $('#comanda-impressao').innerHTML = `
     <h1>Pastel do Pimenta</h1>
+    ${loja.endereco ? `<p class="comanda-loja">${escapar(loja.endereco)}</p>` : ''}
+    ${loja.telefone ? `<p class="comanda-loja">Tel.: ${escapar(loja.telefone)}</p>` : ''}
+    ${loja.cnpj ? `<p class="comanda-loja">CNPJ: ${escapar(loja.cnpj)}</p>` : ''}
+    <hr>
     <p class="comanda-destaque">PEDIDO #${pedido.numero} · MESA ${pedido.mesa}</p>
     <p>${new Date(pedido.criadoEm).toLocaleString('pt-BR')}</p>
     ${pedido.cliente ? `<p>Cliente: ${escapar(pedido.cliente)}</p>` : ''}
@@ -291,7 +315,10 @@ function imprimirComanda(pedido) {
     <ul>${htmlItens(pedido)}</ul>
     <hr>
     <p>Pagamento: ${NOMES_PAGAMENTO[pedido.pagamento]}</p>
-    <p class="comanda-destaque">TOTAL ${reais(pedido.total)}</p>`;
+    ${comanda.linhas.length ? linhaValor('Subtotal', reais(comanda.subtotal)) : ''}
+    ${comanda.linhas.map((linha) => linhaValor(linha.rotulo, valorDaLinha(linha.valor))).join('')}
+    ${linhaValor('TOTAL', reais(comanda.total), 'comanda-destaque')}
+    ${comanda.rodape ? `<hr><p class="comanda-rodape">${escapar(comanda.rodape)}</p>` : ''}`;
   window.print();
 }
 
@@ -684,9 +711,53 @@ async function carregarConfiguracoes() {
     ),
   ].join('');
   $('#endereco-em-uso').textContent = `Em uso agora: ${dados.enderecoEmUso}`;
+  preencherComanda(dados.comanda);
+}
+
+function preencherComanda(comanda) {
+  $('#servico-ativa').checked = comanda.taxaServico.ativa;
+  $('#servico-percentual').value = comanda.taxaServico.percentual;
+  $('#cartao-ativa').checked = comanda.taxaCartao.ativa;
+  $('#cartao-percentual').value = comanda.taxaCartao.percentual;
+  $('#pix-ativo').checked = comanda.descontoPix.ativo;
+  $('#pix-percentual').value = comanda.descontoPix.percentual;
+  $('#loja-endereco').value = comanda.loja.endereco;
+  $('#loja-telefone').value = comanda.loja.telefone;
+  $('#loja-cnpj').value = comanda.loja.cnpj;
+  $('#comanda-rodape').value = comanda.rodape;
 }
 
 function configurarConfiguracoes() {
+  $('#form-comanda').addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    $('#msg-comanda').textContent = '';
+
+    // Campo vazio vira 0; a validação dos valores é feita no servidor.
+    const percentual = (seletor) => Number($(seletor).value || 0);
+
+    try {
+      const comanda = await api('/api/cozinha/configuracoes/comanda', {
+        method: 'PUT',
+        corpo: {
+          taxaServico: { ativa: $('#servico-ativa').checked, percentual: percentual('#servico-percentual') },
+          taxaCartao: { ativa: $('#cartao-ativa').checked, percentual: percentual('#cartao-percentual') },
+          descontoPix: { ativo: $('#pix-ativo').checked, percentual: percentual('#pix-percentual') },
+          loja: {
+            endereco: $('#loja-endereco').value,
+            telefone: $('#loja-telefone').value,
+            cnpj: $('#loja-cnpj').value,
+          },
+          rodape: $('#comanda-rodape').value,
+        },
+      });
+
+      preencherComanda(comanda);
+      mostrarToast('Comanda salva.');
+    } catch (erro) {
+      $('#msg-comanda').textContent = erro.message;
+    }
+  });
+
   $('#form-config').addEventListener('submit', async (evento) => {
     evento.preventDefault();
     $('#msg-config').textContent = '';

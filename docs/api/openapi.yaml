@@ -387,6 +387,43 @@ paths:
                 enderecoBase: { type: string, example: 'http://192.168.0.10:3000' }
       responses:
         '200': { description: Configurações salvas }
+  /cozinha/configuracoes/comanda:
+    put:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Opções da comanda impressa (só os campos enviados mudam)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                taxaServico: { $ref: '#/components/schemas/OpcaoPercentualAtiva' }
+                taxaCartao: { $ref: '#/components/schemas/OpcaoPercentualAtiva' }
+                descontoPix:
+                  type: object
+                  properties:
+                    ativo: { type: boolean }
+                    percentual: { type: number, minimum: 0, maximum: 50 }
+                loja:
+                  type: object
+                  properties:
+                    endereco: { type: string, maxLength: 120 }
+                    telefone: { type: string, maxLength: 30 }
+                    cnpj: { type: string, maxLength: 20 }
+                rodape: { type: string, maxLength: 200 }
+      responses:
+        '200': { description: Comanda salva }
+        '400': { $ref: '#/components/responses/Erro' }
+  /cozinha/pedidos/{id}/comanda:
+    get:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Valores da comanda impressa do pedido (subtotal, taxas, total), dados da loja e rodapé
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Comanda calculada }
+        '404': { $ref: '#/components/responses/Erro' }
   /cozinha/senhas:
     put:
       tags: [Cozinha]
@@ -432,6 +469,11 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Erro' }
   schemas:
+    OpcaoPercentualAtiva:
+      type: object
+      properties:
+        ativa: { type: boolean }
+        percentual: { type: number, minimum: 0, maximum: 50, description: Até duas casas decimais }
     Status:
       type: string
       enum: [recebido, em_espera, em_preparo, pronto, indo_para_mesa, entregue, cancelado]

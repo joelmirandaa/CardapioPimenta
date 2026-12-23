@@ -442,6 +442,59 @@
   font-size: 20px;
 }
 
+/* Comanda: liga/desliga à esquerda, porcentagem à direita. */
+.cartao-config h3 {
+  margin: 4px 0 0;
+  color: var(--cor-dourado);
+  font-size: 16px;
+}
+
+.opcao-taxa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+}
+
+.opcao-taxa-liga {
+  display: flex;
+  flex: 1 1 180px;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.opcao-taxa-liga input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--cor-primaria);
+}
+
+.opcao-taxa-liga small {
+  display: block;
+  color: var(--cor-texto-secundario);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.opcao-taxa-valor {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 700;
+}
+
+.opcao-taxa-valor .entrada {
+  width: 90px;
+}
+
 .ajuda {
   margin: 0;
   color: var(--cor-texto-secundario);
@@ -501,6 +554,23 @@
   .comanda-destaque {
     font-size: 14pt;
     font-weight: 700;
+  }
+
+  .comanda-impressao p {
+    margin: 2px 0;
+  }
+
+  .comanda-loja,
+  .comanda-rodape {
+    font-size: 10pt;
+    text-align: center;
+  }
+
+  /* Rótulo à esquerda e valor à direita, como cupom. */
+  .comanda-linha {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
   }
 }
 

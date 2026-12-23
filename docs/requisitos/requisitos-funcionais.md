@@ -32,6 +32,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 | RF-021 | Pagamento online (Pix/cartão integrados) | Pagamentos | Won't | — |
 | RF-022 | Foto de cada item do cardápio | Cardápio · Telas 1 e 2 | Should | Concluído |
 | RF-023 | Atendimento das mesas (livre, ocupada, paga, chamado) | Mesas · Tela 4 | Should | Concluído |
+| RF-024 | Configurar a comanda impressa (taxas, desconto, dados da loja, rodapé) | Configurações · Tela 2 | Should | Concluído |
 
 ---
 
@@ -160,7 +161,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 
 ## RF-014 — Imprimir comanda
 
-- **Descrição:** Botão "Comanda" imprime o pedido em formato de cupom (72 mm) pelo diálogo de impressão do navegador.
+- **Descrição:** Botão "Comanda" imprime o pedido em formato de cupom (72 mm) pelo diálogo de impressão do navegador, com as taxas, o desconto, os dados da loja e o rodapé configurados (RF-024).
 
 ## RF-015 — Alertas sonoros
 
@@ -204,6 +205,19 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
   - [x] Pedido feito numa mesa livre deixa a mesa amarela sozinho.
   - [x] Liberar a mesa zera o pagamento; mesa livre não pode ser marcada como paga.
   - [x] O token do QR Code da mesa não aparece na tela de atendimento.
+
+## RF-024 — Configurar a comanda impressa
+
+- **Descrição:** Em Configurações, a área "Comanda impressa" liga/desliga e define a porcentagem da taxa de serviço
+  (garçom), da taxa de cartão e do desconto no Pix, e guarda endereço, telefone e CNPJ da loja e uma mensagem de
+  rodapé. A comanda impressa (RF-014) mostra os dados da loja no topo, subtotal, cada taxa ou desconto, o total a
+  pagar e o rodapé.
+- **Ator(es):** Cozinha / administrador
+- **Regras de negócio relacionadas:** RN-003, RN-014
+- **Critérios de aceite:**
+  - [x] As taxas aparecem só na comanda impressa; o total que o cliente vê no celular não muda.
+  - [x] Taxa de cartão só em pedido pago com cartão; desconto só em pedido pago com Pix.
+  - [x] Porcentagens de 0 a 50%, com até duas casas decimais, validadas no servidor.
 
 ## RF-020 e RF-021 — Fora do escopo
 

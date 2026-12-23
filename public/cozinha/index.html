@@ -159,6 +159,69 @@
           <button class="botao botao-primario" type="submit">Salvar configurações</button>
         </form>
 
+        <form id="form-comanda" class="cartao-config">
+          <h2>Comanda impressa</h2>
+          <p class="ajuda">As taxas aparecem só na comanda impressa. O cliente continua vendo no celular o valor dos itens.</p>
+
+          <fieldset class="opcao-taxa">
+            <label class="opcao-taxa-liga">
+              <input id="servico-ativa" type="checkbox">
+              <span>Taxa de serviço (garçom)</span>
+            </label>
+            <label class="opcao-taxa-valor">
+              <input id="servico-percentual" class="entrada" type="number" min="0" max="50" step="0.01" inputmode="decimal"
+                aria-label="Porcentagem da taxa de serviço">
+              %
+            </label>
+          </fieldset>
+
+          <fieldset class="opcao-taxa">
+            <label class="opcao-taxa-liga">
+              <input id="cartao-ativa" type="checkbox">
+              <span>Taxa de cartão <small>Só no pagamento com cartão</small></span>
+            </label>
+            <label class="opcao-taxa-valor">
+              <input id="cartao-percentual" class="entrada" type="number" min="0" max="50" step="0.01" inputmode="decimal"
+                aria-label="Porcentagem da taxa de cartão">
+              %
+            </label>
+          </fieldset>
+
+          <fieldset class="opcao-taxa">
+            <label class="opcao-taxa-liga">
+              <input id="pix-ativo" type="checkbox">
+              <span>Desconto no Pix <small>Só no pagamento com Pix</small></span>
+            </label>
+            <label class="opcao-taxa-valor">
+              <input id="pix-percentual" class="entrada" type="number" min="0" max="50" step="0.01" inputmode="decimal"
+                aria-label="Porcentagem do desconto no Pix">
+              %
+            </label>
+          </fieldset>
+
+          <h3>Dados da loja no topo</h3>
+          <div class="campo">
+            <label for="loja-endereco">Endereço</label>
+            <input id="loja-endereco" class="entrada" maxlength="120" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="loja-telefone">Telefone</label>
+            <input id="loja-telefone" class="entrada" maxlength="30" autocomplete="off" inputmode="tel">
+          </div>
+          <div class="campo">
+            <label for="loja-cnpj">CNPJ</label>
+            <input id="loja-cnpj" class="entrada" maxlength="20" autocomplete="off">
+          </div>
+
+          <div class="campo">
+            <label for="comanda-rodape">Mensagem no rodapé</label>
+            <textarea id="comanda-rodape" class="entrada" maxlength="200" placeholder="Obrigado, volte sempre!"></textarea>
+          </div>
+
+          <p id="msg-comanda" class="mensagem-erro" role="status"></p>
+          <button class="botao botao-primario" type="submit">Salvar comanda</button>
+        </form>
+
         <form id="form-senha" class="cartao-config">
           <h2>Senhas de acesso</h2>
           <p class="ajuda">A senha da cozinha dá acesso a tudo. A do painel só abre a tela de pedidos prontos.</p>

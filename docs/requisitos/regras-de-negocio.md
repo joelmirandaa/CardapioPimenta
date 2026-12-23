@@ -21,6 +21,7 @@ Políticas, restrições e cálculos que vêm **do negócio**, não da tecnologi
 | RN-011 | Tamanho padrão do pastel | Cardápio | Cardápio físico | Ativa |
 | RN-012 | Painel mostra o mínimo | Painel | Privacidade | Ativa |
 | RN-013 | Pedido ocupa a mesa livre | Mesas | Dono | Ativa |
+| RN-014 | Taxas e desconto da comanda impressa | Pedidos | Dono | Ativa |
 
 ---
 
@@ -88,3 +89,10 @@ Políticas, restrições e cálculos que vêm **do negócio**, não da tecnologi
 - **Descrição:** Quando chega um pedido de uma mesa livre, ela passa a ocupada e não paga (amarela) na tela de
   atendimento. Mesa já ocupada não muda. Liberar a mesa volta o pagamento para "não pago"; mesa livre não pode ser
   marcada como paga.
+
+## RN-014 — Taxas e desconto da comanda impressa
+
+- **Descrição:** Valores calculados no servidor, em centavos e arredondados ao centavo, só para a comanda impressa:
+  taxa de serviço sobre o valor dos itens (em qualquer pagamento, impressa como opcional); desconto no Pix sobre o
+  valor dos itens, só no Pix; taxa de cartão sobre itens + serviço, só no cartão. Total = itens + serviço − desconto +
+  taxa de cartão.

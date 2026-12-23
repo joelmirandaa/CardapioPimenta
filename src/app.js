@@ -23,6 +23,7 @@ const {
 const { CardapioService } = require('./modules/cardapio/cardapio.service');
 const { ImagensService, TAMANHO_MAXIMO_BYTES } = require('./modules/cardapio/imagens.service');
 const { ChamadosService } = require('./modules/chamados/chamados.service');
+const { calcularComanda } = require('./modules/pedidos/comanda');
 const { ConfiguracoesService } = require('./modules/configuracoes/configuracoes.service');
 const { MesasService, visaoAtendimento } = require('./modules/mesas/mesas.service');
 const {
@@ -314,6 +315,16 @@ function criarApp(config) {
     enviarJson(ctx.res, 200, pedido);
   });
 
+  // Comanda para imprimir: valores calculados no servidor com as taxas configuradas (RF-024).
+  rotas.get('/api/cozinha/pedidos/:id/comanda', (ctx) => {
+    exigirCozinha(ctx);
+
+    const pedido = pedidos.buscar(ctx.params.id);
+    const comanda = configuracoes.obterComanda();
+
+    enviarJson(ctx.res, 200, { ...calcularComanda(pedido, comanda), loja: comanda.loja, rodape: comanda.rodape });
+  });
+
   rotas.get('/api/cozinha/mesas', (ctx) => {
     exigirCozinha(ctx);
     enviarJson(
@@ -464,6 +475,11 @@ function criarApp(config) {
 
     eventos.publicar(() => true, 'configuracoes', configuracoes.obterPublicas());
     enviarJson(ctx.res, 200, { ...novas, enderecoEmUso: enderecoBase() });
+  });
+
+  rotas.put('/api/cozinha/configuracoes/comanda', async (ctx) => {
+    exigirCozinha(ctx);
+    enviarJson(ctx.res, 200, configuracoes.atualizarComanda(await lerJson(ctx.req)));
   });
 
   rotas.put('/api/cozinha/senhas', async (ctx) => {

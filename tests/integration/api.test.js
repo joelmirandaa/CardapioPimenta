@@ -382,6 +382,49 @@ describe('API', () => {
     assert.equal((await abertos()).some((item) => item.mesa === 11), false);
   });
 
+  it('RF-024: cozinha configura a comanda e a impressão traz as taxas sem mudar o total do cliente', async () => {
+    const salvar = (corpo, cookie = cookieCozinha) =>
+      requisitar(base, '/api/cozinha/configuracoes/comanda', { method: 'PUT', corpo, cookie });
+
+    assert.equal((await salvar({ rodape: 'x' }, cookiePainel)).status, 403);
+    assert.equal((await salvar({ taxaServico: { ativa: true, percentual: 80 } })).status, 400);
+    assert.equal((await salvar({ loja: { cnpj: 'x'.repeat(21) } })).status, 400);
+
+    const salva = await salvar({
+      taxaServico: { ativa: true, percentual: 10 },
+      taxaCartao: { ativa: true, percentual: 4.99 },
+      loja: { endereco: 'Rua 23 de Novembro', telefone: '(91) 98187-4332' },
+      rodape: 'Obrigado, volte sempre!',
+    });
+
+    assert.equal(salva.status, 200);
+    assert.equal(salva.dados.descontoPix.ativo, false);
+    assert.equal(
+      (await requisitar(base, '/api/cozinha/configuracoes', { cookie: cookieCozinha })).dados.comanda.rodape,
+      'Obrigado, volte sempre!',
+    );
+
+    const criado = await requisitar(base, `/api/mesas/10/pedidos?t=${await tokenDaMesa(10)}`, {
+      method: 'POST',
+      corpo: { pagamento: 'cartao', itens: [{ codigo: 1, quantidade: 2 }] },
+    });
+    const lista = await requisitar(base, '/api/cozinha/pedidos', { cookie: cookieCozinha });
+    const pedido = lista.dados.pedidos.find((item) => item.mesa === 10);
+    const impressa = await requisitar(base, `/api/cozinha/pedidos/${pedido.id}/comanda`, { cookie: cookieCozinha });
+
+    // O cliente continua vendo só o valor dos itens (RN-003).
+    assert.equal(criado.dados.total, pedido.total);
+    assert.equal(impressa.dados.subtotal, pedido.total);
+    assert.equal(impressa.dados.linhas.length, 2);
+    assert.ok(impressa.dados.total > pedido.total);
+    assert.equal(impressa.dados.loja.endereco, 'Rua 23 de Novembro');
+    assert.equal(impressa.dados.rodape, 'Obrigado, volte sempre!');
+    assert.equal(
+      (await requisitar(base, '/api/cozinha/pedidos/nao-existe/comanda', { cookie: cookieCozinha })).status,
+      404,
+    );
+  });
+
   it('serve as páginas públicas com cabeçalhos de segurança e impede sair da pasta pública', async () => {
     const pagina = await requisitar(base, '/mesa/1');
     const fuga = await requisitar(base, '/..%2f..%2fpackage.json');
