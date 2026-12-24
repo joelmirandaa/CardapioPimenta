@@ -231,8 +231,8 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
   foto (ou tocar na atual), abre uma janela para arrastar e dar zoom (botões, roda do mouse ou dois dedos); a foto é
   recortada no navegador no formato do topo do cardápio e só então enviada. Ao lado da foto
   de perfil, na mesma linha e do mesmo tamanho, o nome e a mesa ("Pastel do Pimenta · Mesa 5"). O botão "Salvar
-  contato" traz o telefone embaixo, mais apagado, e abre a tela de adicionar contato do celular (`.vcf`) com nome e
-  número; ao lado, um botão de WhatsApp. O telefone é o mesmo dos dados da loja da comanda (RF-024). Abaixo, dois
+  contato" traz o telefone embaixo, mais apagado, e salva o contato: no iPhone, o `.vcf` abre a tela de novo contato com
+  nome e número; no Android, abre o discador com o número (o navegador só baixaria o `.vcf`); ao lado, um botão de WhatsApp. O telefone é o mesmo dos dados da loja da comanda (RF-024). Abaixo, dois
   cards de link: Instagram e avaliação no Google, que abrem os links configurados em Configurações. O Wi-Fi não
   aparece no cardápio (fica só nas placas das mesas).
   Cada elemento só aparece se o dado estiver configurado. Depois vêm a busca de produtos (nome, ingredientes, número ou

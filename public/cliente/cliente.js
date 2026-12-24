@@ -166,6 +166,15 @@ function telefoneWhatsapp(telefone) {
   return digitos.length === 10 || digitos.length === 11 ? `55${digitos}` : digitos;
 }
 
+/**
+ * "Salvar contato". No iPhone o .vcf abre direto a tela "Novo contato" com nome e número. No Android o navegador só
+ * baixaria o arquivo (e nenhum site consegue abrir a tela de criar contato lá): o botão abre o discador com o número,
+ * de onde a pessoa toca em "Criar contato".
+ */
+function linkSalvarContato(telefone) {
+  return /Android/i.test(navigator.userAgent) ? `tel:+${telefoneWhatsapp(telefone)}` : '/api/contato.vcf';
+}
+
 function renderizarPerfil(perfil) {
   if (!perfil) {
     return;
@@ -182,6 +191,7 @@ function renderizarPerfil(perfil) {
 
   $('#perfil-contato').classList.toggle('oculto', !perfil.telefone);
   $('#perfil-telefone').textContent = perfil.telefone;
+  $('#botao-contato').href = perfil.telefone ? linkSalvarContato(perfil.telefone) : '/api/contato.vcf';
   $('#botao-whatsapp').href = perfil.telefone ? `https://wa.me/${telefoneWhatsapp(perfil.telefone)}` : '#';
 
   mostrarLink($('#card-instagram'), perfil.linkInstagram);

@@ -37,8 +37,8 @@
         </div>
 
         <div id="perfil-contato" class="perfil-contato oculto">
-          <!-- Abre direto a tela de adicionar contato do celular, já com o nome e o número. -->
-          <a class="botao botao-primario botao-contato" href="/api/contato.vcf">
+          <!-- iPhone: o .vcf abre a tela de novo contato. Android: abre o discador com o número (cliente.js). -->
+          <a id="botao-contato" class="botao botao-primario botao-contato" href="/api/contato.vcf">
             <span>Salvar contato</span>
             <span id="perfil-telefone" class="botao-contato-numero"></span>
           </a>
