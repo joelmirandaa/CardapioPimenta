@@ -110,7 +110,22 @@ body {
   display: grid;
   gap: 10px;
   align-content: start;
-  overflow: hidden;
+  min-height: 0;
+  padding-right: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-dourado) transparent;
+}
+
+/* Barra de rolagem só dentro da coluna de avisos: a tela do painel continua parada. */
+.lista-avisos::-webkit-scrollbar {
+  width: 8px;
+}
+
+.lista-avisos::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--cor-dourado);
 }
 
 .aviso-painel {
