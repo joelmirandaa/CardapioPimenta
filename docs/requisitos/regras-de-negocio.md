@@ -53,7 +53,8 @@ Políticas, restrições e cálculos que vêm **do negócio**, não da tecnologi
 ## RN-006 — Fluxo de status da comanda
 
 - **Descrição:** `Recebido → Em espera → Em preparo → Pronto → Indo para a mesa → Entregue`, ou `Cancelado` a qualquer momento antes de entregue. A cozinha pode voltar etapas intermediárias (ex.: Pronto → Em preparo), mas **Entregue** e **Cancelado** são finais.
-- **Tempo estimado:** a cozinha define de 1 a 180 minutos; o prazo conta a partir do momento em que foi definido. Definir o tempo num pedido "Recebido" o move para "Em espera".
+- **Na cozinha:** o pedido "Recebido" aparece como "Em espera"; os botões seguem `Em espera → Em preparo → Pronto → Entregue` (pode pular de "Em espera" direto para "Pronto"). "Indo para a mesa" continua aceito pela API, mas a tela da cozinha não oferece mais esse passo.
+- **Tempo estimado:** a cozinha define de 1 a 180 minutos; o prazo conta a partir do momento em que foi definido. Ao entrar em "Em preparo" sem tempo definido, o pedido recebe o tempo padrão das configurações. Definir o tempo num pedido "Recebido" o move para "Em espera".
 
 ## RN-007 — Cores do tempo de espera
 

@@ -102,12 +102,12 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 
 ## RF-006 — Receber comandas e definir tempo estimado
 
-- **Descrição:** A cozinha recebe cada pedido na hora, com itens, adicionais, observações, bebidas, mesa, nome e pagamento, e define o tempo estimado com botões rápidos (10′, 15′, 20′, 30′, 45′ e o tempo padrão) ou digitando os minutos ("Definir"). Depois de definido, pode somar tempo ao prazo atual (+5′, +10′, +15′ ou minutos digitados com "Somar"); se o prazo já passou, a soma conta a partir de agora. O tempo é enviado à tela do cliente.
+- **Descrição:** A cozinha recebe cada pedido na hora, com itens, adicionais, observações, bebidas, mesa, nome e pagamento. O pedido novo já entra "em espera" na faixa "Novos". Ao marcar "Em preparo", ele passa para a faixa "Em preparo" e o tempo começa no tempo padrão (20 min, ajustável em Configurações); ali a cozinha muda o tempo com os botões rápidos (20′, 30′, 45′) ou com "Definir", ao lado da contagem, digitando os minutos. O tempo é enviado à tela do cliente. As faixas "Novos" e "Em preparo" rolam para o lado; os prontos ficam numa lista resumida embaixo, com uma setinha para abrir o pedido.
 - **Ator(es):** Cozinha
 - **Regras de negócio relacionadas:** RN-006
 - **Critérios de aceite:**
   - [x] Pedido novo aparece em "Novos" sem recarregar a página, com destaque e som (se ativado).
-  - [x] Ao definir o tempo, o pedido passa para "Em espera" e o cliente vê a contagem.
+  - [x] Ao marcar "Em preparo", o pedido recebe o tempo padrão e o cliente vê a contagem.
   - [x] O tempo pode ser ajustado depois; o prazo recomeça a contar do ajuste.
 
 ## RF-007 — Chamar o garçom
@@ -121,7 +121,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 
 ## RF-008 — Atualizar o status do pedido
 
-- **Descrição:** A cozinha dá o "check" de cada etapa: Em espera, Em preparo, Pronto, Indo para a mesa, Entregue, ou Cancelar. Cada mudança chega na hora ao cliente e ao painel.
+- **Descrição:** A cozinha dá o "check" de cada etapa: em espera tem "Em preparo" e "Pronto"; em preparo, só "Pronto"; pronto, só "Entregue". "Cancelar" fica disponível até entregar. Ao marcar "Pronto", o cliente vê na hora "Seu pedido está pronto! O garçom já vai levar até a sua mesa." Cada mudança chega na hora ao cliente e ao painel.
 - **Ator(es):** Cozinha
 - **Regras de negócio relacionadas:** RN-006
 - **Critérios de aceite:**

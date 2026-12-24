@@ -167,6 +167,7 @@ paths:
   /cozinha/pedidos/{id}/status:
     patch:
       tags: [Cozinha]
+      summary: Muda o status (RN-006); em_preparo sem tempo definido recebe o tempo padrão
       security: [{ sessao: [] }]
       parameters: [{ $ref: '#/components/parameters/IdPedido' }]
       requestBody:

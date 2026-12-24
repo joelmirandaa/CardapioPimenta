@@ -259,6 +259,15 @@ class PedidosService {
     pedido.status = status;
     pedido.atualizadoEm = agora;
     pedido.historico.push({ status, em: agora });
+
+    // Entrou em preparo sem tempo combinado: começa no tempo padrão, que a cozinha ajusta depois (RF-006).
+    if (status === 'em_preparo' && !pedido.prazoEm) {
+      const minutos = this.configuracoes.tempoPadraoMin;
+
+      pedido.estimativaMin = minutos;
+      pedido.prazoEm = new Date(Date.now() + minutos * 60 * 1000).toISOString();
+    }
+
     this.store.salvar();
 
     return pedido;

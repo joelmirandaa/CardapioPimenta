@@ -54,20 +54,20 @@
 
     <!-- Aba: Pedidos -->
     <main id="aba-pedidos" class="painel-aba" role="tabpanel">
-      <div class="colunas">
-        <section class="coluna" aria-labelledby="titulo-novos">
-          <h2 id="titulo-novos">Novos <span id="qtd-novos" class="contador">0</span></h2>
-          <div id="coluna-novos" class="lista-pedidos"></div>
+      <div class="faixas">
+        <section class="faixa faixa-novos" aria-labelledby="titulo-novos">
+          <h2 id="titulo-novos">Novos · em espera <span id="qtd-novos" class="contador">0</span></h2>
+          <div id="coluna-novos" class="lista-pedidos lista-lateral" tabindex="0" aria-label="Pedidos em espera"></div>
         </section>
 
-        <section class="coluna" aria-labelledby="titulo-preparo">
-          <h2 id="titulo-preparo">Em espera / preparo <span id="qtd-preparo" class="contador">0</span></h2>
-          <div id="coluna-preparo" class="lista-pedidos"></div>
+        <section class="faixa faixa-preparo" aria-labelledby="titulo-preparo">
+          <h2 id="titulo-preparo">Em preparo <span id="qtd-preparo" class="contador">0</span></h2>
+          <div id="coluna-preparo" class="lista-pedidos lista-lateral" tabindex="0" aria-label="Pedidos em preparo"></div>
         </section>
 
-        <section class="coluna" aria-labelledby="titulo-prontos">
-          <h2 id="titulo-prontos">Prontos / indo para a mesa <span id="qtd-prontos" class="contador">0</span></h2>
-          <div id="coluna-prontos" class="lista-pedidos"></div>
+        <section class="faixa faixa-prontos" aria-labelledby="titulo-prontos">
+          <h2 id="titulo-prontos">Prontos <span id="qtd-prontos" class="contador">0</span></h2>
+          <div id="coluna-prontos" class="lista-prontos"></div>
         </section>
       </div>
 

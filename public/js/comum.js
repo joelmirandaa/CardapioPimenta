@@ -83,7 +83,7 @@ export function horaCurta(dataIso) {
  */
 export function situacaoTempo(pedido, toleranciaMin, agora = Date.now()) {
   if (pedido.status === 'pronto') {
-    return { cor: 'pronto', texto: 'Pronto!', detalhe: 'Seu pedido está pronto.' };
+    return { cor: 'pronto', texto: 'Pronto!', detalhe: 'Seu pedido está pronto! O garçom já vai levar até a sua mesa.' };
   }
 
   if (pedido.status === 'indo_para_mesa') {

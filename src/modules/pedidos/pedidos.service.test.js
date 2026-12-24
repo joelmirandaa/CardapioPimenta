@@ -116,6 +116,22 @@ describe('PedidosService', () => {
     assert.ok(Date.parse(atualizado.prazoEm) >= antes + 15 * 60 * 1000);
   });
 
+  it('RN-006: ao entrar em preparo sem tempo, o pedido recebe o tempo padrão; com tempo, mantém o que foi definido', () => {
+    const semTempo = servico.criar({ mesa: 1, pagamento: 'pix', itens: [{ codigo: 1, quantidade: 1 }] });
+    const antes = Date.now();
+    const padrao = servico.configuracoes.tempoPadraoMin;
+    const emPreparo = servico.alterarStatus(semTempo.id, 'em_preparo');
+
+    assert.equal(emPreparo.estimativaMin, padrao);
+    assert.ok(Date.parse(emPreparo.prazoEm) >= antes + padrao * 60 * 1000);
+
+    const comTempo = servico.criar({ mesa: 2, pagamento: 'pix', itens: [{ codigo: 1, quantidade: 1 }] });
+
+    servico.definirEstimativa(comTempo.id, 45);
+
+    assert.equal(servico.alterarStatus(comTempo.id, 'em_preparo').estimativaMin, 45);
+  });
+
   it('RN-006: pedido entregue ou cancelado não muda mais de status', () => {
     const pedido = servico.criar({ mesa: 1, pagamento: 'pix', itens: [{ codigo: 1, quantidade: 1 }] });
 

@@ -13,8 +13,9 @@ import { aplicarMascara, formatarCnpj, formatarTelefone } from '/cozinha/mascara
 import { abrirDialogo, marcarCozinha } from '/js/navegacao.js';
 import { configurarBotaoSom, tocar } from '/js/som.js';
 
+// Na cozinha, o pedido que acabou de chegar já está "em espera" (aguardando ir para o preparo).
 const NOMES_STATUS = {
-  recebido: 'Recebido',
+  recebido: 'Em espera',
   em_espera: 'Em espera',
   em_preparo: 'Em preparo',
   pronto: 'Pronto',
@@ -26,28 +27,35 @@ const NOMES_STATUS = {
 const NOMES_PAGAMENTO = { especie: 'Espécie', pix: 'Pix', cartao: 'Cartão' };
 
 const COLUNAS = {
-  novos: ['recebido'],
-  preparo: ['em_espera', 'em_preparo'],
+  novos: ['recebido', 'em_espera'],
+  preparo: ['em_preparo'],
   prontos: ['pronto', 'indo_para_mesa'],
 };
 
 const FINAIS = ['entregue', 'cancelado'];
 
-/** Próximos passos oferecidos em cada status (o "check" da cozinha). */
-const ACOES_STATUS = {
-  recebido: ['em_espera', 'em_preparo', 'pronto'],
-  em_espera: ['em_preparo', 'pronto'],
-  em_preparo: ['pronto', 'em_espera'],
-  pronto: ['indo_para_mesa', 'entregue'],
-  indo_para_mesa: ['entregue', 'pronto'],
+const VAZIO_COLUNA = {
+  novos: 'Nenhum pedido esperando.',
+  preparo: 'Nada em preparo.',
+  prontos: 'Nenhum pedido pronto.',
 };
 
-const ESTIMATIVAS_RAPIDAS = [10, 15, 20, 30, 45];
+/** Próximos passos oferecidos em cada status (o "check" da cozinha). */
+const ACOES_STATUS = {
+  recebido: ['em_preparo', 'pronto'],
+  em_espera: ['em_preparo', 'pronto'],
+  em_preparo: ['pronto'],
+};
+
+const ESTIMATIVAS_RAPIDAS = [20, 30, 45];
 
 const estado = {
   pedidos: new Map(),
   configuracoes: { tempoPadraoMin: 20, toleranciaAtrasoMin: 10 },
   pedidoMensagem: null,
+  // Pedidos com o campo "Definir" aberto e prontos abertos ("mostrar mais"): sobrevivem ao redesenho da tela.
+  definindoTempo: new Set(),
+  prontosAbertos: new Set(),
 };
 
 const $ = (seletor) => document.querySelector(seletor);
@@ -143,60 +151,56 @@ function htmlTempo(pedido) {
   return `<span class="pilula-tempo tempo-${situacao.cor}" title="${escapar(situacao.detalhe)}">${escapar(situacao.texto)}</span>`;
 }
 
-function htmlAcoes(pedido) {
-  if (FINAIS.includes(pedido.status)) {
-    return '';
+/** Contagem do pedido em preparo com o "Definir" ao lado; o campo de minutos só aparece quando pedido. */
+function htmlCabecalhoTempo(pedido) {
+  if (pedido.status !== 'em_preparo') {
+    return htmlTempo(pedido);
   }
 
-  const precisaEstimativa = ['recebido', 'em_espera', 'em_preparo'].includes(pedido.status);
-  const estimativas = precisaEstimativa
+  const aberto = estado.definindoTempo.has(pedido.id);
+
+  return `
+    <div class="tempo-cabecalho">
+      ${htmlTempo(pedido)}
+      ${aberto
+        ? `<label class="sr-only" for="tempo-${pedido.id}">Minutos</label>
+          <input id="tempo-${pedido.id}" class="entrada entrada-minutos" type="number" min="1" max="180"
+            inputmode="numeric" placeholder="Min" data-tempo-manual>
+          <button class="botao botao-pequeno botao-dourado" type="button" data-acao="definir-tempo">OK</button>`
+        : `<button class="botao botao-pequeno botao-contorno" type="button" data-acao="abrir-definir"
+            title="Escolher outro tempo">Definir</button>`}
+    </div>`;
+}
+
+function htmlAcoes(pedido) {
+  const estimativas = pedido.status === 'em_preparo'
     ? `
       <div class="grupo-acoes" role="group" aria-label="Tempo estimado">
-        <span class="rotulo-acoes">${pedido.prazoEm ? 'Ajustar tempo' : 'Tempo estimado'}</span>
-        ${[...new Set([estado.configuracoes.tempoPadraoMin, ...ESTIMATIVAS_RAPIDAS])]
-          .sort((a, b) => a - b)
-          .map(
-            (minutos) => `
-              <button class="botao botao-pequeno ${minutos === estado.configuracoes.tempoPadraoMin ? 'botao-dourado' : 'botao-contorno'}"
-                type="button" data-estimativa="${minutos}">${minutos}′</button>`,
-          )
-          .join('')}
-      </div>
-      <div class="grupo-acoes tempo-manual" role="group" aria-label="Tempo manual">
-        ${pedido.prazoEm
-          ? [5, 10, 15]
-            .map(
-              (minutos) => `
-                <button class="botao botao-pequeno botao-contorno" type="button" data-tempo-extra="${minutos}">+${minutos}′</button>`,
-            )
-            .join('')
-          : ''}
-        <label class="sr-only" for="tempo-${pedido.id}">Minutos</label>
-        <input id="tempo-${pedido.id}" class="entrada entrada-minutos" type="number" min="1" max="180"
-          inputmode="numeric" placeholder="Min" data-tempo-manual>
-        <button class="botao botao-pequeno botao-contorno" type="button" data-acao="definir-tempo">Definir</button>
-        ${pedido.prazoEm
-          ? '<button class="botao botao-pequeno botao-contorno" type="button" data-acao="somar-tempo">Somar</button>'
-          : ''}
+        <span class="rotulo-acoes">Tempo para o cliente</span>
+        ${ESTIMATIVAS_RAPIDAS.map(
+          (minutos) => `
+            <button class="botao botao-pequeno ${minutos === pedido.estimativaMin ? 'botao-dourado' : 'botao-contorno'}"
+              type="button" data-estimativa="${minutos}">${minutos}′</button>`,
+        ).join('')}
       </div>`
     : '';
 
   const status = ACOES_STATUS[pedido.status]
     .map(
       (proximo, indice) => `
-        <button class="botao botao-pequeno ${indice === 0 ? 'botao-primario' : 'botao-contorno'}" type="button"
+        <button class="botao ${indice === 0 ? 'botao-primario' : 'botao-contorno'}" type="button"
           data-status="${proximo}">${NOMES_STATUS[proximo]}</button>`,
     )
     .join('');
 
   return `
     ${estimativas}
-    <div class="grupo-acoes">
+    <div class="grupo-acoes grupo-status">
       ${status}
     </div>
     <div class="grupo-acoes grupo-secundario">
       <button class="botao botao-pequeno botao-contorno" type="button" data-acao="mensagem">Avisar cliente</button>
-      <button class="botao botao-pequeno botao-contorno" type="button" data-acao="imprimir">Imprimir comanda</button>
+      <button class="botao botao-pequeno botao-contorno" type="button" data-acao="imprimir">Imprimir</button>
       <button class="botao botao-pequeno botao-contorno botao-perigo" type="button" data-status="cancelado">Cancelar</button>
     </div>`;
 }
@@ -211,11 +215,10 @@ function htmlPedido(pedido) {
             ${pedido.cliente ? `${escapar(pedido.cliente)} · ` : ''}${horaCurta(pedido.criadoEm)} (há ${minutosDesde(pedido.criadoEm)} min)
           </p>
         </div>
-        ${htmlTempo(pedido)}
+        ${htmlCabecalhoTempo(pedido)}
       </header>
 
       <p class="pedido-etiquetas">
-        <span class="etiqueta">${NOMES_STATUS[pedido.status]}</span>
         <span class="etiqueta etiqueta-pagamento">${NOMES_PAGAMENTO[pedido.pagamento]}</span>
         ${pedido.pedidoGrande ? `<span class="etiqueta etiqueta-grande">Pedido grande (${pedido.quantidadePasteis} pastéis)</span>` : ''}
       </p>
@@ -227,6 +230,42 @@ function htmlPedido(pedido) {
       <p class="pedido-total">Total <strong>${reais(pedido.total)}</strong></p>
 
       <div class="pedido-acoes">${htmlAcoes(pedido)}</div>
+    </article>`;
+}
+
+/** Momento em que o pedido ficou pronto (último registro "pronto" no histórico). */
+function prontoEm(pedido) {
+  return pedido.historico?.findLast((item) => item.status === 'pronto')?.em ?? pedido.atualizadoEm;
+}
+
+/** Pronto em forma de linha; a setinha abre os itens do pedido. */
+function htmlPronto(pedido) {
+  const aberto = estado.prontosAbertos.has(pedido.id);
+  const quantidade = pedido.itens.reduce((soma, item) => soma + item.quantidade, 0);
+
+  return `
+    <article class="pronto-linha ${aberto ? 'aberto' : ''}" data-id="${pedido.id}">
+      <div class="pronto-resumo">
+        <button class="botao-seta" type="button" data-acao="alternar-pronto" aria-expanded="${aberto}"
+          aria-controls="itens-pronto-${pedido.id}" aria-label="${aberto ? 'Mostrar menos' : 'Mostrar mais'} do pedido #${pedido.numero}">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <strong class="pronto-numero">#${pedido.numero}</strong>
+        <span class="pedido-mesa">Mesa ${pedido.mesa}</span>
+        <span class="pronto-cliente">${escapar(pedido.cliente || '—')}</span>
+        <span class="pronto-info">${quantidade} ${quantidade === 1 ? 'item' : 'itens'} · ${reais(pedido.total)}</span>
+        <span class="pronto-info">Pronto há ${minutosDesde(prontoEm(pedido))} min</span>
+        <button class="botao botao-pequeno botao-primario" type="button" data-status="entregue">Entregue</button>
+      </div>
+      ${aberto
+        ? `<div id="itens-pronto-${pedido.id}" class="pronto-detalhe">
+            <ul class="pedido-itens">${htmlItens(pedido)}</ul>
+            <div class="grupo-acoes">
+              <span class="etiqueta etiqueta-pagamento">${NOMES_PAGAMENTO[pedido.pagamento]}</span>
+              <button class="botao botao-pequeno botao-contorno" type="button" data-acao="imprimir">Imprimir</button>
+            </div>
+          </div>`
+        : ''}
     </article>`;
 }
 
@@ -262,6 +301,11 @@ function renderizarPedidos() {
   const pedidos = [...estado.pedidos.values()];
   // Mais antigo primeiro: a fila da cozinha segue a ordem de chegada.
   const porChegada = (a, b) => Date.parse(a.criadoEm) - Date.parse(b.criadoEm);
+  const esqueceSeSaiu = (conjunto, status) =>
+    conjunto.forEach((id) => !status.includes(estado.pedidos.get(id)?.status) && conjunto.delete(id));
+
+  esqueceSeSaiu(estado.definindoTempo, COLUNAS.preparo);
+  esqueceSeSaiu(estado.prontosAbertos, COLUNAS.prontos);
 
   let abertos = 0;
 
@@ -271,8 +315,8 @@ function renderizarPedidos() {
     abertos += lista.length;
     $(`#qtd-${coluna}`).textContent = lista.length;
     $(`#coluna-${coluna}`).innerHTML = lista.length
-      ? lista.map(htmlPedido).join('')
-      : '<p class="vazio">Nenhum pedido aqui.</p>';
+      ? lista.map(coluna === 'prontos' ? htmlPronto : htmlPedido).join('')
+      : `<p class="vazio">${VAZIO_COLUNA[coluna]}</p>`;
   }
 
   const finalizados = pedidos
@@ -412,19 +456,25 @@ function configurarPedidos() {
 
     if (botao.dataset.estimativa) {
       executarAcao(pedido.id, 'estimativa', { minutos: Number(botao.dataset.estimativa) });
-    } else if (botao.dataset.tempoExtra) {
-      executarAcao(pedido.id, 'tempo-extra', { minutos: Number(botao.dataset.tempoExtra) });
-    } else if (botao.dataset.acao === 'definir-tempo' || botao.dataset.acao === 'somar-tempo') {
+    } else if (botao.dataset.acao === 'abrir-definir') {
+      estado.definindoTempo.add(pedido.id);
+      renderizarPedidos();
+      document.getElementById(`tempo-${pedido.id}`)?.focus();
+    } else if (botao.dataset.acao === 'definir-tempo') {
       if (!minutosDigitados) {
         mostrarToast('Digite os minutos.');
 
         return;
       }
 
-      cartao.querySelector('[data-tempo-manual]').value = '';
-      executarAcao(pedido.id, botao.dataset.acao === 'definir-tempo' ? 'estimativa' : 'tempo-extra', {
-        minutos: minutosDigitados,
-      });
+      estado.definindoTempo.delete(pedido.id);
+      executarAcao(pedido.id, 'estimativa', { minutos: minutosDigitados });
+    } else if (botao.dataset.acao === 'alternar-pronto') {
+      if (!estado.prontosAbertos.delete(pedido.id)) {
+        estado.prontosAbertos.add(pedido.id);
+      }
+
+      renderizarPedidos();
     } else if (botao.dataset.status) {
       const cancelar = botao.dataset.status === 'cancelado';
 
@@ -444,10 +494,19 @@ function configurarPedidos() {
     }
   });
 
-  // Enter no campo de minutos = "Definir".
+  // No campo de minutos: Enter confirma, Esc fecha sem mudar o tempo.
   $('#aba-pedidos').addEventListener('keydown', (evento) => {
-    if (evento.key === 'Enter' && evento.target.matches('[data-tempo-manual]')) {
-      evento.target.closest('[data-id]').querySelector('[data-acao="definir-tempo"]').click();
+    if (!evento.target.matches('[data-tempo-manual]')) {
+      return;
+    }
+
+    const cartao = evento.target.closest('[data-id]');
+
+    if (evento.key === 'Enter') {
+      cartao.querySelector('[data-acao="definir-tempo"]').click();
+    } else if (evento.key === 'Escape') {
+      estado.definindoTempo.delete(cartao.dataset.id);
+      renderizarPedidos();
     }
   });
 

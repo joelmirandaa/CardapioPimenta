@@ -26,6 +26,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
   painel (para quem veio da cozinha) e na página de QR Codes.
 
 ### Alterado
+- Cozinha, aba Pedidos: novo fluxo e layout em faixas. O pedido novo já entra em espera (saiu o botão "Em espera"),
+  com "Em preparo" e "Pronto". Em preparo, o tempo começa no padrão (20 min), com atalhos 20′/30′/45′ e "Definir"
+  ao lado da contagem; saíram os +5′/+10′/+15′ e o "Somar". Prontos ficam numa lista resumida com setinha para abrir
+  o pedido e só o botão "Entregue" (saíram "Avisar cliente" e "Indo para a mesa"). As faixas Novos e Em preparo
+  rolam para o lado. No cliente, o pronto avisa que o garçom já vai levar até a mesa.
 - Painel: a coluna Avisos ganhou barra de rolagem própria; com muitos avisos, rola só ela e a tela fica parada.
 - Cardápio, "Seus pedidos": enquanto a cozinha não confirma o tempo, a caixa fica dourada com uma ampulheta animada e
   "Aguarde" pequeno embaixo (antes o texto vazava da caixa cinza).

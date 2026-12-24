@@ -108,31 +108,25 @@
   padding: var(--espaco);
 }
 
-/* ---------- Colunas de pedidos ---------- */
+/* ---------- Faixas de pedidos ---------- */
 
-.colunas {
+/* Uma faixa por etapa, uma embaixo da outra. Em espera e em preparo rolam para o lado; prontos ficam em lista. */
+.faixas {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
-  align-items: start;
 }
 
-@media (max-width: 1000px) {
-  .colunas {
-    grid-template-columns: 1fr;
-  }
-}
-
-.coluna {
+.faixa {
   display: grid;
   gap: 10px;
+  min-width: 0;
   padding: 12px;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-g);
   background: var(--cor-superficie);
 }
 
-.coluna h2 {
+.faixa h2 {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -140,9 +134,50 @@
   font-size: 18px;
 }
 
-.lista-pedidos {
+.faixa-preparo {
+  border-color: var(--cor-info);
+}
+
+.lista-lateral {
   display: grid;
-  gap: 10px;
+  grid-auto-columns: minmax(340px, 370px);
+  grid-auto-flow: column;
+  align-items: start;
+  gap: 12px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cor-dourado) transparent;
+}
+
+.lista-lateral > .pedido {
+  scroll-snap-align: start;
+}
+
+.lista-lateral > .vazio {
+  grid-column: 1 / -1;
+}
+
+.lista-lateral::-webkit-scrollbar {
+  height: 8px;
+}
+
+.lista-lateral::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--cor-dourado);
+}
+
+.lista-lateral:focus-visible {
+  outline: 2px solid var(--cor-dourado);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .lista-lateral {
+    grid-auto-columns: 86%;
+  }
 }
 
 .vazio {
@@ -166,7 +201,10 @@
   animation: destacar-novo 1.2s ease-out 2;
 }
 
-.pedido.status-em_espera,
+.pedido.status-em_espera {
+  border-left-color: var(--cor-primaria);
+}
+
 .pedido.status-em_preparo {
   border-left-color: var(--cor-info);
 }
@@ -299,8 +337,125 @@
   gap: 6px;
 }
 
-.tempo-manual {
-  margin-top: 6px;
+.tempo-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.tempo-cabecalho .botao {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.tempo-cabecalho .entrada-minutos {
+  width: 64px;
+  min-height: 32px;
+}
+
+.pedido-cabecalho h3 {
+  white-space: nowrap;
+}
+
+.grupo-status .botao {
+  flex: 1;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+/* Ações de apoio menores, numa linha só, para não competir com Em preparo / Pronto. */
+.grupo-secundario {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.grupo-secundario .botao {
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.grupo-secundario .botao-perigo {
+  margin-left: auto;
+}
+
+/* ---------- Prontos (resumidos) ---------- */
+
+.lista-prontos {
+  display: grid;
+  gap: 6px;
+}
+
+.pronto-linha {
+  border: 1px solid var(--cor-borda);
+  border-left: 6px solid var(--cor-dourado);
+  border-radius: var(--raio-m);
+  background: var(--cor-cartao);
+}
+
+.pronto-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 12px 8px 6px;
+}
+
+.pronto-resumo .pedido-mesa {
+  margin: 0;
+}
+
+.pronto-numero {
+  font-size: 20px;
+}
+
+.pronto-cliente {
+  flex: 1;
+  min-width: 80px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pronto-info {
+  color: var(--cor-texto-secundario);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.botao-seta {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-dourado);
+  cursor: pointer;
+}
+
+.botao-seta:hover {
+  background: var(--cor-superficie);
+}
+
+.botao-seta .icone {
+  transition: transform 0.2s ease;
+}
+
+.pronto-linha.aberto .botao-seta .icone {
+  transform: rotate(180deg);
+}
+
+.pronto-detalhe {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 12px 48px;
 }
 
 .entrada-minutos {
