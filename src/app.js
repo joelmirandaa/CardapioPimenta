@@ -458,6 +458,24 @@ function criarApp(config) {
     eventos.publicar(() => true, 'cardapio', { atualizado: true });
   }
 
+  rotas.post('/api/cozinha/categorias', async (ctx) => {
+    exigirCozinha(ctx);
+
+    const categoria = cardapio.criarCategoria(await lerJson(ctx.req));
+
+    logger.info('categoria criada', { id: categoria.id, nome: categoria.nome });
+    avisarCardapioAtualizado();
+    enviarJson(ctx.res, 201, categoria);
+  });
+
+  rotas.delete('/api/cozinha/categorias/:id', (ctx) => {
+    exigirCozinha(ctx);
+    cardapio.removerCategoria(ctx.params.id);
+    logger.info('categoria removida', { id: ctx.params.id });
+    avisarCardapioAtualizado();
+    enviarJson(ctx.res, 200, { removida: ctx.params.id });
+  });
+
   rotas.post('/api/cozinha/cardapio', async (ctx) => {
     exigirCozinha(ctx);
 

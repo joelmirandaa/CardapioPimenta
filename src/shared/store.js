@@ -23,7 +23,7 @@ function estadoInicial() {
     pedidos: [],
     chamados: [],
     imagens: {},
-    cardapio: { edicoes: {}, novos: [] },
+    cardapio: { edicoes: {}, novos: [], categorias: [] },
     contador: { data: '', ultimo: 0 },
   };
 }

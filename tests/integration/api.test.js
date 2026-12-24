@@ -284,6 +284,44 @@ describe('API', () => {
     assert.equal(removerNovo.status, 200);
   });
 
+  it('RF-027: cozinha cria categoria, adiciona prato nela e só remove categoria vazia', async () => {
+    const criar = (cookie, corpo) => requisitar(base, '/api/cozinha/categorias', { method: 'POST', cookie, corpo });
+    const remover = (id) => requisitar(base, `/api/cozinha/categorias/${id}`, { method: 'DELETE', cookie: cookieCozinha });
+
+    assert.equal((await criar(cookiePainel, { nome: 'Porções', tipo: 'outro' })).status, 403);
+    assert.equal((await criar(cookieCozinha, { nome: 'P', tipo: 'outro' })).status, 400);
+    assert.equal((await criar(cookieCozinha, { nome: 'Porções', tipo: 'nao-existe' })).status, 400);
+    assert.equal((await criar(cookieCozinha, { nome: 'frango', tipo: 'pastel' })).status, 409);
+
+    const categoria = await criar(cookieCozinha, { nome: 'Porções & Petiscos', tipo: 'outro' });
+
+    assert.equal(categoria.status, 201);
+    assert.equal(categoria.dados.id, 'porcoes-petiscos');
+    assert.equal((await criar(cookieCozinha, { nome: 'porcoes petiscos', tipo: 'outro' })).status, 409);
+
+    const prato = await requisitar(base, '/api/cozinha/cardapio', {
+      method: 'POST',
+      cookie: cookieCozinha,
+      corpo: { grupo: 'porcoes-petiscos', nome: 'Batata frita', preco: 2500 },
+    });
+
+    assert.equal(prato.status, 201);
+    assert.equal(prato.dados.tipo, 'outro');
+
+    const grupos = (await requisitar(base, '/api/cardapio')).dados.grupos;
+    const posicao = grupos.findIndex((grupo) => grupo.id === 'porcoes-petiscos');
+
+    assert.equal(grupos[posicao].itens[0].codigo, prato.dados.codigo);
+    assert.equal(grupos[posicao + 1].id, 'adicionais');
+
+    assert.equal((await remover('frango')).status, 409);
+    assert.equal((await remover('porcoes-petiscos')).status, 409);
+
+    await requisitar(base, `/api/cozinha/cardapio/${prato.dados.codigo}`, { method: 'DELETE', cookie: cookieCozinha });
+
+    assert.equal((await remover('porcoes-petiscos')).status, 200);
+  });
+
   it('RF-007 / RN-008: chamado de garçom é único por mesa e pode ser atendido pelo painel', async () => {
     const caminho = `/api/mesas/1/chamados?t=${mesa1.searchParams.get('t')}`;
     const primeiro = await requisitar(base, caminho, { method: 'POST' });

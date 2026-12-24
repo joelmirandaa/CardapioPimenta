@@ -15,6 +15,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Janela de ajuste da foto de capa e de perfil do cardápio: ao escolher a foto, arrasta para posicionar e dá zoom
   antes de enviar; tocar na foto atual ajusta de novo.
 - Cardápio: setinhas animadas ao lado do título da categoria indicando que dá para passar para o lado.
+- Criar categoria do cardápio (RF-027): no "Novo prato", "+ Nova categoria" pede o nome e o tipo (pastel salgado, pastel
+  doce, bebida, combo ou outro) e já deixa a categoria escolhida para o prato. Categoria criada e vazia pode ser
+  removida; sem pratos, ela não aparece para o cliente.
 - Configurações → "Comanda impressa": telefone e CNPJ se formatam enquanto digita, nos padrões (91) 98187-4332
   (ou (91) 3222-4332 para fixo) e 00.000.000/0000-00.
 

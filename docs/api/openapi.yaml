@@ -241,6 +241,36 @@ paths:
       responses:
         '200': { description: Removido }
         '409': { $ref: '#/components/responses/Erro' }
+  /cozinha/categorias:
+    post:
+      tags: [Cozinha]
+      summary: Cria uma categoria do cardápio (RF-027); entra antes de Adicionais
+      security: [{ sessao: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, tipo]
+              properties:
+                nome: { type: string, minLength: 2, maxLength: 40 }
+                tipo:
+                  type: string
+                  enum: [pastel, doce, bebida, combo, outro]
+                  description: Tipo dos pratos da categoria (pastel aceita adicionais)
+      responses:
+        '201': { description: 'Categoria criada: { id, nome, secao, tipo, nova }' }
+        '400': { $ref: '#/components/responses/Erro' }
+        '409': { $ref: '#/components/responses/Erro' }
+  /cozinha/categorias/{id}:
+    delete:
+      tags: [Cozinha]
+      summary: Remove uma categoria criada pela cozinha, só se estiver sem pratos
+      security: [{ sessao: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Removida }
+        '409': { $ref: '#/components/responses/Erro' }
   /cozinha/cardapio/{codigo}/imagem:
     put:
       tags: [Cozinha]

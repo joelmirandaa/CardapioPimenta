@@ -768,6 +768,70 @@
   grid-column: 1 / -1;
 }
 
+.rotulo-com-acao {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.botao-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-dourado);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao-link:hover {
+  text-decoration: underline;
+}
+
+/* Criar categoria fica dentro do novo prato, logo abaixo da escolha da categoria. */
+.nova-categoria {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  align-items: end;
+  gap: 8px 12px;
+  padding: 12px;
+  border: 1px dashed var(--cor-dourado);
+  border-radius: var(--raio-p);
+}
+
+.nova-categoria.oculto {
+  display: none;
+}
+
+.nova-categoria-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+.nova-categoria .mensagem-erro {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.nova-categoria .mensagem-erro:empty {
+  display: none;
+}
+
+.categoria-vazia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px 14px;
+  color: var(--cor-texto-secundario);
+}
+
+.categoria-vazia p {
+  margin: 0;
+}
+
 .grupo-editor {
   margin-bottom: 10px;
   border: 1px solid var(--cor-borda);
@@ -849,7 +913,8 @@
 @media (max-width: 640px) {
   .prato,
   .campos-prato,
-  .novo-prato .campos-prato {
+  .novo-prato .campos-prato,
+  .nova-categoria {
     grid-template-columns: 1fr;
   }
 }

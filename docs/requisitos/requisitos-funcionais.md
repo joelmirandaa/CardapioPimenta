@@ -35,6 +35,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 | RF-024 | Configurar a comanda impressa (taxas, desconto, dados da loja, rodapé) | Configurações · Tela 2 | Should | Concluído |
 | RF-025 | Cabeçalho do cardápio (capa, contato, WhatsApp, Instagram, avaliação), busca e produtos em cards | Cardápio · Tela 1 | Should | Concluído |
 | RF-026 | Voltar à tela anterior (navegador, celular e botão "Voltar") | Navegação · Telas 1, 2 e 3 | Should | Concluído |
+| RF-027 | Criar categoria do cardápio junto do novo prato | Cardápio · Tela 2 | Should | Concluído |
 
 ---
 
@@ -257,6 +258,22 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
   - [x] Depois de entrar com a senha, voltar não mostra a tela de senha.
   - [x] Com uma janela aberta (item, carrinho, comanda, mesa, foto), voltar fecha só a janela.
   - [x] Recarregar a cozinha mantém a seção aberta.
+
+## RF-027 — Criar categoria do cardápio
+
+- **Descrição:** No "Novo prato" da aba "Editar cardápio", o link "+ Nova categoria" abre, logo abaixo, os campos
+  nome e tipo da categoria. Ao criar, a categoria já fica escolhida para o prato que vai ser adicionado.
+- **Ator(es):** Cozinha
+- **Regras:** o tipo (pastel salgado, pastel doce, bebida, combo ou outro) vira o tipo dos pratos da categoria e decide
+  se aceitam adicionais (só pastel salgado). Não pode repetir o nome de uma categoria existente, sem contar acentos e
+  maiúsculas. A categoria nova entra no fim do cardápio do cliente e só aparece para ele quando tiver um prato. Só
+  categorias criadas pela cozinha e sem pratos podem ser removidas; as do cardápio original não. Ficam em
+  `dados/banco.json` (chave `cardapio.categorias`).
+- **Critérios de aceite:**
+  - [x] Criar "Porções" e, em seguida, adicionar um prato nela sem sair do formulário.
+  - [x] Nome repetido ("Frango", "frango") é recusado com mensagem.
+  - [x] Categoria vazia não aparece no cardápio do cliente.
+  - [x] "Remover categoria" só aparece em categoria criada pela cozinha e vazia.
 
 ## RF-020 e RF-021 — Fora do escopo
 

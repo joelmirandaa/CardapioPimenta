@@ -615,7 +615,13 @@ async function carregarEditorCardapio() {
         (grupo) => `
           <details class="grupo-editor">
             <summary>${escapar(grupo.nome)} <span class="contador">${grupo.itens.length}</span></summary>
-            <div class="lista-pratos">${grupo.itens.map(htmlPratoEditavel).join('')}</div>
+            ${grupo.nova && grupo.itens.length === 0
+              ? `<div class="categoria-vazia">
+                  <p>Nenhum prato nesta categoria ainda.</p>
+                  <button class="botao botao-pequeno botao-contorno botao-perigo" type="button"
+                    data-remover-categoria="${grupo.id}">Remover categoria</button>
+                </div>`
+              : `<div class="lista-pratos">${grupo.itens.map(htmlPratoEditavel).join('')}</div>`}
           </details>`,
       )
       .join('');
@@ -651,7 +657,52 @@ async function enviarFoto(codigo, arquivo) {
   }
 }
 
+function mostrarNovaCategoria(mostrar) {
+  $('#nova-categoria').classList.toggle('oculto', !mostrar);
+  $('#botao-nova-categoria').setAttribute('aria-expanded', String(mostrar));
+  $('#erro-categoria').textContent = '';
+
+  if (mostrar) {
+    $('#categoria-nome').focus();
+  } else {
+    $('#categoria-nome').value = '';
+  }
+}
+
+async function criarCategoria() {
+  $('#erro-categoria').textContent = '';
+
+  try {
+    const categoria = await api('/api/cozinha/categorias', {
+      method: 'POST',
+      corpo: { nome: $('#categoria-nome').value, tipo: $('#categoria-tipo').value },
+    });
+
+    mostrarNovaCategoria(false);
+    await recarregarMantendoAbertas();
+    $('#novo-grupo').value = categoria.id;
+    mostrarToast(`Categoria "${categoria.nome}" criada. Agora adicione o prato.`);
+    $('#novo-nome').focus();
+  } catch (erro) {
+    $('#erro-categoria').textContent = erro.message;
+  }
+}
+
 function configurarEditorCardapio() {
+  $('#botao-nova-categoria').addEventListener('click', () => {
+    mostrarNovaCategoria($('#nova-categoria').classList.contains('oculto'));
+  });
+  $('#botao-cancelar-categoria').addEventListener('click', () => mostrarNovaCategoria(false));
+  $('#botao-criar-categoria').addEventListener('click', criarCategoria);
+
+  // Enter no nome da categoria cria a categoria, em vez de enviar o prato.
+  $('#categoria-nome').addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+      criarCategoria();
+    }
+  });
+
   $('#form-novo-prato').addEventListener('submit', async (evento) => {
     evento.preventDefault();
     $('#erro-novo-prato').textContent = '';
@@ -743,6 +794,23 @@ function configurarEditorCardapio() {
   });
 
   $('#lista-cardapio').addEventListener('click', async (evento) => {
+    const categoria = evento.target.closest('[data-remover-categoria]');
+
+    if (categoria) {
+      const nome = categoria.closest('details').querySelector('summary').firstChild.textContent.trim();
+
+      if (confirm(`Remover a categoria "${nome}"?`)) {
+        try {
+          await api(`/api/cozinha/categorias/${encodeURIComponent(categoria.dataset.removerCategoria)}`, { method: 'DELETE' });
+          recarregarMantendoAbertas();
+        } catch (erro) {
+          $('#erro-cardapio').textContent = erro.message;
+        }
+      }
+
+      return;
+    }
+
     const botao = evento.target.closest('[data-remover-foto], [data-remover-prato]');
 
     if (!botao) {

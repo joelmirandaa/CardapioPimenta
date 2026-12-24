@@ -207,7 +207,8 @@ const GRUPO_INICIAL = 'queijo';
 
 /** Grupos exibidos como páginas: um por vez, trocando pelos filtros, pelos botões ou arrastando para o lado. */
 function gruposVisiveis() {
-  const grupos = estado.cardapio.grupos.filter((grupo) => grupo.id !== 'adicionais');
+  // Categoria nova ainda sem pratos não aparece para o cliente.
+  const grupos = estado.cardapio.grupos.filter((grupo) => grupo.id !== 'adicionais' && grupo.itens.length > 0);
 
   return [
     ...GRUPOS_PRIMEIRO.map((id) => grupos.find((grupo) => grupo.id === id)).filter(Boolean),

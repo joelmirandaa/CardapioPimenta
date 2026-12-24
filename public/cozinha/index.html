@@ -106,7 +106,11 @@
         <h3>Novo prato</h3>
         <div class="campos-prato">
           <div class="campo">
-            <label for="novo-grupo">Categoria</label>
+            <div class="rotulo-com-acao">
+              <label for="novo-grupo">Categoria</label>
+              <button id="botao-nova-categoria" class="botao-link" type="button" aria-expanded="false"
+                aria-controls="nova-categoria">+ Nova categoria</button>
+            </div>
             <select id="novo-grupo" class="entrada" required></select>
           </div>
           <div class="campo">
@@ -116,6 +120,28 @@
           <div class="campo">
             <label for="novo-preco">Preço (R$)</label>
             <input id="novo-preco" class="entrada" inputmode="decimal" placeholder="0,00" required>
+          </div>
+
+          <div id="nova-categoria" class="nova-categoria campo-largo oculto">
+            <div class="campo">
+              <label for="categoria-nome">Nome da categoria</label>
+              <input id="categoria-nome" class="entrada" maxlength="40" autocomplete="off" placeholder="Ex.: Porções">
+            </div>
+            <div class="campo">
+              <label for="categoria-tipo">Tipo</label>
+              <select id="categoria-tipo" class="entrada">
+                <option value="pastel">Pastel salgado</option>
+                <option value="doce">Pastel doce</option>
+                <option value="bebida">Bebida</option>
+                <option value="combo">Combo</option>
+                <option value="outro">Outro</option>
+              </select>
+            </div>
+            <div class="nova-categoria-acoes">
+              <button id="botao-criar-categoria" class="botao botao-dourado" type="button">Criar categoria</button>
+              <button id="botao-cancelar-categoria" class="botao botao-contorno" type="button">Cancelar</button>
+            </div>
+            <p id="erro-categoria" class="mensagem-erro" role="alert"></p>
           </div>
           <div class="campo campo-largo">
             <label for="novo-ingredientes">Ingredientes (separe por vírgula)</label>
