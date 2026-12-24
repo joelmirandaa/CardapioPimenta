@@ -46,6 +46,8 @@
 }
 
 .aba {
+  display: inline-flex;
+  align-items: center;
   min-height: 42px;
   padding: 0 16px;
   border: 1px solid transparent;
@@ -53,8 +55,13 @@
   background: transparent;
   color: var(--cor-texto-secundario);
   font-weight: 700;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.aba:hover {
+  color: var(--cor-creme);
 }
 
 .aba[aria-selected="true"] {

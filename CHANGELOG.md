@@ -26,6 +26,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
   painel (para quem veio da cozinha) e na página de QR Codes.
 
 ### Alterado
+- "Abrir painel" saiu dos ícones do topo da cozinha e virou o item "Painel" no menu, depois de Configurações. No painel,
+  o "Voltar" virou ícone de seta, junto dos ícones de tema, som e tela cheia.
 - Tema, som, "Abrir painel" e tela cheia viraram botões de ícone na cozinha, no painel e no cardápio; "Sair" ganhou ícone.
   O botão de som agora também silencia.
 - Textos de ajuda da cozinha e das configurações removidos ou resumidos; na página de QR Codes, "Voltar" e "Imprimir"
