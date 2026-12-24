@@ -7,27 +7,24 @@ body {
 .instrucoes {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-end;
+  justify-content: center;
   gap: 12px;
   padding: 12px 20px;
   background: #120807;
   color: #f7ecd9;
 }
 
-.instrucoes p {
-  flex: 1 1 320px;
-  margin: 0;
-}
-
 .instrucoes label {
+  flex: 0 1 260px;
   display: grid;
   gap: 4px;
   font-size: 13px;
 }
 
 .instrucoes input {
-  min-height: 40px;
+  width: 100%;
+  height: 44px;
   padding: 0 10px;
   border: 1px solid #6a4a3a;
   border-radius: 8px;
@@ -37,7 +34,7 @@ body {
 }
 
 .instrucoes button {
-  min-height: 44px;
+  height: 44px;
   padding: 0 20px;
   border: 0;
   border-radius: 999px;
@@ -220,6 +217,16 @@ body {
   display: inline-block;
   width: 45mm;
   border-bottom: 1px solid #c8ae94;
+}
+
+@media (max-width: 640px) {
+  .instrucoes label {
+    flex-basis: 100%;
+  }
+
+  .instrucoes button {
+    flex: 1;
+  }
 }
 
 @media print {

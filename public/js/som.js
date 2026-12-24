@@ -2,13 +2,36 @@
 
 let contexto = null;
 
-export function somAtivo() {
+function somAtivo() {
   return contexto !== null && contexto.state === 'running';
 }
 
-export async function ativarSom() {
-  contexto ??= new AudioContext();
-  await contexto.resume();
+/** Botão de som (ícone): liga na primeira vez, depois alterna entre silenciar e ativar. */
+export function configurarBotaoSom(botao) {
+  const atualizar = () => {
+    const rotulo = somAtivo() ? 'Silenciar som' : 'Ativar som';
+
+    botao.classList.toggle('ligado', somAtivo());
+    botao.setAttribute('aria-label', rotulo);
+    botao.title = rotulo;
+  };
+
+  botao.addEventListener('click', async () => {
+    if (somAtivo()) {
+      await contexto.suspend();
+    } else {
+      if (!contexto) {
+        contexto = new AudioContext();
+        // O navegador também pode pausar o som sozinho: o ícone mostra sempre a situação real.
+        contexto.addEventListener('statechange', atualizar);
+      }
+
+      await contexto.resume();
+      tocar([880]);
+    }
+
+    atualizar();
+  });
 }
 
 /** Toca uma sequência curta de bipes. */

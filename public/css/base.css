@@ -150,21 +150,51 @@ textarea::placeholder {
   opacity: 0.8;
 }
 
-/* Botão de alternar entre modo escuro e claro, presente em todas as telas. */
-.botao-tema {
-  min-height: 36px;
-  padding: 0 12px;
+.icone {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Botão só com ícone (tema, som, painel, tela cheia). O nome fica no aria-label e no title. */
+.botao-barra {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--cor-borda);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--cor-superficie);
   color: var(--cor-texto);
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
 }
 
-.botao-tema:hover {
+.botao-barra:hover {
   border-color: var(--cor-dourado);
+}
+
+.botao-barra.ligado {
+  border-color: var(--cor-dourado);
+  color: var(--cor-dourado);
+}
+
+/* Cada botão tem os dois ícones e mostra só o da situação atual. */
+.icone-lua,
+:root[data-tema="claro"] .icone-sol,
+.icone-ligado,
+.ligado .icone-desligado {
+  display: none;
+}
+
+:root[data-tema="claro"] .icone-lua,
+.ligado .icone-ligado {
+  display: block;
 }
 
 :focus-visible {

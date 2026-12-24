@@ -1,6 +1,6 @@
 import { api, escapar, minutosDesde, ouvirEventos } from '/js/comum.js';
 import { abrirDialogo, configurarBotaoVoltar, veioDaCozinha } from '/js/navegacao.js';
-import { ativarSom, somAtivo, tocar } from '/js/som.js';
+import { configurarBotaoSom, tocar } from '/js/som.js';
 
 const STATUS_PRONTOS = ['pronto', 'indo_para_mesa'];
 const STATUS_INICIADOS = ['em_espera', 'em_preparo'];
@@ -303,11 +303,7 @@ function iniciar() {
     }
   });
 
-  $('#botao-som').addEventListener('click', async () => {
-    await ativarSom();
-    tocar([880]);
-    $('#botao-som').textContent = somAtivo() ? 'Som ativo' : 'Ativar som';
-  });
+  configurarBotaoSom($('#botao-som'));
 
   $('#botao-tela-cheia').addEventListener('click', () => {
     if (document.fullscreenElement) {
@@ -315,6 +311,16 @@ function iniciar() {
     } else {
       document.documentElement.requestFullscreen?.();
     }
+  });
+
+  // Também cobre sair da tela cheia pelo Esc.
+  document.addEventListener('fullscreenchange', () => {
+    const cheia = document.fullscreenElement !== null;
+    const rotulo = cheia ? 'Sair da tela cheia' : 'Tela cheia';
+
+    $('#botao-tela-cheia').classList.toggle('ligado', cheia);
+    $('#botao-tela-cheia').setAttribute('aria-label', rotulo);
+    $('#botao-tela-cheia').title = rotulo;
   });
 
   ouvirEventos(

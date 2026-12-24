@@ -21,6 +21,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
   painel (para quem veio da cozinha) e na página de QR Codes.
 
 ### Alterado
+- Tema, som, "Abrir painel" e tela cheia viraram botões de ícone na cozinha, no painel e no cardápio; "Sair" ganhou ícone.
+  O botão de som agora também silencia.
+- Textos de ajuda da cozinha e das configurações removidos ou resumidos; na página de QR Codes, "Voltar" e "Imprimir"
+  ficam alinhados aos campos do Wi-Fi e com a mesma altura.
 - Painel e "Imprimir QR Codes" abrem na mesma aba do navegador, para o voltar funcionar.
 - A tela de senha não fica no histórico: voltar não cai mais nela depois de entrar.
 

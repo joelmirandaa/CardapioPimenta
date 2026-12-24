@@ -36,10 +36,21 @@
           <span id="indicador-conexao" class="indicador-conexao"></span>
           <span id="texto-conexao">Conectando…</span>
         </span>
-        <button class="botao-tema" type="button" data-alternar-tema>Modo claro</button>
-        <button id="botao-som" class="botao botao-contorno botao-pequeno" type="button">Ativar som</button>
-        <a class="botao botao-contorno botao-pequeno" href="/painel">Abrir painel</a>
-        <button id="botao-sair" class="botao botao-contorno botao-pequeno" type="button">Sair</button>
+        <button class="botao-barra" type="button" data-alternar-tema aria-label="Modo claro" title="Modo claro">
+          <svg class="icone icone-sol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icone icone-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+        </button>
+        <button id="botao-som" class="botao-barra" type="button" aria-label="Ativar som" title="Ativar som">
+          <svg class="icone icone-ligado" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5ZM15 9a4.2 4.2 0 0 1 0 6M17.8 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>
+          <svg class="icone icone-desligado" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5ZM16 9.5l5 5M21 9.5l-5 5"/></svg>
+        </button>
+        <a class="botao-barra" href="/painel" aria-label="Abrir painel" title="Abrir painel">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM12 16v4M8 20h8"/></svg>
+        </a>
+        <button id="botao-sair" class="botao botao-contorno botao-sair" type="button">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/></svg>
+          Sair
+        </button>
       </div>
     </header>
 
@@ -71,10 +82,7 @@
     <!-- Aba: Mesas -->
     <main id="aba-mesas" class="painel-aba oculto" role="tabpanel">
       <div class="cabecalho-secao">
-        <div>
-          <h2>Mesas e QR Codes</h2>
-          <p>Cada mesa tem um QR Code próprio. O cliente escaneia e já abre o cardápio daquela mesa.</p>
-        </div>
+        <h2>Mesas e QR Codes</h2>
         <div class="acoes-secao">
           <form id="form-mesa" class="form-inline">
             <label class="sr-only" for="numero-nova-mesa">Número da nova mesa</label>
@@ -91,10 +99,7 @@
     <!-- Aba: Editar cardápio -->
     <main id="aba-cardapio" class="painel-aba oculto" role="tabpanel">
       <div class="cabecalho-secao">
-        <div>
-          <h2>Editar cardápio</h2>
-          <p>Adicione pratos novos ou altere nome, preço, ingredientes e foto dos que já existem. Muda na hora no cardápio do cliente.</p>
-        </div>
+        <h2>Editar cardápio</h2>
       </div>
 
       <form id="form-novo-prato" class="cartao-config novo-prato">
@@ -135,32 +140,32 @@
         <form id="form-config" class="cartao-config">
           <h2>Tempo de espera</h2>
           <div class="campo">
-            <label for="tempo-padrao">Tempo padrão sugerido (minutos)</label>
+            <label for="tempo-padrao">Tempo padrão (min)</label>
             <input id="tempo-padrao" class="entrada" type="number" min="1" max="180" required>
           </div>
           <div class="campo">
-            <label for="tolerancia">Atraso tolerado antes de ficar vermelho (minutos)</label>
+            <label for="tolerancia">Atraso tolerado (min)</label>
             <input id="tolerancia" class="entrada" type="number" min="1" max="120" required>
           </div>
           <div class="campo">
-            <label for="limite-grande">Pastéis para considerar "pedido grande"</label>
+            <label for="limite-grande">Pedido grande (nº de pastéis)</label>
             <input id="limite-grande" class="entrada" type="number" min="2" max="100" required>
           </div>
 
-          <h2>Endereço da rede</h2>
+          <h2>QR Codes</h2>
           <div class="campo">
-            <label for="endereco-base">Endereço usado nos QR Codes</label>
+            <label for="endereco-base">Endereço dos QR Codes</label>
             <select id="endereco-base" class="entrada"></select>
             <small id="endereco-em-uso" class="ajuda"></small>
           </div>
 
           <p id="msg-config" class="mensagem-erro" role="status"></p>
-          <button class="botao botao-primario" type="submit">Salvar configurações</button>
+          <button class="botao botao-primario" type="submit">Salvar</button>
         </form>
 
         <form id="form-comanda" class="cartao-config">
           <h2>Comanda impressa</h2>
-          <p class="ajuda">As taxas aparecem só na comanda impressa. O cliente continua vendo no celular o valor dos itens.</p>
+          <p class="ajuda">Taxas só na comanda, não no celular do cliente.</p>
 
           <fieldset class="opcao-taxa">
             <label class="opcao-taxa-liga">
@@ -177,7 +182,7 @@
           <fieldset class="opcao-taxa">
             <label class="opcao-taxa-liga">
               <input id="cartao-ativa" type="checkbox">
-              <span>Taxa de cartão <small>Só no pagamento com cartão</small></span>
+              <span>Taxa de cartão</span>
             </label>
             <label class="opcao-taxa-valor">
               <input id="cartao-percentual" class="entrada" type="number" min="0" max="50" step="0.01" inputmode="decimal"
@@ -189,7 +194,7 @@
           <fieldset class="opcao-taxa">
             <label class="opcao-taxa-liga">
               <input id="pix-ativo" type="checkbox">
-              <span>Desconto no Pix <small>Só no pagamento com Pix</small></span>
+              <span>Desconto no Pix</span>
             </label>
             <label class="opcao-taxa-valor">
               <input id="pix-percentual" class="entrada" type="number" min="0" max="50" step="0.01" inputmode="decimal"
@@ -198,7 +203,7 @@
             </label>
           </fieldset>
 
-          <h3>Dados da loja no topo</h3>
+          <h3>Dados da loja</h3>
           <div class="campo">
             <label for="loja-endereco">Endereço</label>
             <input id="loja-endereco" class="entrada" maxlength="120" autocomplete="off">
@@ -218,16 +223,15 @@
           </div>
 
           <p id="msg-comanda" class="mensagem-erro" role="status"></p>
-          <button class="botao botao-primario" type="submit">Salvar comanda</button>
+          <button class="botao botao-primario" type="submit">Salvar</button>
         </form>
 
         <form id="form-perfil" class="cartao-config">
           <h2>Cardápio do cliente</h2>
-          <p class="ajuda">Topo do cardápio no celular. O telefone dos botões Salvar contato e WhatsApp é o da comanda.</p>
+          <p class="ajuda">O telefone é o mesmo da comanda.</p>
 
-          <h3>Foto do restaurante (capa)</h3>
-          <p class="ajuda">Ao escolher a foto, abre uma janela para posicionar e dar zoom antes de enviar. Toque na foto
-            para ajustar de novo.</p>
+          <h3>Foto de capa</h3>
+          <p class="ajuda">Toque na foto para ajustar.</p>
           <div class="foto-loja" data-foto="capa">
             <img class="capa-previa oculto" alt="Foto de capa atual (toque para ajustar)" data-previa data-editar>
             <span class="capa-previa capa-vazia" data-vazia>Sem foto de capa</span>
@@ -253,36 +257,34 @@
             </div>
           </div>
 
-          <h3>Instagram</h3>
           <div class="campo">
             <label for="perfil-instagram">Link do Instagram</label>
             <input id="perfil-instagram" class="entrada texto-livre" type="url" maxlength="300" autocomplete="off"
               autocapitalize="off" spellcheck="false" placeholder="https://www.instagram.com/pasteldopimenta/">
           </div>
 
-          <h3>Avaliação no Google</h3>
           <div class="campo">
-            <label for="perfil-avaliacao">Link da avaliação</label>
+            <label for="perfil-avaliacao">Link da avaliação no Google</label>
             <input id="perfil-avaliacao" class="entrada texto-livre" type="url" maxlength="300" autocomplete="off"
               placeholder="https://g.page/r/.../review">
           </div>
 
           <p id="msg-perfil" class="mensagem-erro" role="status"></p>
-          <button class="botao botao-primario" type="submit">Salvar cardápio do cliente</button>
+          <button class="botao botao-primario" type="submit">Salvar</button>
         </form>
 
         <form id="form-senha" class="cartao-config">
           <h2>Senhas de acesso</h2>
-          <p class="ajuda">A senha da cozinha dá acesso a tudo. A do painel só abre a tela de pedidos prontos.</p>
+          <p class="ajuda">Cozinha: acesso a tudo. Painel: só o painel.</p>
           <div class="campo">
             <label for="papel-senha">Trocar a senha de</label>
             <select id="papel-senha" class="entrada">
-              <option value="cozinha">Cozinha (administração)</option>
-              <option value="painel">Painel (tela 3)</option>
+              <option value="cozinha">Cozinha</option>
+              <option value="painel">Painel</option>
             </select>
           </div>
           <div class="campo">
-            <label for="nova-senha">Nova senha (mínimo 6 caracteres)</label>
+            <label for="nova-senha">Nova senha (mín. 6 caracteres)</label>
             <input id="nova-senha" class="entrada" type="password" minlength="6" maxlength="64" autocomplete="new-password" required>
           </div>
           <p id="msg-senha" class="mensagem-erro" role="status"></p>
@@ -305,7 +307,7 @@
             <button class="botao botao-contorno botao-pequeno" type="button">Um item acabou, o garçom vai até a sua mesa.</button>
           </div>
           <div class="campo">
-            <label for="texto-mensagem">Mensagem (aparece na tela do cliente)</label>
+            <label for="texto-mensagem">Mensagem</label>
             <textarea id="texto-mensagem" class="entrada" maxlength="140"></textarea>
           </div>
         </div>
@@ -339,7 +341,7 @@
           <button class="botao botao-contorno botao-icone" value="cancelar" aria-label="Fechar">×</button>
         </div>
         <div class="dialogo-corpo editor-corpo">
-          <p class="ajuda">Arraste a foto para posicionar. Zoom pelos botões, pela roda do mouse ou com dois dedos.</p>
+          <p class="ajuda">Arraste para posicionar.</p>
           <div id="editor-moldura" class="editor-moldura">
             <img id="editor-imagem" alt="Foto sendo ajustada" draggable="false">
           </div>

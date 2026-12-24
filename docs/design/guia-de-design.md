@@ -52,7 +52,7 @@ Extraída da logo (vermelho da pimenta, dourado do letreiro) e do cardápio fís
 Regras adicionais:
 - **Contraste mínimo:** 4,5:1 para texto (creme sobre vinho ≈ 13:1; dourado sobre preto ≈ 10:1). Texto sobre as cores de tempo usa `#160805`.
 - **Gradientes:** Só um brilho vermelho radial no topo da página e no cartão "Pronto" do painel.
-- **Modo escuro e claro:** escuro por padrão, como o cardápio físico. Modo claro (fundo creme `#f8f1e7`) com o botão "Modo claro / Modo escuro" (`[data-alternar-tema]`) no cardápio, na cozinha e no painel; a escolha fica salva no aparelho (`public/js/tema.js`, atributo `data-tema="claro"` no `<html>`).
+- **Modo escuro e claro:** escuro por padrão, como o cardápio físico. Modo claro (fundo creme `#f8f1e7`) com o botão de sol/lua (`[data-alternar-tema]`) no cardápio, na cozinha e no painel; a escolha fica salva no aparelho (`public/js/tema.js`, atributo `data-tema="claro"` no `<html>`).
 - **Cores de tempo (RN-007):** classes `.tempo-verde`, `.tempo-amarelo`, `.tempo-vermelho`, `.tempo-neutro`, `.tempo-pronto` definem `--cor-tempo`. Nunca comunicar só por cor: sempre há texto junto ("Seu pedido sai em…", "+12 min").
 
 ## 4. Tipografia
@@ -80,6 +80,9 @@ Regras adicionais:
 - Altura 48 px, fundo `--cor-superficie`, borda `--cor-borda`, raio 8 px; foco com borda dourada.
 - Rótulo acima do campo, sempre visível. Erros em `.mensagem-erro` (vermelho, `role="alert"`).
 - Opções (adicionais, pagamento) são cartões clicáveis com checkbox/radio; selecionado = borda dourada.
+
+**Botão de ícone** (`.botao-barra`)
+- Redondo, 44 px, para tema, som, painel e tela cheia. Sempre com `aria-label` e `title`; o ícone mostra o que o toque faz (tema) ou a situação atual (som, tela cheia).
 
 **Ícones**
 - Sem emojis em nenhuma tela. Ações e categorias usam texto; setas `‹ ›`, `×` para fechar e `−`/`+` para quantidade.

@@ -10,7 +10,7 @@ import {
 } from '/js/comum.js';
 import { editarFoto, lerArquivo } from '/cozinha/editor-foto.js';
 import { abrirDialogo, marcarCozinha } from '/js/navegacao.js';
-import { ativarSom, somAtivo, tocar } from '/js/som.js';
+import { configurarBotaoSom, tocar } from '/js/som.js';
 
 const NOMES_STATUS = {
   recebido: 'Recebido',
@@ -771,7 +771,7 @@ async function carregarConfiguracoes() {
         `<option value="${escapar(endereco)}" ${endereco === dados.enderecoBase ? 'selected' : ''}>${escapar(endereco)}</option>`,
     ),
   ].join('');
-  $('#endereco-em-uso').textContent = `Em uso agora: ${dados.enderecoEmUso}`;
+  $('#endereco-em-uso').textContent = `Em uso: ${dados.enderecoEmUso}`;
   preencherComanda(dados.comanda);
   preencherPerfil(dados.perfil);
   await mostrarFotosLoja();
@@ -964,7 +964,7 @@ function configurarConfiguracoes() {
 
       estado.configuracoes = dados;
       renderizarPedidos();
-      $('#endereco-em-uso').textContent = `Em uso agora: ${dados.enderecoEmUso}`;
+      $('#endereco-em-uso').textContent = `Em uso: ${dados.enderecoEmUso}`;
       mostrarToast('Configurações salvas.');
     } catch (erro) {
       $('#msg-config').textContent = erro.message;
@@ -1018,11 +1018,7 @@ function iniciar() {
     mostrarAba(abaDoEndereco());
   }
 
-  $('#botao-som').addEventListener('click', async () => {
-    await ativarSom();
-    tocar([880]);
-    $('#botao-som').textContent = somAtivo() ? 'Som ativo' : 'Ativar som';
-  });
+  configurarBotaoSom($('#botao-som'));
 
   $('#botao-sair').addEventListener('click', async () => {
     await api('/api/sessao', { method: 'DELETE' });

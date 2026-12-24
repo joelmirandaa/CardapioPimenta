@@ -14,8 +14,11 @@
     }
 
     document.querySelectorAll('[data-alternar-tema]').forEach(function (botao) {
-      botao.textContent = tema === 'claro' ? 'Modo escuro' : 'Modo claro';
-      botao.setAttribute('aria-pressed', String(tema === 'claro'));
+      const rotulo = tema === 'claro' ? 'Modo escuro' : 'Modo claro';
+
+      // O ícone (sol ou lua) troca pelo CSS; aqui fica só o nome do botão.
+      botao.setAttribute('aria-label', rotulo);
+      botao.title = rotulo;
     });
   }
 

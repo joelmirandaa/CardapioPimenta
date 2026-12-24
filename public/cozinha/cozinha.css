@@ -71,6 +71,11 @@
   margin-left: auto;
 }
 
+.botao-sair {
+  min-height: 44px;
+  padding: 0 16px;
+}
+
 .status-conexao {
   display: inline-flex;
   align-items: center;
@@ -373,11 +378,6 @@
 
 .cabecalho-secao h2 {
   color: var(--cor-dourado);
-}
-
-.cabecalho-secao p {
-  margin: 4px 0 0;
-  color: var(--cor-texto-secundario);
 }
 
 .acoes-secao,
