@@ -658,6 +658,14 @@ function receberPedido(pedido) {
   renderizarPedidos();
 }
 
+/** Enquanto a cozinha não confirma o tempo: ampulheta que vira, com a areia descendo. */
+const ICONE_AMPULHETA = `
+  <svg class="ampulheta" viewBox="0 0 24 24" aria-hidden="true">
+    <path class="ampulheta-vidro" d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>
+    <path class="ampulheta-areia-cima" d="M9 7h6l-3 3.5z"/>
+    <path class="ampulheta-areia-baixo" d="M8.5 19.5h7L12 16z"/>
+  </svg>`;
+
 function renderizarPedidos() {
   const pedidos = [...estado.pedidos.values()].sort((a, b) => Date.parse(b.criadoEm) - Date.parse(a.criadoEm));
 
@@ -669,9 +677,11 @@ function renderizarPedidos() {
       const resumo = pedido.itens.map((item) => `${item.quantidade}× ${item.nome}`).join(' · ');
 
       return `
-        <article class="cartao-pedido tempo-${situacao.cor}">
+        <article class="cartao-pedido ${situacao.aguardando ? 'tempo-aguardando' : `tempo-${situacao.cor}`}">
           <div class="cartao-pedido-tempo">
-            <span class="tempo-valor ${situacao.texto.length > 7 ? 'tempo-longo' : ''}">${escapar(situacao.texto)}</span>
+            ${situacao.aguardando
+              ? `${ICONE_AMPULHETA}<span class="tempo-valor tempo-pequeno">${escapar(situacao.texto)}</span>`
+              : `<span class="tempo-valor ${situacao.texto.length > 7 ? 'tempo-longo' : ''}">${escapar(situacao.texto)}</span>`}
           </div>
           <div class="cartao-pedido-info">
             <p class="cartao-pedido-titulo">

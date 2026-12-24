@@ -232,6 +232,84 @@ body {
   line-height: 1.1;
 }
 
+/* Aguardando a cozinha confirmar o tempo: caixa dourada com a ampulheta girando e "Aguarde" pequeno embaixo. */
+.tempo-aguardando {
+  --cor-tempo: var(--cor-dourado);
+}
+
+.tempo-aguardando .cartao-pedido-tempo {
+  align-content: center;
+  gap: 4px;
+}
+
+.ampulheta {
+  width: 34px;
+  height: 34px;
+  animation: virar-ampulheta 2.4s ease-in-out infinite;
+}
+
+.ampulheta-vidro {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.ampulheta-areia-cima,
+.ampulheta-areia-baixo {
+  fill: currentcolor;
+  transform-box: fill-box;
+}
+
+/* A areia some de cima e enche embaixo; quando vira, recomeça. */
+.ampulheta-areia-cima {
+  transform-origin: 50% 100%;
+  animation: areia-cima 2.4s linear infinite;
+}
+
+.ampulheta-areia-baixo {
+  transform-origin: 50% 100%;
+  animation: areia-baixo 2.4s linear infinite;
+}
+
+@keyframes virar-ampulheta {
+  0%,
+  80% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(180deg);
+  }
+}
+
+@keyframes areia-cima {
+  0% {
+    transform: scale(1);
+  }
+
+  80%,
+  100% {
+    transform: scale(0);
+  }
+}
+
+@keyframes areia-baixo {
+  0% {
+    transform: scale(0);
+  }
+
+  80%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+.tempo-valor.tempo-pequeno {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
 /* Textos longos (CANCELADO, ENTREGUE) cabem inteiros na caixa. */
 .tempo-valor.tempo-longo {
   font-size: 15px;

@@ -26,6 +26,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
   painel (para quem veio da cozinha) e na página de QR Codes.
 
 ### Alterado
+- Cardápio, "Seus pedidos": enquanto a cozinha não confirma o tempo, a caixa fica dourada com uma ampulheta animada e
+  "Aguarde" pequeno embaixo (antes o texto vazava da caixa cinza).
 - "Salvar contato" no Android abre o discador com o número, em vez de baixar o arquivo `.vcf`. No iPhone continua o
   `.vcf`, que o Safari já abre como novo contato com nome e número.
 - Uma senha só: a senha da cozinha abre a cozinha e o painel. A senha separada do painel e a variável `SENHA_PAINEL`

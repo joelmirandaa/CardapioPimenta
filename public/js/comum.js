@@ -99,7 +99,12 @@ export function situacaoTempo(pedido, toleranciaMin, agora = Date.now()) {
   }
 
   if (!pedido.prazoEm) {
-    return { cor: 'neutro', texto: 'Aguarde', detalhe: 'A cozinha está confirmando o tempo de preparo.' };
+    return {
+      cor: 'neutro',
+      texto: 'Aguarde',
+      detalhe: 'A cozinha está confirmando o tempo de preparo.',
+      aguardando: true,
+    };
   }
 
   const restanteMin = Math.ceil((Date.parse(pedido.prazoEm) - agora) / 60000);
