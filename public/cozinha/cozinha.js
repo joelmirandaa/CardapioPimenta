@@ -9,6 +9,7 @@ import {
   situacaoTempo,
 } from '/js/comum.js';
 import { editarFoto, lerArquivo } from '/cozinha/editor-foto.js';
+import { aplicarMascara, formatarCnpj, formatarTelefone } from '/cozinha/mascaras.js';
 import { abrirDialogo, marcarCozinha } from '/js/navegacao.js';
 import { configurarBotaoSom, tocar } from '/js/som.js';
 
@@ -824,8 +825,8 @@ function preencherComanda(comanda) {
   $('#pix-ativo').checked = comanda.descontoPix.ativo;
   $('#pix-percentual').value = comanda.descontoPix.percentual;
   $('#loja-endereco').value = comanda.loja.endereco;
-  $('#loja-telefone').value = comanda.loja.telefone;
-  $('#loja-cnpj').value = comanda.loja.cnpj;
+  $('#loja-telefone').value = formatarTelefone(comanda.loja.telefone);
+  $('#loja-cnpj').value = formatarCnpj(comanda.loja.cnpj);
   $('#comanda-rodape').value = comanda.rodape;
 }
 
@@ -1024,6 +1025,8 @@ function atualizarConexao(conectado) {
 function iniciar() {
   marcarCozinha(true);
   configurarAbas();
+  aplicarMascara($('#loja-telefone'), formatarTelefone);
+  aplicarMascara($('#loja-cnpj'), formatarCnpj);
   configurarPedidos();
   configurarEditorCardapio();
   configurarMesas();

@@ -15,6 +15,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Janela de ajuste da foto de capa e de perfil do cardápio: ao escolher a foto, arrasta para posicionar e dá zoom
   antes de enviar; tocar na foto atual ajusta de novo.
 - Cardápio: setinhas animadas ao lado do título da categoria indicando que dá para passar para o lado.
+- Configurações → "Comanda impressa": telefone e CNPJ se formatam enquanto digita, nos padrões (91) 98187-4332
+  (ou (91) 3222-4332 para fixo) e 00.000.000/0000-00.
 
 - Voltar (RF-026): o botão voltar do navegador e do celular leva à tela anterior em todas as telas. Na cozinha volta de
   seção em seção, no cardápio volta à categoria anterior e, com uma janela aberta, fecha só a janela. Botão "Voltar" no
