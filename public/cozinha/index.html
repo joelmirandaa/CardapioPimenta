@@ -71,10 +71,16 @@
         </section>
       </div>
 
-      <details class="finalizados">
-        <summary>Finalizados hoje (<span id="qtd-finalizados">0</span>) · Total vendido: <strong id="total-dia">R$ 0,00</strong></summary>
-        <div id="lista-finalizados" class="lista-finalizados"></div>
-      </details>
+      <div class="finalizados-area">
+        <details class="finalizados">
+          <summary>Finalizados hoje (<span id="qtd-finalizados">0</span>) · Total vendido: <strong id="total-dia">R$ 0,00</strong></summary>
+          <div id="lista-finalizados" class="lista-finalizados"></div>
+        </details>
+        <button id="botao-relatorio" class="botao botao-pequeno botao-dourado botao-relatorio" type="button">
+          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6M10 9h2"/></svg>
+          Gerar relatório
+        </button>
+      </div>
     </main>
 
     <!-- Aba: Mesas -->
@@ -344,6 +350,27 @@
         </div>
         <div class="dialogo-rodape">
           <button id="botao-imprimir-previa" class="botao botao-primario botao-bloco" type="button">Imprimir comanda</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Relatório de caixa do dia (RF-028) -->
+    <dialog id="dialogo-relatorio" class="dialogo-relatorio" aria-labelledby="titulo-relatorio">
+      <form method="dialog">
+        <div class="dialogo-cabecalho">
+          <h2 id="titulo-relatorio">Relatório do dia</h2>
+          <button class="botao botao-contorno botao-icone" value="fechar" aria-label="Fechar">×</button>
+        </div>
+        <div class="dialogo-corpo">
+          <div class="campo">
+            <label for="relatorio-dia">Dias salvos</label>
+            <select id="relatorio-dia" class="entrada"></select>
+          </div>
+          <div id="conteudo-relatorio" class="conteudo-relatorio" aria-live="polite"></div>
+        </div>
+        <div class="dialogo-rodape acoes-relatorio">
+          <a id="botao-planilha" class="botao botao-contorno" download>Baixar planilha</a>
+          <button id="botao-pdf" class="botao botao-primario" type="button">Salvar PDF</button>
         </div>
       </form>
     </dialog>

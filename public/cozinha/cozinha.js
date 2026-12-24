@@ -53,6 +53,7 @@ const estado = {
   pedidos: new Map(),
   configuracoes: { tempoPadraoMin: 20, toleranciaAtrasoMin: 10 },
   pedidoMensagem: null,
+  relatorio: null,
   // Pedidos com o campo "Definir" aberto e prontos abertos ("mostrar mais"): sobrevivem ao redesenho da tela.
   definindoTempo: new Set(),
   prontosAbertos: new Set(),
@@ -415,9 +416,19 @@ function htmlComanda(pedido, comanda) {
     ${comanda.rodape ? `<hr><p class="comanda-rodape">${escapar(comanda.rodape)}</p>` : ''}`;
 }
 
-function imprimirHtml(html) {
+/** Imprime o conteúdo. "relatorio" usa folha A4 em vez do papel estreito da comanda; o título vira o nome do PDF. */
+function imprimirHtml(html, { formato = 'comanda', titulo } = {}) {
+  const tituloAnterior = document.title;
+
   $('#comanda-impressao').innerHTML = html;
+  $('#comanda-impressao').classList.toggle('formato-relatorio', formato === 'relatorio');
+
+  if (titulo) {
+    document.title = titulo;
+  }
+
   window.print();
+  document.title = tituloAnterior;
 }
 
 async function imprimirComanda(pedido) {
@@ -521,6 +532,101 @@ function configurarPedidos() {
   $('#form-mensagem').addEventListener('submit', (evento) => {
     if (evento.submitter?.value === 'enviar') {
       executarAcao(estado.pedidoMensagem, 'mensagem', { mensagem: $('#texto-mensagem').value });
+    }
+  });
+}
+
+// ---------- Relatório do dia (RF-028) ----------
+
+/** "2026-12-24" → "24/12/2026". */
+function diaPorExtenso(data) {
+  const [ano, mes, dia] = data.split('-');
+
+  return `${dia}/${mes}/${ano}`;
+}
+
+function htmlRelatorio(relatorio) {
+  const gerado = new Date(relatorio.geradoEm);
+  const linhas = ['pix', 'cartao', 'especie']
+    .map(
+      (forma) => `
+        <tr>
+          <th scope="row">${NOMES_PAGAMENTO[forma]}</th>
+          <td>${relatorio.porPagamento[forma].quantidade}</td>
+          <td>${reais(relatorio.porPagamento[forma].total)}</td>
+        </tr>`,
+    )
+    .join('');
+
+  return `
+    <h1>Relatório de caixa</h1>
+    <p class="relatorio-meta">
+      Dia <strong>${diaPorExtenso(relatorio.data)}</strong> · gerado em
+      ${gerado.toLocaleDateString('pt-BR')} às ${horaCurta(relatorio.geradoEm)}
+    </p>
+    <table class="tabela-relatorio">
+      <thead><tr><th scope="col">Pagamento</th><th scope="col">Pedidos</th><th scope="col">Valor</th></tr></thead>
+      <tbody>${linhas}</tbody>
+      <tfoot>
+        <tr><th scope="row">Total</th><td>${relatorio.quantidadePedidos}</td><td>${reais(relatorio.total)}</td></tr>
+      </tfoot>
+    </table>
+    <p class="relatorio-nota">
+      Pedidos entregues, pelo valor dos itens. Cancelados: ${relatorio.cancelados}.
+      ${relatorio.emAberto
+        ? `<strong>${relatorio.emAberto} ${relatorio.emAberto === 1 ? 'pedido estava' : 'pedidos estavam'} em aberto</strong>
+          na hora do relatório e não ${relatorio.emAberto === 1 ? 'entrou' : 'entraram'}; gere de novo depois de entregar.`
+        : ''}
+    </p>`;
+}
+
+async function mostrarRelatorio(data) {
+  try {
+    const relatorio = await api(`/api/cozinha/relatorios/${data}`);
+
+    estado.relatorio = relatorio;
+    $('#conteudo-relatorio').innerHTML = htmlRelatorio(relatorio);
+    $('#botao-planilha').href = `/api/cozinha/relatorios/${relatorio.data}/planilha`;
+  } catch (erro) {
+    mostrarToast(erro.message);
+  }
+}
+
+/** Gera (ou atualiza) o relatório de hoje, que fica salvo, e abre a janela com os dias salvos. */
+async function gerarRelatorio() {
+  const botao = $('#botao-relatorio');
+
+  botao.disabled = true;
+
+  try {
+    const hoje = await api('/api/cozinha/relatorios', { method: 'POST' });
+    const dias = await api('/api/cozinha/relatorios');
+
+    $('#relatorio-dia').innerHTML = dias
+      .map(
+        (dia) => `
+          <option value="${dia.data}">${diaPorExtenso(dia.data)}${dia.data === hoje.data ? ' (hoje)' : ''} · ${reais(dia.total)}</option>`,
+      )
+      .join('');
+    $('#relatorio-dia').value = hoje.data;
+    await mostrarRelatorio(hoje.data);
+    abrirDialogo($('#dialogo-relatorio'));
+  } catch (erro) {
+    mostrarToast(erro.message);
+  } finally {
+    botao.disabled = false;
+  }
+}
+
+function configurarRelatorio() {
+  $('#botao-relatorio').addEventListener('click', gerarRelatorio);
+  $('#relatorio-dia').addEventListener('change', (evento) => mostrarRelatorio(evento.target.value));
+  $('#botao-pdf').addEventListener('click', () => {
+    if (estado.relatorio) {
+      imprimirHtml(htmlRelatorio(estado.relatorio), {
+        formato: 'relatorio',
+        titulo: `Relatorio ${estado.relatorio.data}`,
+      });
     }
   });
 }
@@ -1153,6 +1259,7 @@ function iniciar() {
   aplicarMascara($('#loja-telefone'), formatarTelefone);
   aplicarMascara($('#loja-cnpj'), formatarCnpj);
   configurarPedidos();
+  configurarRelatorio();
   configurarEditorCardapio();
   configurarMesas();
   configurarConfiguracoes();

@@ -388,6 +388,7 @@ function visaoPainel(pedido) {
 
 module.exports = {
   PedidosService,
+  dataLocal,
   FORMAS_PAGAMENTO,
   STATUS,
   STATUS_FINAIS,

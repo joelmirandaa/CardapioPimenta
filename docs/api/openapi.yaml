@@ -486,6 +486,42 @@ paths:
       responses:
         '200': { description: Comanda calculada }
         '404': { $ref: '#/components/responses/Erro' }
+  /cozinha/relatorios:
+    post:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Gera (ou atualiza) o relatório de caixa de hoje e salva (RF-028)
+      responses:
+        '201': { description: 'Relatório: { data, geradoEm, porPagamento, total, quantidadePedidos, cancelados, emAberto, pedidos }' }
+        '401': { $ref: '#/components/responses/Erro' }
+    get:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Dias com relatório salvo, mais recente primeiro (sem a lista de pedidos)
+      responses:
+        '200': { description: Lista de relatórios }
+  /cozinha/relatorios/{data}:
+    get:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Relatório salvo de um dia
+      parameters: [{ name: data, in: path, required: true, schema: { type: string, example: '2026-12-24' } }]
+      responses:
+        '200': { description: Relatório completo }
+        '400': { $ref: '#/components/responses/Erro' }
+        '404': { $ref: '#/components/responses/Erro' }
+  /cozinha/relatorios/{data}/planilha:
+    get:
+      tags: [Cozinha]
+      security: [{ sessao: [] }]
+      summary: Relatório do dia em planilha CSV (separador ";", vírgula decimal, UTF-8 com BOM)
+      parameters: [{ name: data, in: path, required: true, schema: { type: string, example: '2026-12-24' } }]
+      responses:
+        '200':
+          description: Arquivo relatorio-AAAA-MM-DD.csv
+          content:
+            text/csv: { schema: { type: string } }
+        '404': { $ref: '#/components/responses/Erro' }
   /cozinha/senhas:
     put:
       tags: [Cozinha]

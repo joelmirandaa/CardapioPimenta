@@ -492,8 +492,25 @@
 
 /* ---------- Finalizados ---------- */
 
-.finalizados {
+/* O botão do relatório fica na linha de "Finalizados hoje", fora do <summary> para não abrir/fechar a lista. */
+.finalizados-area {
+  position: relative;
   margin-top: 16px;
+}
+
+.botao-relatorio {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  gap: 6px;
+}
+
+.botao-relatorio .icone {
+  width: 18px;
+  height: 18px;
+}
+
+.finalizados {
   padding: 12px 16px;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-m);
@@ -501,6 +518,7 @@
 }
 
 .finalizados summary {
+  padding-right: 180px;
   cursor: pointer;
   font-weight: 700;
 }
@@ -902,6 +920,127 @@
     display: flex;
     gap: 8px;
     justify-content: space-between;
+  }
+
+  /* Relatório do dia: folha A4, para imprimir ou salvar em PDF. */
+  .comanda-impressao.formato-relatorio {
+    width: auto;
+    font-family: Arial, sans-serif;
+    font-size: 12pt;
+  }
+
+  /* Papel: tudo em preto, sem as cores e as maiúsculas da tela. */
+  .formato-relatorio,
+  .formato-relatorio * {
+    color: #000 !important;
+    text-transform: none !important;
+  }
+
+  .formato-relatorio .relatorio-meta,
+  .formato-relatorio .relatorio-nota {
+    font-size: 11pt;
+  }
+
+  .formato-relatorio h1 {
+    margin-bottom: 4pt;
+    font-size: 20pt;
+    text-align: left;
+  }
+
+  .formato-relatorio .tabela-relatorio {
+    width: 100%;
+    margin-top: 12pt;
+    border-collapse: collapse;
+  }
+
+  .formato-relatorio .tabela-relatorio th,
+  .formato-relatorio .tabela-relatorio td {
+    padding: 6pt;
+    border-bottom: 1px solid #999;
+    text-align: right;
+  }
+
+  .formato-relatorio .tabela-relatorio th:first-child {
+    text-align: left;
+  }
+
+  .formato-relatorio .tabela-relatorio tfoot {
+    font-size: 14pt;
+    font-weight: 700;
+  }
+}
+
+/* ---------- Relatório do dia ---------- */
+
+.dialogo-relatorio {
+  width: min(520px, 100% - 24px);
+}
+
+.conteudo-relatorio h1 {
+  display: none;
+}
+
+.relatorio-meta {
+  margin: 12px 0 8px;
+  color: var(--cor-texto-secundario);
+}
+
+.tabela-relatorio {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.tabela-relatorio th,
+.tabela-relatorio td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--cor-borda);
+  text-align: right;
+}
+
+.tabela-relatorio th:first-child {
+  text-align: left;
+}
+
+.tabela-relatorio thead th {
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.tabela-relatorio tfoot th,
+.tabela-relatorio tfoot td {
+  border-bottom: 0;
+  color: var(--cor-dourado);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.relatorio-nota {
+  margin: 10px 0 0;
+  color: var(--cor-texto-secundario);
+  font-size: 13px;
+}
+
+.relatorio-nota strong {
+  color: var(--cor-alerta);
+}
+
+.acoes-relatorio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .finalizados summary {
+    padding-right: 0;
+  }
+
+  .botao-relatorio {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
   }
 }
 

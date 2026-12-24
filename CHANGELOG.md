@@ -7,6 +7,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 ## [Não lançado]
 
 ### Adicionado
+- Relatório de caixa do dia (RF-028): botão "Gerar relatório" em "Finalizados hoje" com quanto entrou em Pix, cartão e
+  espécie, o total, o dia e a hora. Fica salvo por dia (lista "Dias salvos") e pode ser baixado em planilha (CSV) ou
+  salvo em PDF.
 - Novo layout do cardápio do cliente (RF-025): foto do restaurante editável em Configurações → "Cardápio do cliente",
   foto de perfil editável com o nome e a mesa na mesma linha, botão "Salvar contato" com o telefone da comanda
   dentro e botão de WhatsApp, cards de link do Instagram e da avaliação no Google (configurados em Configurações), busca de produtos, filtros numa linha presa no topo (Sucos e

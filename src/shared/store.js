@@ -25,6 +25,8 @@ function estadoInicial() {
     imagens: {},
     cardapio: { edicoes: {}, novos: [], categorias: [] },
     contador: { data: '', ultimo: 0 },
+    // Relatórios de caixa, um por dia (RF-028). Ficam guardados mesmo depois que os pedidos antigos são apagados.
+    relatorios: [],
   };
 }
 

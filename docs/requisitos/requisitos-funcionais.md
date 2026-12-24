@@ -36,6 +36,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 | RF-025 | Cabeçalho do cardápio (capa, contato, WhatsApp, Instagram, avaliação), busca e produtos em cards | Cardápio · Tela 1 | Should | Concluído |
 | RF-026 | Voltar à tela anterior (navegador, celular e botão "Voltar") | Navegação · Telas 1, 2 e 3 | Should | Concluído |
 | RF-027 | Criar categoria do cardápio junto do novo prato | Cardápio · Tela 2 | Should | Concluído |
+| RF-028 | Relatório de caixa do dia (Pix, cartão, espécie), salvo por dia, em planilha ou PDF | Pedidos · Tela 2 | Should | Concluído |
 
 ---
 
@@ -277,6 +278,25 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
   - [x] Nome repetido ("Frango", "frango") é recusado com mensagem.
   - [x] Categoria vazia não aparece no cardápio do cliente.
   - [x] "Remover categoria" só aparece em categoria criada pela cozinha e vazia.
+
+## RF-028 — Relatório de caixa do dia
+
+- **Descrição:** Na aba Pedidos, ao lado de "Finalizados hoje", o botão "Gerar relatório" mostra quanto entrou no dia
+  em Pix, em cartão e em espécie (quantidade de pedidos e valor), o total, o dia e a data e hora em que foi gerado. O
+  relatório fica salvo por dia; a janela tem a lista dos dias salvos para consultar os anteriores. Dá para baixar em
+  planilha (CSV, abre no Excel e no Google Planilhas, com a lista dos pedidos) e salvar em PDF (pela impressão do
+  navegador, em folha A4).
+- **Ator(es):** Cozinha / dono
+- **Regras:** entram os pedidos **entregues** feitos no dia, pelo valor dos itens (o mesmo "Total vendido" da tela;
+  as taxas da comanda impressa não entram). Cancelados são só contados. Pedidos ainda em aberto não entram e o
+  relatório avisa quantos eram; gerar de novo no mesmo dia substitui o relatório daquele dia. Os relatórios ficam em
+  `dados/banco.json` (chave `relatorios`) e não são apagados com os pedidos antigos.
+- **Critérios de aceite:**
+  - [x] Gerar mostra Pix, Cartão, Espécie e o total, com dia e hora.
+  - [x] Gerar de novo no mesmo dia atualiza o relatório do dia, sem duplicar.
+  - [x] Os dias anteriores aparecem em "Dias salvos".
+  - [x] "Baixar planilha" baixa `relatorio-AAAA-MM-DD.csv`; "Salvar PDF" abre a impressão em A4.
+  - [x] Só a cozinha (com senha) gera e baixa relatórios.
 
 ## RF-020 e RF-021 — Fora do escopo
 

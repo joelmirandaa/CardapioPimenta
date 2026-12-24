@@ -311,6 +311,29 @@ describe('API', () => {
     assert.equal(removerNovo.status, 200);
   });
 
+  it('RF-028: relatório do dia só para a cozinha, salvo por dia e baixado como planilha', async () => {
+    assert.equal((await requisitar(base, '/api/cozinha/relatorios', { method: 'POST' })).status, 401);
+
+    const gerado = await requisitar(base, '/api/cozinha/relatorios', { method: 'POST', cookie: cookieCozinha });
+
+    assert.equal(gerado.status, 201);
+    assert.ok(gerado.dados.porPagamento.pix && gerado.dados.porPagamento.cartao && gerado.dados.porPagamento.especie);
+
+    const lista = await requisitar(base, '/api/cozinha/relatorios', { cookie: cookieCozinha });
+
+    assert.deepEqual(lista.dados.map((relatorio) => relatorio.data), [gerado.dados.data]);
+
+    const planilha = await requisitar(base, `/api/cozinha/relatorios/${gerado.dados.data}/planilha`, {
+      cookie: cookieCozinha,
+    });
+
+    assert.equal(planilha.status, 200);
+    assert.match(planilha.cabecalhos.get('content-type'), /text\/csv/);
+    assert.match(planilha.cabecalhos.get('content-disposition'), /attachment; filename="relatorio-\d{4}-\d{2}-\d{2}\.csv"/);
+    assert.match(planilha.dados, /Total;\d+;/);
+    assert.equal((await requisitar(base, '/api/cozinha/relatorios/2000-01-01', { cookie: cookieCozinha })).status, 404);
+  });
+
   it('RF-027: cozinha cria categoria, adiciona prato nela e só remove categoria vazia', async () => {
     const criar = (cookie, corpo) => requisitar(base, '/api/cozinha/categorias', { method: 'POST', cookie, corpo });
     const remover = (id) => requisitar(base, `/api/cozinha/categorias/${id}`, { method: 'DELETE', cookie: cookieCozinha });

@@ -26,6 +26,7 @@ const { ChamadosService } = require('./modules/chamados/chamados.service');
 const { calcularComanda } = require('./modules/pedidos/comanda');
 const { ConfiguracoesService } = require('./modules/configuracoes/configuracoes.service');
 const { MesasService, visaoAtendimento } = require('./modules/mesas/mesas.service');
+const { RelatoriosService, planilhaCsv } = require('./modules/relatorios/relatorios.service');
 const {
   PedidosService,
   FORMAS_PAGAMENTO,
@@ -107,6 +108,7 @@ function criarApp(config) {
   const chamados = new ChamadosService(store);
   const configuracoes = new ConfiguracoesService(store);
   const imagens = new ImagensService(store, config.pastaDados, cardapio);
+  const relatorios = new RelatoriosService(store);
 
   mesas.garantirMesasIniciais(config.mesasIniciais);
 
@@ -363,6 +365,40 @@ function criarApp(config) {
 
     publicarPedido(pedido);
     enviarJson(ctx.res, 200, pedido);
+  });
+
+  // ---------- Relatório de caixa por dia (RF-028) ----------
+
+  rotas.post('/api/cozinha/relatorios', (ctx) => {
+    exigirCozinha(ctx);
+
+    const relatorio = relatorios.gerar();
+
+    logger.info('relatório do dia gerado', { data: relatorio.data, pedidos: relatorio.quantidadePedidos });
+    enviarJson(ctx.res, 201, relatorio);
+  });
+
+  rotas.get('/api/cozinha/relatorios', (ctx) => {
+    exigirCozinha(ctx);
+    enviarJson(ctx.res, 200, relatorios.listar());
+  });
+
+  rotas.get('/api/cozinha/relatorios/:data', (ctx) => {
+    exigirCozinha(ctx);
+    enviarJson(ctx.res, 200, relatorios.buscar(ctx.params.data));
+  });
+
+  rotas.get('/api/cozinha/relatorios/:data/planilha', (ctx) => {
+    exigirCozinha(ctx);
+
+    const relatorio = relatorios.buscar(ctx.params.data);
+
+    ctx.res.writeHead(200, {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="relatorio-${relatorio.data}.csv"`,
+      'Cache-Control': 'no-store',
+    });
+    ctx.res.end(planilhaCsv(relatorio));
   });
 
   // Comanda para imprimir: valores calculados no servidor com as taxas configuradas (RF-024).
