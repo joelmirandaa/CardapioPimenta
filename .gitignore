@@ -29,8 +29,8 @@ logs/
 tmp/
 *.tmp
 
-# Dados do sistema (senhas, tokens das mesas, pedidos, fotos enviadas)
-dados/
+# Dados do sistema (senhas, tokens das mesas, pedidos, fotos enviadas). Só a pasta da raiz: docs/dados/ é documentação.
+/dados/
 
 # Uploads locais
 uploads/
