@@ -1059,16 +1059,12 @@ function configurarConfiguracoes() {
     evento.preventDefault();
     $('#msg-senha').textContent = '';
 
-    const papel = $('#papel-senha').value;
-
     try {
-      await api('/api/cozinha/senhas', { method: 'PUT', corpo: { papel, senha: $('#nova-senha').value } });
+      await api('/api/cozinha/senhas', { method: 'PUT', corpo: { senha: $('#nova-senha').value } });
       $('#nova-senha').value = '';
       mostrarToast('Senha alterada.');
-
-      if (papel === 'cozinha') {
-        location.replace('/login?destino=/cozinha');
-      }
+      // Trocar a senha encerra todas as sessões, inclusive esta: entra de novo com a senha nova.
+      location.replace('/login?destino=/cozinha');
     } catch (erro) {
       $('#msg-senha').textContent = erro.message;
     }

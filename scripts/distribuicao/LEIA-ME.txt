@@ -4,12 +4,12 @@ PASTEL DO PIMENTA - SISTEMA DE PEDIDOS (rede Wi-Fi local)
 2. Windows: dê dois cliques em "iniciar-windows.bat".
    Linux:   rode "./iniciar-linux.sh".
    Se o Windows perguntar sobre o Firewall, clique em "Permitir acesso".
-3. Na primeira vez, a janela mostra as senhas da COZINHA e do PAINEL. Anote.
+3. Na primeira vez, a janela mostra a SENHA de acesso (a mesma para cozinha e painel). Anote.
    Esqueceu? Feche o sistema e rode "redefinir-senhas-windows.bat"
    (Linux: ./iniciar-linux.sh redefinir-senhas).
 4. Abra o endereço "Cozinha" mostrado na janela, entre com a senha da cozinha,
    vá em "Mesas e QR Codes" e imprima os QR Codes das mesas.
-5. Na TV/monitor do salão, abra o endereço "Painel" e entre com a senha do painel.
+5. Na TV/monitor do salão, abra o endereço "Painel" e entre com a mesma senha.
 
 Os pedidos ficam salvos na pasta "dados", ao lado do programa. Faça cópia dela.
 Mantenha a janela do sistema aberta durante o expediente.

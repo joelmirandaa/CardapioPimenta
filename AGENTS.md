@@ -18,7 +18,7 @@ npm run dev     # servidor com recarga automática (http://localhost:3000)
 npm run lint    # ESLint
 npm test        # testes unitários e de integração (node:test)
 npm run build   # executáveis Windows/Linux em dist/
-npm run senha   # gerar novas senhas da cozinha e do painel
+npm run senha   # gerar uma nova senha de acesso (cozinha e painel)
 ```
 
 Contexto rápido: Node.js sem framework (`src/`), frontend HTML/CSS/JS puro sem build (`public/`), tempo real por SSE,

@@ -36,7 +36,6 @@ const config = {
   pastaDados: path.resolve(PASTA_BASE, process.env.DATA_DIR ?? 'dados'),
   pastaPublica: path.resolve(__dirname, '..', '..', 'public'),
   senhaCozinha: process.env.SENHA_COZINHA ?? '',
-  senhaPainel: process.env.SENHA_PAINEL ?? '',
   ipsAdmin: lerLista('ADMIN_IPS'),
   sessaoHoras: lerInteiro('SESSAO_HORAS', 12),
   mesasIniciais: lerInteiro('MESAS_INICIAIS', 13),

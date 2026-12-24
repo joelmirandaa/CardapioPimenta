@@ -20,7 +20,7 @@ function mostrarSenhas(titulo, senhas) {
       '',
       `${titulo}`,
       ...linhas,
-      '   Anote agora: elas não serão mostradas de novo. Troque em Cozinha → Configurações.',
+      '   Anote agora: ela não será mostrada de novo. Troque em Cozinha → Configurações.',
       '',
     ].join('\n'),
   );
@@ -30,7 +30,7 @@ function iniciar() {
   const app = criarApp(config);
 
   if (process.argv.includes('redefinir-senhas')) {
-    mostrarSenhas('Novas senhas de acesso:', app.auth.redefinirSenhas());
+    mostrarSenhas('Nova senha de acesso:', app.auth.redefinirSenhas());
     app.encerrar();
 
     return;
@@ -55,7 +55,7 @@ function iniciar() {
       ].join('\n'),
     );
 
-    mostrarSenhas('Senhas criadas na primeira execução:', app.senhasGeradas);
+    mostrarSenhas('Senha criada na primeira execução:', app.senhasGeradas);
   });
 
   app.servidor.on('error', (erro) => {

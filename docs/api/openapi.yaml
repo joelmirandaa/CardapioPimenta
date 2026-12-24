@@ -92,11 +92,11 @@ paths:
       tags: [Sessão]
       summary: Papel da sessão atual
       responses:
-        '200': { description: '{ papel: cozinha | painel }' }
+        '200': { description: '{ papel: cozinha }' }
         '401': { $ref: '#/components/responses/Erro' }
     post:
       tags: [Sessão]
-      summary: Login com senha (cozinha ou painel). Limite de 5 tentativas por IP a cada 5 minutos.
+      summary: Login com a senha de acesso (abre cozinha e painel). Limite de 5 tentativas por IP a cada 5 minutos.
       requestBody:
         required: true
         content:
@@ -494,12 +494,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [papel, senha]
+              required: [senha]
               properties:
-                papel: { type: string, enum: [cozinha, painel] }
                 senha: { type: string, minLength: 6, maxLength: 64 }
       responses:
-        '200': { description: Senha alterada (sessões do papel são encerradas) }
+        '200': { description: Senha alterada (todas as sessões são encerradas) }
 components:
   securitySchemes:
     sessao:

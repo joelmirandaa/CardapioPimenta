@@ -6,14 +6,10 @@ const formulario = document.querySelector('#form-login');
 const erro = document.querySelector('#erro-login');
 
 /** Só redireciona para áreas internas conhecidas (evita redirecionamento aberto). */
-function destinoPara(papel) {
+function destino() {
   const pedido = new URLSearchParams(location.search).get('destino');
 
-  if (DESTINOS_PERMITIDOS.includes(pedido) && (papel === 'cozinha' || pedido === '/painel')) {
-    return pedido;
-  }
-
-  return papel === 'cozinha' ? '/cozinha' : '/painel';
+  return DESTINOS_PERMITIDOS.includes(pedido) ? pedido : '/cozinha';
 }
 
 formulario.addEventListener('submit', async (evento) => {
@@ -25,13 +21,13 @@ formulario.addEventListener('submit', async (evento) => {
   botao.disabled = true;
 
   try {
-    const { papel } = await api('/api/sessao', {
+    await api('/api/sessao', {
       method: 'POST',
       corpo: { senha: document.querySelector('#senha').value },
     });
 
     // replace: a tela de senha não fica no histórico, então voltar nunca cai nela.
-    location.replace(destinoPara(papel));
+    location.replace(destino());
   } catch (falha) {
     erro.textContent = falha.message;
     botao.disabled = false;

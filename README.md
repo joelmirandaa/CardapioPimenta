@@ -14,7 +14,7 @@ Pastel do Pimenta · *Muito recheio, muito sabor* · Mais de 50 sabores · Rua 2
 | --- | --- | --- | --- |
 | 1 — Cliente | `/mesa/<n>?t=<token>` (QR Code da mesa) | Cliente, no celular | Público, mas só pede quem tem o QR da mesa |
 | 2 — Cozinha / Admin | `/cozinha` | Cozinha e dono | Senha da cozinha (+ lista de IPs opcional) |
-| 3 — Painel | `/painel` | TV do salão, garçons | Senha do painel ou da cozinha |
+| 3 — Painel | `/painel` | TV do salão, garçons | A mesma senha da cozinha |
 
 **Principais funcionalidades**
 
@@ -45,7 +45,7 @@ Pastel do Pimenta · *Muito recheio, muito sabor* · Mais de 50 sabores · Rua 2
 1. Baixe a pasta `dist/` gerada pelo build (ou a release do GitHub) no computador do caixa/cozinha.
 2. Conecte esse computador **na mesma rede Wi-Fi dos clientes**.
 3. Windows: dois cliques em `iniciar-windows.bat` (permita o acesso no Firewall, em **redes privadas**). Linux: `./iniciar-linux.sh`.
-4. Na primeira execução a janela mostra as **senhas da cozinha e do painel**. Anote. Esqueceu: `redefinir-senhas-windows.bat`.
+4. Na primeira execução a janela mostra as **senha de acesso** (a mesma para a cozinha e o painel). Anote. Esqueceu: `redefinir-senhas-windows.bat`.
 5. Abra o endereço "Cozinha" mostrado na janela → **Mesas e QR Codes** → **Imprimir QR Codes** e cole nas mesas.
 6. Na TV do salão, abra o endereço "Painel".
 
@@ -70,7 +70,7 @@ npm ci
 ```bash
 npm run dev     # reinicia sozinho ao salvar
 npm start       # modo normal
-npm run senha   # gera novas senhas da cozinha e do painel
+npm run senha   # gera uma nova senha de acesso (cozinha e painel)
 ```
 
 A aplicação fica disponível em `http://localhost:3000` e, na rede, no IP que aparece no console (ex.: `http://192.168.0.10:3000`).

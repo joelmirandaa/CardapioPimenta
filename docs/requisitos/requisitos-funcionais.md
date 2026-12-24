@@ -149,12 +149,12 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 
 ## RF-011 — Acesso restrito às telas 2 e 3
 
-- **Descrição:** As telas da cozinha e do painel exigem senha. Há duas senhas: cozinha (acesso total) e painel (só a tela 3 e atender chamados). Opcionalmente, a administração só abre a partir de IPs autorizados.
+- **Descrição:** As telas da cozinha e do painel exigem senha. É uma senha só, a da cozinha, que abre as duas telas; trocar a senha encerra todas as sessões abertas. Opcionalmente, a administração só abre a partir de IPs autorizados.
 - **Ator(es):** Cozinha, painel
 - **Requisitos não funcionais relacionados:** RNF-004, RNF-005
 - **Critérios de aceite:**
   - [x] Sem login, `/cozinha` e `/painel` redirecionam para `/login` e a API responde 401.
-  - [x] A senha do painel não abre a cozinha.
+  - [x] A mesma senha abre `/cozinha` e `/painel`; a antiga senha separada do painel não vale mais.
   - [x] Após 5 senhas erradas, o IP espera 5 minutos.
 
 ## RF-012 — Configurações operacionais
@@ -194,7 +194,7 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
 
 - **Descrição:** Na aba "Editar cardápio" a cozinha envia, troca ou remove a foto de cada item (JPG, PNG ou WEBP, até 3 MB).
   A foto aparece na lista do cardápio e no detalhe do item na tela do cliente.
-- **Critérios de aceite:** formato validado pelo conteúdo do arquivo no backend; só o papel cozinha envia; arquivos ficam em
+- **Critérios de aceite:** formato validado pelo conteúdo do arquivo no backend; só quem entrou com a senha envia; arquivos ficam em
   `dados/imagens/` e sobrevivem a reinícios.
 
 ## RF-023 — Mesas livres e ocupadas no painel
@@ -204,7 +204,7 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
   **verde** livre e **vermelha** ocupada. Ao tocar numa mesa, o garçom marca a mesa como livre ou ocupada. Quando o
   cliente chama o garçom (RF-007), a mesa pisca na cor em que está e a janela da mesa mostra o botão "Atendido", o
   mesmo da coluna Avisos. Atualiza em tempo real. O antigo endereço `/atendimento` leva ao painel.
-- **Ator(es):** Garçons e cozinha (senha do painel ou da cozinha)
+- **Ator(es):** Garçons e cozinha (senha da cozinha)
 - **Regras de negócio relacionadas:** RN-008, RN-013
 - **Critérios de aceite:**
   - [x] A quantidade de mesas na tela é a das mesas cadastradas em Mesas e QR Codes.

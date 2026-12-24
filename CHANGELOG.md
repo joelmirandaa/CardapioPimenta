@@ -26,6 +26,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
   painel (para quem veio da cozinha) e na página de QR Codes.
 
 ### Alterado
+- Uma senha só: a senha da cozinha abre a cozinha e o painel. A senha separada do painel e a variável `SENHA_PAINEL`
+  deixam de existir; trocar a senha em Configurações encerra todas as sessões, inclusive a TV do painel.
+- Configurações: saíram os avisos "Taxas só na comanda" e "O telefone é o mesmo da comanda"; "Senhas de acesso" virou
+  "Senha de acesso", sem escolher cozinha ou painel.
 - "Abrir painel" saiu dos ícones do topo da cozinha e virou o item "Painel" no menu, depois de Configurações. No painel,
   o "Voltar" virou ícone de seta, junto dos ícones de tema, som e tela cheia.
 - Tema, som, "Abrir painel" e tela cheia viraram botões de ícone na cozinha, no painel e no cardápio; "Sair" ganhou ícone.

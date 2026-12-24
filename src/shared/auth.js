@@ -10,8 +10,8 @@ const MAX_TENTATIVAS_LOGIN = 5;
 const JANELA_TENTATIVAS_MS = 5 * 60 * 1000;
 const TAMANHO_MINIMO_SENHA = 6;
 
-/** Papéis: "cozinha" administra tudo; "painel" só exibe a tela de pedidos prontos e chamados. */
-const PAPEIS = ['cozinha', 'painel'];
+/** Um papel só: a senha da cozinha abre a cozinha e o painel. */
+const PAPEIS = ['cozinha'];
 
 function gerarHashSenha(senha) {
   const sal = crypto.randomBytes(16).toString('hex');
@@ -67,10 +67,13 @@ class Autenticacao {
   }
 
   /** Garante que cada papel tem senha. Retorna as senhas geradas agora (para mostrar uma única vez no console). */
-  prepararSenhas({ senhaCozinha, senhaPainel }) {
+  prepararSenhas({ senhaCozinha }) {
     const geradas = {};
     const senhas = this.store.estado.senhas;
-    const definidasNoAmbiente = { cozinha: senhaCozinha, painel: senhaPainel };
+    const definidasNoAmbiente = { cozinha: senhaCozinha };
+
+    // A antiga senha separada do painel deixa de abrir qualquer tela.
+    delete senhas.painel;
 
     for (const papel of PAPEIS) {
       if (definidasNoAmbiente[papel]) {
@@ -99,24 +102,16 @@ class Autenticacao {
     return geradas;
   }
 
-  alterarSenha(papel, novaSenha) {
-    if (!PAPEIS.includes(papel)) {
-      throw erros.entradaInvalida('Papel inválido.');
-    }
-
+  alterarSenha(novaSenha) {
     if (typeof novaSenha !== 'string' || novaSenha.length < TAMANHO_MINIMO_SENHA || novaSenha.length > 64) {
       throw erros.entradaInvalida(`A senha deve ter entre ${TAMANHO_MINIMO_SENHA} e 64 caracteres.`);
     }
 
-    this.store.estado.senhas[papel] = gerarHashSenha(novaSenha);
+    this.store.estado.senhas.cozinha = gerarHashSenha(novaSenha);
     this.store.salvar();
 
-    // Derruba as sessões do papel alterado, exceto a cozinha que fez a troca continuar logada em outro papel.
-    for (const [token, sessao] of this.sessoes) {
-      if (sessao.papel === papel) {
-        this.sessoes.delete(token);
-      }
-    }
+    // Quem entrou com a senha antiga (cozinha e TV do painel) precisa entrar de novo.
+    this.sessoes.clear();
   }
 
   ipPermitido(ip) {
@@ -192,7 +187,7 @@ class Autenticacao {
     return sessao;
   }
 
-  /** Exige sessão de um dos papéis informados e IP autorizado. A cozinha pode tudo o que o painel pode. */
+  /** Exige sessão de um dos papéis informados e IP autorizado. */
   exigir(req, ip, papeisAceitos) {
     if (!this.ipPermitido(ip)) {
       throw erros.semPermissao();
@@ -204,7 +199,7 @@ class Autenticacao {
       throw erros.naoAutenticado();
     }
 
-    if (sessao.papel !== 'cozinha' && !papeisAceitos.includes(sessao.papel)) {
+    if (!papeisAceitos.includes(sessao.papel)) {
       throw erros.semPermissao();
     }
 

@@ -41,7 +41,7 @@ const STATUS_PAINEL = new Set(['recebido', 'em_espera', 'em_preparo', 'pronto', 
 /** Páginas protegidas: exigem login e IP autorizado. */
 const AREAS_RESTRITAS = [
   { prefixo: '/cozinha', papeis: ['cozinha'] },
-  { prefixo: '/painel', papeis: ['painel'] },
+  { prefixo: '/painel', papeis: ['cozinha'] },
 ];
 
 /** Texto do QR Code de Wi-Fi ("WIFI:T:WPA;S:rede;P:senha;;"), com \ ; , : " escapados. Sem senha = rede aberta. */
@@ -110,7 +110,7 @@ function criarApp(config) {
 
   mesas.garantirMesasIniciais(config.mesasIniciais);
 
-  const senhasGeradas = auth.prepararSenhas({ senhaCozinha: config.senhaCozinha, senhaPainel: config.senhaPainel });
+  const senhasGeradas = auth.prepararSenhas({ senhaCozinha: config.senhaCozinha });
 
   function enderecoBase() {
     return configuracoes.obter().enderecoBase || config.urlPublica || `http://${listarIpsLocais()[0] ?? 'localhost'}:${config.porta}`;
@@ -269,7 +269,7 @@ function criarApp(config) {
   // ---------- Painel (tela 3) ----------
 
   rotas.get('/api/painel', ({ req, res, ip }) => {
-    auth.exigir(req, ip, ['painel']);
+    auth.exigir(req, ip, ['cozinha']);
 
     const lista = pedidos
       .listarDoDia()
@@ -284,12 +284,12 @@ function criarApp(config) {
   });
 
   rotas.get('/api/eventos/painel', ({ req, res, ip }) => {
-    auth.exigir(req, ip, ['painel']);
+    auth.exigir(req, ip, ['cozinha']);
     eventos.conectar(req, res, 'painel');
   });
 
   rotas.patch('/api/chamados/:id/atender', ({ req, res, ip, params }) => {
-    auth.exigir(req, ip, ['painel']);
+    auth.exigir(req, ip, ['cozinha']);
 
     const chamado = chamados.atender(params.id);
 
@@ -299,7 +299,7 @@ function criarApp(config) {
 
   // Mesas livres e ocupadas, no rodapé do painel (RF-023).
   rotas.patch('/api/painel/mesas/:numero', async (ctx) => {
-    auth.exigir(ctx.req, ctx.ip, ['painel']);
+    auth.exigir(ctx.req, ctx.ip, ['cozinha']);
 
     const { situacao } = await lerJson(ctx.req);
     const mesa = mesas.atualizarAtendimento(numeroMesa(ctx.params), situacao);
@@ -593,10 +593,10 @@ function criarApp(config) {
   rotas.put('/api/cozinha/senhas', async (ctx) => {
     exigirCozinha(ctx);
 
-    const { papel, senha } = await lerJson(ctx.req);
+    const { senha } = await lerJson(ctx.req);
 
-    auth.alterarSenha(papel, senha);
-    logger.info('senha alterada', { papel });
+    auth.alterarSenha(senha);
+    logger.info('senha alterada');
     enviarJson(ctx.res, 200, { ok: true });
   });
 
@@ -623,7 +623,7 @@ function criarApp(config) {
       }
 
       const sessao = auth.sessaoDe(req);
-      const autorizado = sessao && (sessao.papel === 'cozinha' || area.papeis.includes(sessao.papel));
+      const autorizado = sessao && area.papeis.includes(sessao.papel);
 
       if (!autorizado) {
         redirecionar(res, `/login?destino=${encodeURIComponent(area.prefixo)}`);
