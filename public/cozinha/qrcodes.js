@@ -1,4 +1,8 @@
 import { api, escapar } from '/js/comum.js';
+import { configurarBotaoVoltar } from '/js/navegacao.js';
+
+// Antes de carregar os dados: o botão funciona mesmo se o servidor não responder.
+configurarBotaoVoltar(document.querySelector('#botao-voltar'), '/cozinha#mesas');
 
 const CHAVE_WIFI = 'pimenta-wifi-placa';
 const mesas = await api('/api/cozinha/mesas');

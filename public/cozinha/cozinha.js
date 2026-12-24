@@ -9,6 +9,7 @@ import {
   situacaoTempo,
 } from '/js/comum.js';
 import { editarFoto, lerArquivo } from '/cozinha/editor-foto.js';
+import { abrirDialogo, marcarCozinha } from '/js/navegacao.js';
 import { ativarSom, somAtivo, tocar } from '/js/som.js';
 
 const NOMES_STATUS = {
@@ -52,26 +53,54 @@ const $ = (seletor) => document.querySelector(seletor);
 
 // ---------- Abas ----------
 
+const ABAS = ['pedidos', 'mesas', 'cardapio', 'configuracoes'];
+
+let abaAtual = 'pedidos';
+
+/** A aba fica no endereço (/cozinha#configuracoes): voltar e recarregar mantêm a pessoa no lugar certo. */
+function abaDoEndereco() {
+  const nome = location.hash.slice(1);
+
+  return ABAS.includes(nome) ? nome : 'pedidos';
+}
+
+function mostrarAba(nome) {
+  document.querySelectorAll('[data-aba]').forEach((aba) => {
+    aba.setAttribute('aria-selected', String(aba.dataset.aba === nome));
+    $(`#aba-${aba.dataset.aba}`).classList.toggle('oculto', aba.dataset.aba !== nome);
+  });
+
+  abaAtual = nome;
+
+  if (nome === 'mesas') {
+    carregarMesas();
+  }
+
+  if (nome === 'cardapio') {
+    carregarEditorCardapio();
+  }
+
+  if (nome === 'configuracoes') {
+    carregarConfiguracoes();
+  }
+}
+
 function configurarAbas() {
   document.querySelectorAll('[data-aba]').forEach((aba) => {
     aba.addEventListener('click', () => {
-      document.querySelectorAll('[data-aba]').forEach((outra) => {
-        outra.setAttribute('aria-selected', String(outra === aba));
-        $(`#aba-${outra.dataset.aba}`).classList.toggle('oculto', outra !== aba);
-      });
-
-      if (aba.dataset.aba === 'mesas') {
-        carregarMesas();
+      if (aba.dataset.aba !== abaAtual) {
+        history.pushState(null, '', `#${aba.dataset.aba}`);
       }
 
-      if (aba.dataset.aba === 'cardapio') {
-        carregarEditorCardapio();
-      }
-
-      if (aba.dataset.aba === 'configuracoes') {
-        carregarConfiguracoes();
-      }
+      mostrarAba(aba.dataset.aba);
     });
+  });
+
+  // Fechar um diálogo também passa por aqui: só troca (e recarrega) a aba se ela mudou.
+  window.addEventListener('popstate', () => {
+    if (abaDoEndereco() !== abaAtual) {
+      mostrarAba(abaDoEndereco());
+    }
   });
 }
 
@@ -347,7 +376,7 @@ async function verComanda(pedido) {
 
   $('#titulo-ver-comanda').textContent = `Comanda do pedido #${pedido.numero}`;
   $('#previa-comanda').innerHTML = htmlComanda(pedido, comanda);
-  $('#dialogo-comanda').showModal();
+  abrirDialogo($('#dialogo-comanda'));
 }
 
 function configurarPedidos() {
@@ -391,7 +420,7 @@ function configurarPedidos() {
     } else if (botao.dataset.acao === 'mensagem') {
       estado.pedidoMensagem = pedido.id;
       $('#texto-mensagem').value = pedido.mensagem;
-      $('#dialogo-mensagem').showModal();
+      abrirDialogo($('#dialogo-mensagem'));
     } else if (botao.dataset.acao === 'imprimir') {
       imprimirComanda(pedido);
     } else if (botao.dataset.acao === 'ver-comanda') {
@@ -954,7 +983,7 @@ function configurarConfiguracoes() {
       mostrarToast('Senha alterada.');
 
       if (papel === 'cozinha') {
-        location.href = '/login?destino=/cozinha';
+        location.replace('/login?destino=/cozinha');
       }
     } catch (erro) {
       $('#msg-senha').textContent = erro.message;
@@ -978,11 +1007,16 @@ function atualizarConexao(conectado) {
 }
 
 function iniciar() {
+  marcarCozinha(true);
   configurarAbas();
   configurarPedidos();
   configurarEditorCardapio();
   configurarMesas();
   configurarConfiguracoes();
+
+  if (abaDoEndereco() !== abaAtual) {
+    mostrarAba(abaDoEndereco());
+  }
 
   $('#botao-som').addEventListener('click', async () => {
     await ativarSom();
@@ -992,7 +1026,8 @@ function iniciar() {
 
   $('#botao-sair').addEventListener('click', async () => {
     await api('/api/sessao', { method: 'DELETE' });
-    location.href = '/login';
+    marcarCozinha(false);
+    location.replace('/login');
   });
 
   ouvirEventos(
@@ -1008,7 +1043,7 @@ function iniciar() {
       aoConectar: () =>
         sincronizar().catch((erro) => {
           if (erro.status === 401 || erro.status === 403) {
-            location.href = '/login?destino=/cozinha';
+            location.replace('/login?destino=/cozinha');
           }
         }),
       aoMudarConexao: atualizarConexao,

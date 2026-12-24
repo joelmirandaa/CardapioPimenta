@@ -1,4 +1,5 @@
 import { api, escapar, minutosDesde, ouvirEventos } from '/js/comum.js';
+import { abrirDialogo, configurarBotaoVoltar, veioDaCozinha } from '/js/navegacao.js';
 import { ativarSom, somAtivo, tocar } from '/js/som.js';
 
 const STATUS_PRONTOS = ['pronto', 'indo_para_mesa'];
@@ -176,7 +177,7 @@ function abrirMesa(numero) {
   estado.mesaAberta = numero;
   $('#dialogo-erro').textContent = '';
   renderizarDialogoMesa();
-  dialogoMesa.showModal();
+  abrirDialogo(dialogoMesa);
 }
 
 async function executarAcaoMesa(acao) {
@@ -252,7 +253,7 @@ async function sincronizar() {
     renderizar();
   } catch (erro) {
     if (erro.status === 401 || erro.status === 403) {
-      location.href = '/login?destino=/painel';
+      location.replace('/login?destino=/painel');
     }
   }
 }
@@ -262,6 +263,12 @@ function atualizarRelogio() {
 }
 
 function iniciar() {
+  // Na TV o painel é aberto direto e não tem para onde voltar: o botão só aparece para quem veio da cozinha.
+  if (veioDaCozinha()) {
+    $('#botao-voltar').classList.remove('oculto');
+    configurarBotaoVoltar($('#botao-voltar'), '/cozinha');
+  }
+
   $('#lista-avisos').addEventListener('click', async (evento) => {
     const id = evento.target.closest('[data-chamado]')?.dataset.chamado;
 

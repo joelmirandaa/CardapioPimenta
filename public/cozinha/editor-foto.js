@@ -4,6 +4,8 @@
  * cardápio; o servidor recebe a imagem já recortada e valida o formato como qualquer foto.
  */
 
+import { abrirDialogo } from '/js/navegacao.js';
+
 /** Tamanho da imagem enviada: proporção da capa (16:7) e do perfil (quadrado, que o cardápio mostra redondo). */
 const SAIDAS = {
   capa: { largura: 1600, altura: 700, tipo: 'image/jpeg', qualidade: 0.88 },
@@ -239,7 +241,7 @@ export async function editarFoto(url, formato) {
   imagem.style.width = `${imagem.naturalWidth}px`;
   imagem.style.height = `${imagem.naturalHeight}px`;
   dialogo.returnValue = '';
-  dialogo.showModal();
+  abrirDialogo(dialogo);
   centralizar();
 
   const enviar = await new Promise((resolver) => {

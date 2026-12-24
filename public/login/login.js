@@ -30,7 +30,8 @@ formulario.addEventListener('submit', async (evento) => {
       corpo: { senha: document.querySelector('#senha').value },
     });
 
-    location.href = destinoPara(papel);
+    // replace: a tela de senha não fica no histórico, então voltar nunca cai nela.
+    location.replace(destinoPara(papel));
   } catch (falha) {
     erro.textContent = falha.message;
     botao.disabled = false;

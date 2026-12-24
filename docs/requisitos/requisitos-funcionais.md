@@ -34,6 +34,7 @@ Descrevem **o que** o sistema deve fazer. Cada requisito tem um ID estável — 
 | RF-023 | Mesas livres e ocupadas no painel (com chamado de garçom) | Mesas · Tela 3 | Should | Concluído |
 | RF-024 | Configurar a comanda impressa (taxas, desconto, dados da loja, rodapé) | Configurações · Tela 2 | Should | Concluído |
 | RF-025 | Cabeçalho do cardápio (capa, contato, WhatsApp, Instagram, avaliação), busca e produtos em cards | Cardápio · Tela 1 | Should | Concluído |
+| RF-026 | Voltar à tela anterior (navegador, celular e botão "Voltar") | Navegação · Telas 1, 2 e 3 | Should | Concluído |
 
 ---
 
@@ -243,6 +244,19 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
   - [x] A foto de capa aceita JPG, PNG ou WEBP de até 3 MB, conferidos pelo conteúdo do arquivo.
   - [x] Sucos e Outras bebidas são os primeiros filtros; o cardápio abre em Queijo.
   - [x] Nome e senha do Wi-Fi das placas ficam gravados com maiúsculas e minúsculas como foram digitados.
+
+## RF-026 — Voltar à tela anterior
+
+- **Descrição:** O botão voltar do navegador e do celular leva à tela anterior, em vez de sair do sistema ou cair na
+  tela de senha. Cada seção da cozinha tem endereço próprio (`/cozinha#configuracoes`) e cada categoria do cardápio
+  aberta entra no histórico. O painel (para quem veio da cozinha) e a página de QR Codes têm um botão "Voltar" e abrem
+  na mesma aba do navegador.
+- **Ator(es):** Cliente, garçons e cozinha
+- **Critérios de aceite:**
+  - [x] Pedidos → Configurações → Painel → voltar mostra Configurações; voltar de novo mostra Pedidos.
+  - [x] Depois de entrar com a senha, voltar não mostra a tela de senha.
+  - [x] Com uma janela aberta (item, carrinho, comanda, mesa, foto), voltar fecha só a janela.
+  - [x] Recarregar a cozinha mantém a seção aberta.
 
 ## RF-020 e RF-021 — Fora do escopo
 

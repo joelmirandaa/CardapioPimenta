@@ -1,4 +1,5 @@
 import { api, escapar, mostrarToast, ouvirEventos, reais, situacaoTempo } from '/js/comum.js';
+import { abrirDialogo } from '/js/navegacao.js';
 
 const estado = {
   cardapio: null,
@@ -214,8 +215,11 @@ function gruposVisiveis() {
   ];
 }
 
-function indiceInicial() {
-  return Math.max(0, gruposVisiveis().findIndex((grupo) => grupo.id === GRUPO_INICIAL));
+/** Categoria da entrada atual do histórico; ao abrir o cardápio, a inicial. */
+function indiceDoHistorico() {
+  const id = history.state?.grupo ?? GRUPO_INICIAL;
+
+  return Math.max(0, gruposVisiveis().findIndex((grupo) => grupo.id === id));
 }
 
 /**
@@ -273,7 +277,7 @@ function renderizarCardapio() {
     .join('') + '<section id="resultados-busca" class="grupo oculto" aria-live="polite"></section>';
 
   $('#cardapio').setAttribute('aria-busy', 'false');
-  mostrarGrupo(estado.grupoAtual ?? indiceInicial(), { rolar: false });
+  mostrarGrupo(estado.grupoAtual ?? indiceDoHistorico(), { rolar: false });
   renderizarBusca();
 }
 
@@ -322,7 +326,28 @@ function mostrarGrupo(indice, { rolar = true, direcao = 0 } = {}) {
 }
 
 function configurarNavegacaoGrupos() {
-  const irPara = (indice) => mostrarGrupo(indice, { direcao: indice - estado.grupoAtual });
+  // A categoria fica no histórico: voltar mostra a anterior.
+  const irPara = (indice) => {
+    const alvo = Math.min(gruposVisiveis().length - 1, Math.max(0, indice));
+    const direcao = alvo - estado.grupoAtual;
+
+    if (direcao !== 0) {
+      history.pushState({ grupo: gruposVisiveis()[alvo].id }, '');
+    }
+
+    mostrarGrupo(alvo, { direcao });
+  };
+
+  window.addEventListener('popstate', () => {
+    const alvo = indiceDoHistorico();
+
+    // Fechar um diálogo também passa por aqui, sem mudar de categoria.
+    if (alvo !== estado.grupoAtual) {
+      $('#busca').value = '';
+      mostrarGrupo(alvo, { direcao: alvo - estado.grupoAtual });
+      renderizarBusca();
+    }
+  });
 
   // Escolher uma categoria sai da busca.
   document.addEventListener('click', (evento) => {
@@ -411,7 +436,7 @@ function abrirItem(codigo) {
     .join('');
 
   atualizarTotalItem();
-  $('#dialogo-item').showModal();
+  abrirDialogo($('#dialogo-item'));
 }
 
 /** Vale com ou sem mesa: sem o QR Code, explica como pedir em vez de não fazer nada. */
@@ -527,7 +552,7 @@ function configurarCarrinho() {
   $('#botao-carrinho').addEventListener('click', () => {
     $('#erro-carrinho').textContent = '';
     renderizarCarrinho();
-    $('#dialogo-carrinho').showModal();
+    abrirDialogo($('#dialogo-carrinho'));
   });
 
   $('#itens-carrinho').addEventListener('click', (evento) => {

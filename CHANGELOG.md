@@ -16,6 +16,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
   antes de enviar; tocar na foto atual ajusta de novo.
 - Cardápio: setinhas animadas ao lado do título da categoria indicando que dá para passar para o lado.
 
+- Voltar (RF-026): o botão voltar do navegador e do celular leva à tela anterior em todas as telas. Na cozinha volta de
+  seção em seção, no cardápio volta à categoria anterior e, com uma janela aberta, fecha só a janela. Botão "Voltar" no
+  painel (para quem veio da cozinha) e na página de QR Codes.
+
+### Alterado
+- Painel e "Imprimir QR Codes" abrem na mesma aba do navegador, para o voltar funcionar.
+- A tela de senha não fica no histórico: voltar não cai mais nela depois de entrar.
+
 ### Corrigido
 - Nome e senha do Wi-Fi apareciam só em maiúsculas nos campos e na placa impressa; agora ficam como foram digitados.
   O Wi-Fi das placas fica salvo no servidor, não só no navegador.
