@@ -26,6 +26,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
   painel (para quem veio da cozinha) e na página de QR Codes.
 
 ### Alterado
+- Painel: o botão "Voltar" não some mais quando o painel é aberto em outra aba. O link "Painel" da cozinha leva a
+  seção atual e o voltar do painel (botão e navegador) traz de volta para ela.
 - Cozinha, aba Pedidos: novo fluxo e layout em faixas. O pedido novo já entra em espera (saiu o botão "Em espera"),
   com "Em preparo" e "Pronto". Em preparo, o tempo começa no padrão (20 min), com atalhos 20′/30′/45′ e "Definir"
   ao lado da contagem; saíram os +5′/+10′/+15′ e o "Somar". Prontos ficam numa lista resumida com setinha para abrir

@@ -2,6 +2,7 @@ import { api, escapar, minutosDesde, ouvirEventos } from '/js/comum.js';
 import { abrirDialogo, configurarBotaoVoltar, veioDaCozinha } from '/js/navegacao.js';
 import { configurarBotaoSom, tocar } from '/js/som.js';
 
+const SECOES_COZINHA = ['pedidos', 'mesas', 'cardapio', 'configuracoes'];
 const STATUS_PRONTOS = ['pronto', 'indo_para_mesa'];
 const STATUS_INICIADOS = ['em_espera', 'em_preparo'];
 
@@ -264,9 +265,16 @@ function atualizarRelogio() {
 
 function iniciar() {
   // Na TV o painel é aberto direto e não tem para onde voltar: o botão só aparece para quem veio da cozinha.
-  if (veioDaCozinha()) {
+  // O link da cozinha traz a seção de onde a pessoa saiu (?voltar=configuracoes), que vale mesmo em outra aba.
+  const secao = new URLSearchParams(location.search).get('voltar');
+  const secaoValida = SECOES_COZINHA.includes(secao) ? secao : null;
+
+  if (secaoValida || veioDaCozinha()) {
+    const destino = secaoValida && secaoValida !== 'pedidos' ? `/cozinha#${secaoValida}` : '/cozinha';
+
     $('#botao-voltar').classList.remove('oculto');
-    configurarBotaoVoltar($('#botao-voltar'), '/cozinha');
+    // Veio da cozinha nesta mesma aba: volta no histórico (o voltar do navegador fica igual). Em outra aba, abre a seção.
+    configurarBotaoVoltar($('#botao-voltar'), destino, () => veioDaCozinha() && history.length > 1);
   }
 
   $('#lista-avisos').addEventListener('click', async (evento) => {

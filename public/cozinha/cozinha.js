@@ -94,6 +94,8 @@ function mostrarAba(nome) {
 
   abaAtual = nome;
   atualizarTitulo();
+  // O painel recebe a seção atual no link, para o "voltar" dele trazer a pessoa de volta aqui (RF-026).
+  $('#link-painel').href = `/painel?voltar=${nome}`;
 
   if (nome === 'mesas') {
     carregarMesas();

@@ -49,10 +49,13 @@ export function veioDaCozinha() {
   return sessionStorage.getItem(CHAVE_COZINHA) !== null;
 }
 
-/** Botão "Voltar" da tela: página anterior ou, se a tela foi aberta direto, o destino informado. */
-export function configurarBotaoVoltar(botao, destino) {
+/**
+ * Botão "Voltar" da tela: volta no histórico quando dá (podeVoltar); senão, por exemplo aberta em outra aba ou
+ * direto pelo endereço, vai para o destino informado.
+ */
+export function configurarBotaoVoltar(botao, destino, podeVoltar = () => history.length > 1) {
   botao.addEventListener('click', () => {
-    if (history.length > 1) {
+    if (podeVoltar()) {
       history.back();
     } else {
       location.replace(destino);

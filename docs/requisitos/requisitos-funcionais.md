@@ -251,10 +251,13 @@ Esgotar item e relatórios por período estão no backlog do [plano do projeto](
 - **Descrição:** O botão voltar do navegador e do celular leva à tela anterior, em vez de sair do sistema ou cair na
   tela de senha. Cada seção da cozinha tem endereço próprio (`/cozinha#configuracoes`) e cada categoria do cardápio
   aberta entra no histórico. O painel (para quem veio da cozinha) e a página de QR Codes têm um botão "Voltar" e abrem
-  na mesma aba do navegador.
+  na mesma aba do navegador. O link "Painel" da cozinha leva a seção de onde a pessoa saiu (`/painel?voltar=mesas`):
+  mesmo aberto em outra aba, o botão "Voltar" do painel aparece e leva àquela seção.
 - **Ator(es):** Cliente, garçons e cozinha
 - **Critérios de aceite:**
   - [x] Pedidos → Configurações → Painel → voltar mostra Configurações; voltar de novo mostra Pedidos.
+  - [x] Painel aberto em outra aba a partir da cozinha: o botão "Voltar" aparece e abre a seção de onde saiu.
+  - [x] Painel aberto direto (TV), sem vir da cozinha: não mostra o botão "Voltar".
   - [x] Depois de entrar com a senha, voltar não mostra a tela de senha.
   - [x] Com uma janela aberta (item, carrinho, comanda, mesa, foto), voltar fecha só a janela.
   - [x] Recarregar a cozinha mantém a seção aberta.
