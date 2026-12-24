@@ -53,15 +53,28 @@ const $ = (seletor) => document.querySelector(seletor);
 
 // ---------- Abas ----------
 
-const ABAS = ['pedidos', 'mesas', 'cardapio', 'configuracoes'];
+const TITULOS_ABAS = {
+  pedidos: 'Pedidos',
+  mesas: 'Mesas e QR Codes',
+  cardapio: 'Cardápio',
+  configuracoes: 'Configurações',
+};
 
 let abaAtual = 'pedidos';
+let pedidosAbertos = 0;
+
+// O título da aba do navegador acompanha a seção aberta. Em Pedidos, o número
+// entre parênteses avisa de pedidos em aberto mesmo com a janela minimizada.
+function atualizarTitulo() {
+  const titulo = TITULOS_ABAS[abaAtual];
+  document.title = abaAtual === 'pedidos' && pedidosAbertos ? `(${pedidosAbertos}) ${titulo}` : titulo;
+}
 
 /** A aba fica no endereço (/cozinha#configuracoes): voltar e recarregar mantêm a pessoa no lugar certo. */
 function abaDoEndereco() {
   const nome = location.hash.slice(1);
 
-  return ABAS.includes(nome) ? nome : 'pedidos';
+  return Object.hasOwn(TITULOS_ABAS, nome) ? nome : 'pedidos';
 }
 
 function mostrarAba(nome) {
@@ -71,6 +84,7 @@ function mostrarAba(nome) {
   });
 
   abaAtual = nome;
+  atualizarTitulo();
 
   if (nome === 'mesas') {
     carregarMesas();
@@ -286,7 +300,8 @@ function renderizarPedidos() {
     .join('');
 
   restaurarCamposDeTempo(camposDeTempo);
-  document.title = abertos ? `(${abertos}) Cozinha — Pastel do Pimenta` : 'Cozinha — Pastel do Pimenta';
+  pedidosAbertos = abertos;
+  atualizarTitulo();
 }
 
 function receberPedido(pedido) {

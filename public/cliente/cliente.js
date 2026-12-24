@@ -774,7 +774,7 @@ async function iniciar() {
   $('#numero-mesa').textContent = estado.mesa;
   $('#selo-mesa').classList.remove('oculto');
   $('#barra-acoes').classList.remove('oculto');
-  document.title = `Mesa ${estado.mesa} — Pastel do Pimenta`;
+  document.title = `Mesa ${estado.mesa}`;
 
   carregarCarrinho();
   atualizarBarra();

@@ -27,6 +27,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
   ficam alinhados aos campos do Wi-Fi e com a mesma altura.
 - Painel e "Imprimir QR Codes" abrem na mesma aba do navegador, para o voltar funcionar.
 - A tela de senha não fica no histórico: voltar não cai mais nela depois de entrar.
+- Títulos das abas do navegador sem "— Pastel do Pimenta": só o nome da tela (Cardápio, Painel de pedidos,
+  Mesa 5). Na cozinha o título acompanha a seção aberta: Pedidos, Mesas e QR Codes, Cardápio, Configurações.
 
 ### Corrigido
 - Nome e senha do Wi-Fi apareciam só em maiúsculas nos campos e na placa impressa; agora ficam como foram digitados.
