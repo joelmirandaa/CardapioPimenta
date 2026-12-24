@@ -18,8 +18,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e
 - Criar categoria do cardápio (RF-027): no "Novo prato", "+ Nova categoria" pede o nome e o tipo (pastel salgado, pastel
   doce, bebida, combo ou outro) e já deixa a categoria escolhida para o prato. Categoria criada e vazia pode ser
   removida; sem pratos, ela não aparece para o cliente.
-- Configurações → "Comanda impressa": telefone e CNPJ se formatam enquanto digita, nos padrões (91) 98187-4332
-  (ou (91) 3222-4332 para fixo) e 00.000.000/0000-00.
+- Configurações → "Comanda impressa": telefone e CNPJ se formatam enquanto digita, nos padrões (00) 00000-0000
+  (ou (00) 0000-0000 para fixo) e 00.000.000/0000-00.
 
 - Voltar (RF-026): o botão voltar do navegador e do celular leva à tela anterior em todas as telas. Na cozinha volta de
   seção em seção, no cardápio volta à categoria anterior e, com uma janela aberta, fecha só a janela. Botão "Voltar" no

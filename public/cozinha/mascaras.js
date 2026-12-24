@@ -2,7 +2,7 @@
 
 const soDigitos = (texto) => texto.replace(/\D/g, '');
 
-/** (91) 98187-4332 para celular (11 dígitos) ou (91) 3222-4332 para fixo (10 dígitos). */
+/** (00) 00000-0000 para celular (11 dígitos) ou (00) 0000-0000 para fixo (10 dígitos). */
 export function formatarTelefone(texto) {
   const d = soDigitos(texto).slice(0, 11);
 
